@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>SnapDraft capture</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:14px "Segoe UI",Arial,sans-serif;user-select:none}
+#bg{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#shade{position:fixed;inset:0;cursor:crosshair}
+#box{position:fixed;border:1.5px solid #ff5a36;box-shadow:0 0 0 9999px rgba(0,0,0,.45);display:none;pointer-events:none}
+#dim{position:fixed;inset:0;background:rgba(0,0,0,.45);pointer-events:none}
+#sz{position:fixed;background:#1b1a18;color:#fff;padding:2px 7px;border-radius:4px;font-size:12px;direction:ltr;display:none;pointer-events:none}
+#tip{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b1a18;color:#fff;padding:7px 14px;border-radius:8px;pointer-events:none}
+#hx,#hy{position:fixed;background:rgba(255,90,54,.6);pointer-events:none}#hx{height:1px;left:0;right:0}#hy{width:1px;top:0;bottom:0}
+#win{position:fixed;inset:0;background:#1d1c1a;color:#fff;overflow:auto;padding:40px;display:none}
+#win h2{margin:0 0 18px;font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.c{background:#2b2926;border:2px solid transparent;border-radius:10px;padding:8px;cursor:pointer;text-align:start;color:#fff}
+.c:hover,.c:focus{border-color:#ff5a36;outline:none}
+.c img{width:100%;height:160px;object-fit:contain;background:#111;border-radius:6px}
+.c div{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+#bar,#pv{display:none;position:fixed;inset:0;background:#1d1c1a;color:#fff}
+#bar{align-items:center;gap:8px;padding:0 10px;border-radius:10px;border:1px solid #444}
+#bar .st{flex:1;font-size:13px;direction:rtl;white-space:nowrap;overflow:hidden}#bar .st b{color:#ff8a6a}
+button.b{border:0;border-radius:7px;height:36px;padding:0 12px;cursor:pointer;font:inherit;background:#3a3733;color:#fff}button.b:hover{background:#4a4640}
+button.ok{background:#c8371e}button.ok:hover{background:#dc4a30}button.on{outline:2px solid #ff8a6a}
+#pv{flex-direction:column}#pv .hd{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #333}#pv .hd span{flex:1}
+#pv .sc{flex:1;overflow:auto;background:#2b2926;padding:16px;text-align:center}#pv img{max-width:100%;background:#fff;box-shadow:0 4px 18px #0008}
+</style></head><body>
+<img id="bg" alt=""><div id="dim"></div><div id="hx"></div><div id="hy"></div><div id="shade"></div><div id="box"></div><div id="sz"></div>
+<div id="tip">גרור לבחירת אזור · Esc לביטול · לחיצה בלי גרירה = מסך מלא</div>
+<div id="bar"><div class="st" id="bst">גלול עכשיו בתוך האזור המסומן…</div><button class="b" id="bAuto">גלילה אוטומטית</button><button class="b ok" id="bDone">סיום ✓</button><button class="b" id="bCancel">ביטול</button></div>
+<div id="pv"><div class="hd"><span id="pvt"></span><button class="b ok" id="pvOk">הדבק לשרטוט</button><button class="b" id="pvNo">ביטול</button></div><div class="sc"><img id="pvi" alt=""></div></div>
+<div id="win"><h2>בחר חלון לצילום (Esc לביטול)</h2><div class="g" id="grid"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),bg=$('#bg'),box=$('#box'),sz=$('#sz');let st=null,img=null;
+const cancel=()=>cap.done(null);
+addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+let pick=false;
+cap.onInit(d=>{
+ if(d.mode==='bar'){document.body.style.background='transparent';['bg','dim','hx','hy','shade','tip'].forEach(i=>$('#'+i).style.display='none');$('#bar').style.display='flex';if(!d.canAuto)$('#bAuto').style.display='none';
+  $('#bAuto').onclick=()=>cap.done('auto');$('#bDone').onclick=()=>cap.done('done');$('#bCancel').onclick=()=>cap.done('cancel');
+  cap.onStatus(s=>{$('#bAuto').classList.toggle('on',!!s.auto);$('#bAuto').textContent=s.auto?'עצור גלילה':'גלילה אוטומטית';$('#bst').innerHTML='';const t=document.createElement('span');t.textContent=(s.frames>1?`נתפרו ${s.frames} צילומים · גובה `:'גלול בתוך האזור · גובה ');const b=document.createElement('b');b.textContent=s.height+'px';$('#bst').append(t,b);if(s.miss){const m=document.createElement('span');m.textContent=' · גלול לאט יותר';$('#bst').append(m)}});return}
+ if(d.mode==='preview'){['bg','dim','hx','hy','shade','tip'].forEach(i=>$('#'+i).style.display='none');$('#pv').style.display='flex';$('#pvi').src=d.img;$('#pvt').textContent=`צילום גלילה · ${d.w}×${d.h} פיקסלים`;$('#pvOk').onclick=()=>cap.done('paste');$('#pvNo').onclick=()=>cap.done('cancel');addEventListener('keydown',e=>{if(e.key==='Enter')cap.done('paste')});$('#pvOk').focus();return}
+ pick=!!d.pick;if(d.tip)$('#tip').textContent=d.tip;
+ if(d.mode==='window'){$('#win').style.display='block';$('#tip').style.display='none';$('#shade').style.display='none';
+  const g=$('#grid');d.list.forEach((w,i)=>{const b=document.createElement('button');b.className='c';const im=document.createElement('img');im.src=w.img;const t=document.createElement('div');t.textContent=w.name;b.append(im,t);b.onclick=()=>cap.done(w.img);g.append(b)});
+  if(!d.list.length){g.textContent='לא נמצאו חלונות לצילום'}const f=g.querySelector('button');if(f)f.focus();return}
+ bg.src=d.img;img=d.img});
+const sh=$('#shade');
+sh.addEventListener('mousemove',e=>{$('#hx').style.top=e.clientY+'px';$('#hy').style.left=e.clientX+'px';if(!st)return;draw(e)});
+sh.addEventListener('mousedown',e=>{if(e.button===2)return cancel();st=[e.clientX,e.clientY];box.style.display='block';$('#dim').style.display='none';draw(e)});
+sh.addEventListener('contextmenu',e=>{e.preventDefault();cancel()});
+function rect(e){const x=Math.min(st[0],e.clientX),y=Math.min(st[1],e.clientY);return{x,y,w:Math.abs(e.clientX-st[0]),h:Math.abs(e.clientY-st[1])}}
+function draw(e){const r=rect(e);Object.assign(box.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});const k=bg.naturalWidth/innerWidth;sz.style.display='block';sz.textContent=Math.round(r.w*k)+' × '+Math.round(r.h*k);sz.style.left=r.x+'px';sz.style.top=Math.max(0,r.y-24)+'px'}
+sh.addEventListener('mouseup',e=>{if(!st)return;const r=rect(e);st=null;if(pick){cap.done(r.w<4||r.h<4?null:{x:r.x,y:r.y,w:r.w,h:r.h});return}if(r.w<4||r.h<4){cap.done(img);return}
+ const k=bg.naturalWidth/innerWidth,c=document.createElement('canvas');c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);c.getContext('2d').drawImage(bg,r.x*k,r.y*k,r.w*k,r.h*k,0,0,c.width,c.height);cap.done(c.toDataURL('image/png'))});
+}
+</script></body></html>

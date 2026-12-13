@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+*.zip
+*.exe
+installer/app/
+desktop/app/
+desktop/installer/app/
+desktop/installer/icon.ico
+.DS_Store
+Thumbs.db

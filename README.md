@@ -3,3 +3,16 @@ Screenshot and quick-sketch tool for structural engineers: capture the screen, d
 
 
 ![SnapDraft screenshot](1796893431642_image.png)
+
+## Download / הורדה
+The Windows installer is on the [Releases](../../releases) page (zip file).
+קובץ ההתקנה ל-Windows נמצא בדף [Releases](../../releases) (קובץ zip).
+
+## What's in this repository / מה יש כאן
+- `index.html` – the app itself (single file, runs in any browser). האפליקציה עצמה.
+- `index-source.html` – readable source of the app. קוד המקור הקריא.
+- `desktop/` – Windows desktop wrapper (Electron): tray, capture hotkeys, scrolling capture, NSIS installer. גרסת הדסקטופ ל-Windows.
+- `preview/` – preview images and template sketches. תמונות תצוגה ושרטוטי תבניות.
+
+## Build (Windows desktop)
+See `desktop/README.md`.

@@ -1,0 +1,295 @@
+// SnapDraft desktop shell: tray, global hotkeys, screen capture, clipboard watch.
+const { app, BrowserWindow, Tray, Menu, globalShortcut, desktopCapturer, screen, clipboard, ipcMain, dialog, nativeImage, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
+const { Stitcher } = require('./stitch.js');
+
+if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+
+// clipMode: 'open' = take copied images only while the SnapDraft window is open on screen (default),
+// 'always' = every copied image anywhere, 'off' = never (Ctrl+V inside the app still works)
+const DEF = { hkRegion: 'Ctrl+Alt+A', hkFull: 'Ctrl+Alt+F', hkWindow: 'Ctrl+Alt+W', hkScroll: 'Ctrl+Alt+S', clipMode: 'open', closeQuits: false, autostart: true, newDoc: true, hkv: 2, lang: 'he' };
+const EN = { 'צילום אזור': 'Region capture', 'צילום חלון': 'Window capture', 'צילום מסך מלא': 'Full screen capture', 'צילום גלילה': 'Scrolling capture', 'צילום אזור בעוד 5 שניות': 'Region in 5 seconds', 'פתח את SnapDraft': 'Open SnapDraft', 'הגדרות צילום': 'Capture settings', 'יציאה': 'Quit' };
+const T = s => S.lang === 'en' ? EN[s] || s : s;
+const OLD_HK = { hkRegion: 'PrintScreen', hkFull: 'Shift+PrintScreen', hkWindow: 'Ctrl+PrintScreen', hkScroll: 'Ctrl+Shift+PrintScreen' };
+let S = { ...DEF };
+const sFile = () => path.join(app.getPath('userData'), 'settings.json');
+let saved = null;
+try { saved = JSON.parse(fs.readFileSync(sFile(), 'utf8')); S = { ...DEF, ...saved }; } catch (e) {
+  // first run: the installer leaves this marker when the user unticked "start with Windows"
+  if (fs.existsSync(path.join(path.dirname(process.execPath), 'no-autostart'))) S.autostart = false;
+}
+const saveS = () => { try { fs.writeFileSync(sFile(), JSON.stringify(S, null, 2)); } catch (e) {} };
+// 0.7.0: new default hotkeys (keys the user never changed move to the new defaults) and clipboard mode
+if (saved && saved.hkv !== 2) {
+  for (const k of Object.keys(OLD_HK)) if (!S[k] || S[k] === OLD_HK[k]) S[k] = DEF[k];
+  S.clipMode = 'open'; delete S.clip; S.hkv = 2; saveS();
+}
+
+let win = null, tray = null, ov = null, busy = false, lastClip = '', failed = [];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function createWin(show) {
+  win = new BrowserWindow({
+    width: 1400, height: 900, minWidth: 800, minHeight: 500, show: false, title: 'SnapDraft',
+    icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true, backgroundColor: '#e7e4df',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+  });
+  win.setMenuBarVisibility(false);
+  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.once('ready-to-show', () => { if (show) win.show(); });
+  win.on('close', e => {
+    if (app.isQuitting) return;
+    if (S.closeQuits) { app.isQuitting = true; setImmediate(() => app.quit()); return; }
+    e.preventDefault(); win.hide();
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+}
+function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function deliver(dataUrl) { showWin(); win.webContents.send('image', dataUrl, { newDoc: S.newDoc }); }
+
+async function grabDisplay(d) {
+  const size = { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) };
+  const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: size });
+  const s = srcs.find(x => String(x.display_id) === String(d.id)) || srcs[0];
+  return s.thumbnail;
+}
+
+function overlay(d, data) {
+  return new Promise(res => {
+    let settled = false;
+    const w = new BrowserWindow({
+      x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
+      frame: false, resizable: false, movable: false, skipTaskbar: true, alwaysOnTop: true, show: false,
+      backgroundColor: '#000000', enableLargerThanScreen: true, hasShadow: false,
+      webPreferences: { preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false }
+    });
+    ov = w;
+    w.setAlwaysOnTop(true, 'screen-saver');
+    w.loadFile(path.join(__dirname, 'capture.html'));
+    const finish = r => { if (settled) return; settled = true; ipcMain.removeListener('ov:done', onDone); ov = null; if (!w.isDestroyed()) w.destroy(); res(r); };
+    const onDone = (e, r) => { if (e.sender === w.webContents) finish(r); };
+    ipcMain.on('ov:done', onDone);
+    w.on('closed', () => finish(null));
+    w.webContents.once('did-finish-load', () => { w.webContents.send('init', data); w.setBounds(d.bounds); w.show(); w.focus(); });
+  });
+}
+
+async function capture(mode = 'region', delay = 0) {
+  if (mode === 'scroll') return scrollCapture(delay);
+  if (busy) return; busy = true;
+  const wasShown = win && win.isVisible();
+  try {
+    if (wasShown) win.hide();
+    await wait(delay * 1000 + 250);
+    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    let r = null;
+    if (mode === 'window') {
+      const srcs = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 2560, height: 1600 } });
+      const list = srcs.filter(s => !s.thumbnail.isEmpty() && s.name !== 'SnapDraft').map(s => ({ name: s.name, img: s.thumbnail.toDataURL() }));
+      r = await overlay(d, { mode: 'window', list });
+    } else {
+      const img = await grabDisplay(d);
+      r = mode === 'full' ? img.toDataURL() : await overlay(d, { mode: 'region', img: img.toDataURL() });
+    }
+    if (r) { lastClip = await clipSig(); deliver(r); } else if (wasShown) showWin();
+  } catch (e) {
+    dialog.showErrorBox('SnapDraft', 'הצילום נכשל: ' + (e && e.message || e));
+    if (wasShown) showWin();
+  } finally { busy = false; }
+}
+
+/* ---------- scrolling capture ---------- */
+let ps = null;
+function wheelInit() {
+  if (ps || process.platform !== 'win32') return;
+  ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '-'], { windowsHide: true });
+  ps.on('exit', () => { ps = null; });
+  ps.stdin.write("Add-Type -Namespace SD -Name U -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool SetProcessDPIAware(); [DllImport(\"user32.dll\")] public static extern bool SetCursorPos(int x,int y); [DllImport(\"user32.dll\")] public static extern void mouse_event(uint f,uint x,uint y,int d,UIntPtr e);'\r\n[SD.U]::SetProcessDPIAware() | Out-Null\r\n");
+}
+function wheel(pt, notches) {
+  if (!ps) return false;
+  const p = process.platform === 'win32' && screen.dipToScreenPoint ? screen.dipToScreenPoint(pt) : pt;
+  ps.stdin.write(`[SD.U]::SetCursorPos(${Math.round(p.x)},${Math.round(p.y)}) | Out-Null; [SD.U]::mouse_event(0x0800,0,0,${-120 * notches},[UIntPtr]::Zero)\r\n`);
+  return true;
+}
+function helperWin(opts, data, onCmd) {
+  const w = new BrowserWindow({ frame: false, resizable: false, skipTaskbar: true, alwaysOnTop: true, show: false, ...opts,
+    webPreferences: { preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false } });
+  w.setAlwaysOnTop(true, 'screen-saver');
+  if (data && data.protect) try { w.setContentProtection(true); } catch (e) {}
+  w.loadFile(path.join(__dirname, 'capture.html'));
+  const h = (e, c) => { if (e.sender === w.webContents) onCmd && onCmd(c); };
+  ipcMain.on('ov:done', h);
+  w.on('closed', () => ipcMain.removeListener('ov:done', h));
+  w.webContents.once('did-finish-load', () => { w.webContents.send('init', data); opts.focusable === false ? w.showInactive() : w.show(); });
+  return w;
+}
+async function grabRect(d, rect) {
+  const img = await grabDisplay(d), sz = img.getSize(), k = sz.width / d.bounds.width, bmp = img.toBitmap();
+  const x = Math.round(rect.x * k), y = Math.round(rect.y * k), w = Math.round(rect.w * k), h = Math.round(rect.h * k);
+  const out = Buffer.alloc(w * h * 4);
+  for (let r = 0; r < h; r++) bmp.copy(out, r * w * 4, ((y + r) * sz.width + x) * 4, ((y + r) * sz.width + x + w) * 4);
+  return { w, h, buf: out };
+}
+async function scrollCapture(delay = 0) {
+  if (busy) return; busy = true;
+  const wasShown = win && win.isVisible();
+  let bar = null, border = null;
+  try {
+    if (wasShown) win.hide();
+    await wait(delay * 1000 + 250);
+    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    const shot = await grabDisplay(d);
+    const rect = await overlay(d, { mode: 'region', pick: true, img: shot.toDataURL(), tip: 'צילום גלילה: סמן את האזור שנגלל · Esc לביטול' });
+    if (!rect || rect.w < 20 || rect.h < 20) { if (wasShown) showWin(); return; }
+    wheelInit();
+    const B = d.bounds, abs = { x: B.x + rect.x, y: B.y + rect.y, w: rect.w, h: rect.h };
+    // frame around the region: 4 thin strips placed OUTSIDE the region with a gap, excluded from screen capture
+    // (setContentProtection = WDA_EXCLUDEFROMCAPTURE), and dropped if Windows grows one into the region.
+    const G = 6, T = 3, inRegion = r => r.x < abs.x + abs.w && r.x + r.width > abs.x && r.y < abs.y + abs.h && r.y + r.height > abs.y;
+    border = [[abs.x - G - T, abs.y - G - T, abs.w + 2 * (G + T), T], [abs.x - G - T, abs.y + abs.h + G, abs.w + 2 * (G + T), T], [abs.x - G - T, abs.y - G, T, abs.h + 2 * G], [abs.x + abs.w + G, abs.y - G, T, abs.h + 2 * G]].map(([x, y, w, h]) => {
+      const bd = { x: Math.round(x), y: Math.round(y), width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) };
+      const b = new BrowserWindow({ ...bd, minWidth: 1, minHeight: 1, frame: false, thickFrame: false, resizable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false, show: false, hasShadow: false, backgroundColor: '#ff5a36' });
+      try { b.setContentProtection(true); } catch (e) {}
+      b.setIgnoreMouseEvents(true); b.setAlwaysOnTop(true, 'screen-saver'); b.loadURL('data:text/html,<body style="margin:0;background:%23ff5a36">');
+      b.once('ready-to-show', () => { if (b.isDestroyed()) return; b.setBounds(bd); if (inRegion(b.getBounds())) { b.destroy(); return; } b.showInactive(); });
+      return b;
+    });
+    const st = { stop: false, cancel: false, auto: false };
+    const bw = 470, bh = 58, below = abs.y + abs.h + 10 + bh < B.y + B.height;
+    bar = helperWin({ x: Math.round(Math.min(Math.max(abs.x, B.x), B.x + B.width - bw)), y: Math.round(below ? abs.y + abs.h + 10 : Math.max(B.y, abs.y - bh - 10)), width: bw, height: bh },
+      { mode: 'bar', canAuto: !!ps, protect: true }, c => { if (c === 'auto') st.auto = !st.auto; else if (c === 'done') st.stop = true; else if (c === 'cancel') { st.stop = true; st.cancel = true; } });
+    await wait(600);
+    const first = await grabRect(d, rect), S = new Stitcher(first.w, first.h);
+    S.add(first.buf);
+    const center = { x: abs.x + abs.w / 2, y: abs.y + abs.h / 2 }, notches = Math.max(1, Math.min(5, Math.round(rect.h / 250)));
+    let still = 0;
+    const status = t => { if (bar && !bar.isDestroyed()) bar.webContents.send('status', t); };
+    status({ frames: 1, height: first.h, auto: st.auto });
+    while (!st.stop) {
+      if (st.auto) { wheel(center, notches); await wait(500); } else await wait(250);
+      if (st.stop) break;
+      const f = await grabRect(d, rect), r = S.add(f.buf);
+      if (st.auto) { if (r.dy === 0) { if (++still >= 3) { st.stop = true; } } else still = 0; }
+      status({ frames: S.frames, height: S.height(), auto: st.auto, miss: r.dy === null });
+      if (S.height() >= S.maxH) st.stop = true;
+    }
+    for (const w of [bar, ...(border || [])]) if (w && !w.isDestroyed()) w.destroy();
+    bar = border = null;
+    if (st.cancel) { if (wasShown) showWin(); return; }
+    const res = S.result();
+    const url = nativeImage.createFromBitmap(res.data, { width: res.width, height: res.height }).toDataURL();
+    const ok = await new Promise(resolve => {
+      const wa = screen.getPrimaryDisplay().workArea;
+      const pv = helperWin({ x: wa.x + Math.round(wa.width * .15), y: wa.y + Math.round(wa.height * .05), width: Math.round(wa.width * .7), height: Math.round(wa.height * .9), alwaysOnTop: true }, { mode: 'preview', img: url, w: res.width, h: res.height }, c => { resolve(c === 'paste'); if (!pv.isDestroyed()) pv.destroy(); });
+      pv.on('closed', () => resolve(false));
+    });
+    if (ok) { lastClip = await clipSig(); deliver(url); } else if (wasShown) showWin();
+  } catch (e) {
+    dialog.showErrorBox('SnapDraft', 'צילום הגלילה נכשל: ' + (e && e.message || e));
+    if (wasShown) showWin();
+  } finally {
+    for (const w of [bar, ...(border || [])]) if (w && !w.isDestroyed()) w.destroy();
+    busy = false;
+  }
+}
+
+function regKeys() {
+  globalShortcut.unregisterAll(); failed = [];
+  for (const [k, m] of [['hkRegion', 'region'], ['hkFull', 'full'], ['hkWindow', 'window'], ['hkScroll', 'scroll']]) {
+    const acc = S[k]; if (!acc) continue;
+    try { if (!globalShortcut.register(acc, () => capture(m))) failed.push(acc); } catch (e) { failed.push(acc); }
+  }
+  return failed;
+}
+
+async function clipPng() {
+  try {
+    if (!(await clipboard.has('image/png'))) return null;
+    for (const it of await clipboard.read()) {
+      if (it.types.includes('image/png')) return Buffer.from(await (await it.getType('image/png')).arrayBuffer());
+    }
+  } catch (e) {}
+  return null;
+}
+const sha = b => crypto.createHash('sha1').update(b).digest('hex');
+async function clipSig() { const b = await clipPng(); return b ? sha(b) : ''; }
+function watchClipboard() {
+  let running = false;
+  clipSig().then(s => { lastClip = s; });
+  setInterval(async () => {
+    if (S.clipMode === 'off' || busy || ov || running) return;
+    running = true;
+    try {
+      const b = await clipPng();
+      if (!b) { lastClip = ''; return; }
+      const sig = sha(b);
+      if (sig === lastClip) return;
+      lastClip = sig;
+      if (win && win.isFocused()) return; // inside the app the user pastes with Ctrl+V
+      // default: only while the SnapDraft window is open on screen (e.g. Win+Shift+S while working in it)
+      if (S.clipMode !== 'always' && !(win && win.isVisible() && !win.isMinimized())) return;
+      deliver('data:image/png;base64,' + b.toString('base64'));
+    } finally { running = false; }
+  }, 900);
+}
+
+function applyAutostart() { try { app.setLoginItemSettings({ openAtLogin: !!S.autostart, args: ['--hidden'], name: 'SnapDraft' }); } catch (e) {} }
+
+function trayMenu() {
+  const k = a => a ? '\t' + a : '';
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: T('צילום אזור') + k(S.hkRegion), click: () => capture('region') },
+    { label: T('צילום חלון') + k(S.hkWindow), click: () => capture('window') },
+    { label: T('צילום מסך מלא') + k(S.hkFull), click: () => capture('full') },
+    { label: T('צילום גלילה') + k(S.hkScroll), click: () => capture('scroll') },
+    { label: T('צילום אזור בעוד 5 שניות'), click: () => capture('region', 5) },
+    { type: 'separator' },
+    { label: T('פתח את SnapDraft'), click: showWin },
+    { label: T('הגדרות צילום'), click: () => { showWin(); win.webContents.send('open-settings'); } },
+    { type: 'separator' },
+    { label: T('יציאה'), click: () => { app.isQuitting = true; app.quit(); } }
+  ]));
+}
+function buildTray() {
+  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
+  tray.setToolTip('SnapDraft');
+  trayMenu();
+  tray.on('click', showWin);
+}
+
+ipcMain.handle('capture', (e, mode, delay) => capture(mode, delay || 0));
+ipcMain.handle('settings:get', () => ({ ...S, failed, version: app.getVersion(), defaults: DEF }));
+ipcMain.on('quit-app', () => { app.isQuitting = true; app.quit(); });
+ipcMain.handle('settings:set', (e, n) => {
+  for (const k of Object.keys(DEF)) if (k in n) S[k] = n[k];
+  saveS(); applyAutostart();
+  const f = regKeys(); if (tray) trayMenu();
+  return { ...S, failed: f };
+});
+ipcMain.handle('copy-image', async (e, dataUrl) => {
+  const { ClipboardItem } = require('electron');
+  const buf = Buffer.from(String(dataUrl).split(',')[1] || '', 'base64');
+  await clipboard.write([new ClipboardItem({ 'image/png': new Blob([buf], { type: 'image/png' }) })]);
+  lastClip = await clipSig(); // our own copy must not reopen as a new capture
+  return true;
+});
+ipcMain.handle('save', async (e, name, data) => {
+  const ext = path.extname(name).slice(1) || 'dat';
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+  if (r.canceled || !r.filePath) return false;
+  fs.writeFileSync(r.filePath, typeof data === 'string' ? data : Buffer.from(data));
+  return r.filePath;
+});
+
+app.on('second-instance', showWin);
+app.whenReady().then(() => {
+  if (process.platform === 'win32') app.setAppUserModelId('com.snapdraft.app');
+  createWin(!process.argv.includes('--hidden'));
+  buildTray(); regKeys(); applyAutostart(); watchClipboard();
+});
+app.on('will-quit', () => { globalShortcut.unregisterAll(); if (ps) try { ps.kill(); } catch (e) {} });
+app.on('window-all-closed', e => { /* stay in tray */ });

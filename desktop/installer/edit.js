@@ -1,0 +1,11 @@
+const ResEdit=require('resedit');const fs=require('fs');
+const [exe,ico,ver]=process.argv.slice(2);
+const pe=ResEdit.NtExecutable.from(fs.readFileSync(exe),{ignoreCert:true});const res=ResEdit.NtExecutableResource.from(pe);
+const icon=ResEdit.Data.IconFile.from(fs.readFileSync(ico));
+const groups=ResEdit.Resource.IconGroupEntry.fromEntries(res.entries);
+const gid=groups.length?groups[0].id:1,lang=groups.length?groups[0].lang:1033;
+ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries,gid,lang,icon.icons.map(i=>i.data));
+const vi=ResEdit.Resource.VersionInfo.fromEntries(res.entries);const v=vi[0]||ResEdit.Resource.VersionInfo.createEmpty();
+const [a,b,c]=ver.split('.').map(Number);v.setFileVersion(a,b,c,0,1033);v.setProductVersion(a,b,c,0,1033);
+v.setStringValues({lang:1033,codepage:1200},{FileDescription:'SnapDraft',ProductName:'SnapDraft',CompanyName:'SnapDraft',OriginalFilename:'SnapDraft.exe',InternalName:'SnapDraft',LegalCopyright:'SnapDraft',FileVersion:ver,ProductVersion:ver});
+v.outputToResourceEntries(res.entries);res.outputResource(pe);fs.writeFileSync(exe,Buffer.from(pe.generate()));console.log('icon group',gid,'icons',icon.icons.length);

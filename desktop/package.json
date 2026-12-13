@@ -1,0 +1,47 @@
+{
+  "name": "snapdraft",
+  "productName": "SnapDraft",
+  "version": "0.7.4",
+  "description": "SnapDraft - engineering sketches and screen capture",
+  "main": "main.js",
+  "author": "SnapDraft",
+  "license": "UNLICENSED",
+  "scripts": {
+    "copy": "node -e \"require('fs').mkdirSync('app',{recursive:true});require('fs').copyFileSync('../index.html','app/index.html')\"",
+    "start": "npm run copy && electron .",
+    "dist": "npm run copy && electron-builder --win nsis --x64",
+    "dist:zip": "npm run copy && electron-builder --win zip --x64"
+  },
+  "build": {
+    "appId": "com.snapdraft.app",
+    "productName": "SnapDraft",
+    "files": [
+      "main.js",
+      "preload.js",
+      "capture-preload.js",
+      "capture.html",
+      "app/**",
+      "build/icon.png",
+      "tray.png",
+      "stitch.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "SnapDraft",
+      "artifactName": "SnapDraft-Setup-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  }
+}
