@@ -262,7 +262,8 @@ function buildTray() {
 }
 
 ipcMain.handle('capture', (e, mode, delay) => capture(mode, delay || 0));
-ipcMain.handle('settings:get', () => ({ ...S, failed, version: app.getVersion(), defaults: DEF }));
+function eulaInstalled() { try { return fs.readFileSync(path.join(path.dirname(process.execPath), 'eula-accepted'), 'utf8').trim(); } catch (e) { return null; } }
+ipcMain.handle('settings:get', () => ({ ...S, failed, version: app.getVersion(), defaults: DEF, eulaInstalled: eulaInstalled() }));
 ipcMain.on('quit-app', () => { app.isQuitting = true; app.quit(); });
 ipcMain.handle('settings:set', (e, n) => {
   for (const k of Object.keys(DEF)) if (k in n) S[k] = n[k];

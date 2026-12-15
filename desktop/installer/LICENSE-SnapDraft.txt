@@ -1,0 +1,162 @@
+﻿הסכם רישיון למשתמש קצה ותנאי שימוש – SnapDraft
+גרסה 1.0 · עדכון אחרון: 8 בדצמבר 2026
+
+נא לקרוא בעיון. התקנה, העתקה או שימוש בתוכנה מהווים הסכמה לתנאים אלה. מי שאינו מסכים – אל יתקין ואל ישתמש בתוכנה.
+
+1. הגדרות
+1.1 "התוכנה" – SnapDraft, לרבות קובץ ההתקנה, האפליקציה לשולחן העבודה, גרסת הדפדפן, השרטוטים המוכנים (תבניות), ספריית הפרופילים, טבלאות הברזל, התיעוד וכל עדכון שלהם.
+1.2 "המפתח" – מפתח התוכנה ובעל הזכויות בה.
+1.3 "המשתמש" – כל אדם או גוף שמתקין את התוכנה או משתמש בה.
+1.4 "תוצרים" – שרטוטים, מידות, טבלאות ברזל, חישובי משקל ושטח חתך (As), קבצי PNG, PDF, SVG, DXF וכל פלט אחר שהתוכנה מפיקה.
+
+2. הרישיון
+2.1 המפתח מעניק למשתמש רישיון אישי, לא בלעדי, שאינו ניתן להעברה וניתן לביטול, להתקין את התוכנה ולהשתמש בה ללא תשלום.
+2.2 מותר להשתמש בתוכנה לצרכים פרטיים ומקצועיים, כולל עבודה מסחרית במשרד הנדסי.
+2.3 התוצרים שייכים למשתמש. המפתח אינו טוען לזכויות בשרטוטים שהמשתמש יוצר.
+2.4 התוכנה מוענקת ברישיון ואינה נמכרת. כל זכות שלא הוענקה במפורש שמורה למפתח.
+
+3. הגבלות
+אסור למשתמש:
+3.1 למכור, להשכיר, להחכיר או להפיץ את התוכנה תמורת תשלום.
+3.2 להפיץ עותק ששונה, או לפרסם את התוכנה תחת שם אחר.
+3.3 לבצע הנדסה לאחור, פירוק או הידור לאחור, אלא במידה שהחוק מתיר זאת במפורש.
+3.4 להסיר או לשנות הודעות זכויות יוצרים, את שם התוכנה או את תנאי הרישיון.
+3.5 להשתמש בתוכנה לכל מטרה שאינה חוקית.
+הפצה של קובץ ההתקנה המקורי, ללא שינוי ובחינם, מותרת. מומלץ להוריד את התוכנה רק ממקור ההורדה הרשמי.
+
+4. אחריות מקצועית של המשתמש
+4.1 התוכנה היא כלי עזר לשרטוט וסימון בלבד. היא אינה תוכנת תכנון, אינה מבצעת חישוב סטטי ואינה בודקת עמידה בתקנים.
+4.2 האחריות לכל תוכנית, פרט, מידה, כמות ברזל, משקל פלדה ושטח חתך (As) חלה על המשתמש בלבד.
+4.3 על המשתמש, או על מהנדס רשוי מטעמו, לבדוק כל תוצר לפני שהוא משמש לביצוע, להזמנת חומרים, להגשה לרשות או לכל החלטה הנדסית.
+4.4 מידות פרופילי הפלדה, המשקלים, שטחי החתך וסימוני הברזל לפי ת"י 4466 ניתנים לצורך שרטוט בלבד. יש לאמת אותם מול טבלאות היצרן והתקן המעודכן.
+4.5 השרטוטים המוכנים (קורה, עמוד, יסוד, ראש כלונס, מדרגות) הם דוגמאות. הערכים בהם אינם המלצה לתכנון.
+4.6 מידות שנמדדות על צילום מסך או על תמונה, לרבות לאחר כיול, הן הערכה בלבד. דיוקן תלוי באיכות התמונה ובכיול שביצע המשתמש.
+4.7 המשתמש אחראי לגבות את הקבצים שלו. ההיסטוריה ("אחרונים") נשמרת במחשב בלבד ועלולה להימחק.
+
+5. היעדר אחריות
+התוכנה מסופקת "כמות שהיא" (AS IS) וכפי שהיא זמינה, ללא אחריות מכל סוג, מפורשת או משתמעת. בכלל זה אין אחריות לסחירות, להתאמה למטרה מסוימת, לדיוק, לשלמות, לפעולה רציפה וללא תקלות, או לאי-הפרת זכויות. המפתח אינו מתחייב שהתוכנה תפעל בכל מחשב, גרסת Windows או מסך, ואינו מתחייב לתקן תקלות.
+
+6. הגבלת אחריות
+6.1 במידה המרבית שהחוק מתיר, המפתח לא יהיה אחראי לכל נזק ישיר, עקיף, תוצאתי, מיוחד או נלווה. בכלל זה: נזק לרכוש, ליקויי ביצוע, הזמנת חומרים שגויה, עיכובים בפרויקט, אובדן רווח, אובדן נתונים ותביעות של צדדים שלישיים.
+6.2 הדבר חל גם אם המפתח ידע או יכול היה לדעת על אפשרות הנזק.
+6.3 בכל מקרה, האחריות הכוללת של המפתח לא תעלה על הסכום ששילם המשתמש עבור התוכנה. מאחר שהתוכנה ניתנת בחינם, סכום זה הוא אפס.
+6.4 המשתמש ישפה את המפתח על כל תביעה שתוגש נגדו בשל שימוש של המשתמש בתוכנה או בתוצרים.
+
+7. פרטיות
+7.1 התוכנה פועלת במחשב של המשתמש ואינה דורשת חיבור לאינטרנט.
+7.2 התוכנה אינה אוספת, שומרת או שולחת מידע אישי, שרטוטים או צילומי מסך למפתח או לצד שלישי.
+7.3 צילומי מסך ותמונות שהועתקו ללוח נקלטים בתוכנה ונשמרים במחשב בלבד, לפי ההגדרות שהמשתמש בוחר.
+7.4 משוב נשלח רק כשהמשתמש בוחר לשלוח אותו, דרך תוכנת המייל שלו, אל snapdraft.support@gmail.com. המפתח ישתמש בו רק כדי לענות ולשפר את התוכנה.
+7.5 אם בעתיד ייאסף מידע כלשהו (למשל ספירת שימוש אנונימית או בדיקת עדכונים), הדבר ייעשה רק לאחר עדכון תנאים אלה ומדיניות פרטיות, ועם אפשרות לבטל.
+
+8. תרומות
+תרומה דרך PayPal היא רצונית לחלוטין. היא אינה רכישה, אינה מקנה זכויות נוספות, תמיכה או אחריות, ואינה ניתנת להחזר, אלא אם החוק מחייב אחרת.
+
+9. עדכונים ושינויים
+המפתח רשאי לשנות, לעדכן או להפסיק את התוכנה, וכן לעדכן תנאים אלה, בכל עת. גרסה חדשה של התנאים תוצג בהתקנה או בתוכנה. המשך שימוש לאחר העדכון מהווה הסכמה לתנאים המעודכנים.
+
+10. רכיבי צד שלישי
+התוכנה כוללת רכיבי קוד פתוח, ובהם Electron ו-Chromium. כל רכיב כפוף לרישיון שלו, וקובצי הרישיון שלהם נכללים בתיקיית ההתקנה.
+
+11. סיום
+הרישיון מסתיים אוטומטית אם המשתמש מפר תנאי מתנאים אלה. בסיום על המשתמש להפסיק את השימוש ולהסיר את התוכנה. סעיפים 4, 5, 6 ו-12 ימשיכו לחול גם לאחר הסיום.
+
+12. דין ושיפוט
+על הסכם זה יחולו דיני מדינת ישראל בלבד. לבתי המשפט המוסמכים במחוז תל אביב-יפו תהיה סמכות שיפוט ייחודית.
+
+13. כללי
+13.1 אם ייקבע שסעיף כלשהו אינו תקף, שאר הסעיפים יעמדו בתוקפם.
+13.2 הסכם זה הוא ההסכם המלא בין הצדדים בנוגע לתוכנה.
+13.3 אם יש סתירה בין הנוסח העברי לנוסח האנגלי, הנוסח העברי קובע.
+13.4 ויתור על זכות במקרה אחד אינו ויתור עליה במקרים אחרים.
+
+14. יצירת קשר
+שאלות על תנאים אלה: snapdraft.support@gmail.com.
+
+99. סעיף הנשמה (הומוריסטי, לא מחייב משפטית)
+משתמש שהתקין את SnapDraft בחינם ולא תמך בפרויקט, מסכים בזאת שנשמתו תעבור לבעלות המפתח בתום 10 שנים ממועד ההתקנה. אם הנשמה כבר הועברה במסגרת עסקה אחרת, או שהמשתמש התקין גרסה ישנה, הוא מתחייב למסור במקומה, לפי "חוק ההפתעה", את מה שיש לו ועדיין אינו יודע עליו. ניתן לפדות סעיף זה בכל עת בתרומה בכל סכום. ☕
+
+לחיצה על "אני מסכים" בהתקנה, או שימוש בתוכנה, מאשרת שקראת את התנאים, הבנת אותם ואתה מסכים להם.
+
+
+============================================================
+
+End User License Agreement and Terms of Use – SnapDraft
+Version 1.0 · Last updated: December 8, 2026
+
+Please read carefully. By installing, copying or using the Software you agree to these terms. If you do not agree, do not install or use the Software.
+
+1. Definitions
+1.1 "Software" – SnapDraft, including the installer, the desktop application, the browser version, the ready-made drawings (templates), the profile library, the rebar tables, the documentation and any update to them.
+1.2 "Developer" – the developer of the Software and owner of its rights.
+1.3 "User" – any person or entity that installs or uses the Software.
+1.4 "Output" – drawings, dimensions, bar schedules, weight and section-area (As) calculations, PNG, PDF, SVG and DXF files, and any other output the Software produces.
+
+2. License
+2.1 The Developer grants the User a personal, non-exclusive, non-transferable, revocable license to install and use the Software free of charge.
+2.2 The Software may be used for private and professional purposes, including commercial work in an engineering office.
+2.3 The Output belongs to the User. The Developer claims no rights in drawings the User creates.
+2.4 The Software is licensed, not sold. All rights not expressly granted are reserved by the Developer.
+
+3. Restrictions
+The User may not:
+3.1 Sell, rent, lease or distribute the Software for a fee.
+3.2 Distribute a modified copy, or publish the Software under another name.
+3.3 Reverse engineer, decompile or disassemble the Software, except to the extent the law expressly permits.
+3.4 Remove or alter copyright notices, the Software's name or these license terms.
+3.5 Use the Software for any unlawful purpose.
+The original, unmodified installer may be shared free of charge. Downloading the Software only from its official download location is recommended.
+
+4. User's professional responsibility
+4.1 The Software is a drafting and annotation aid only. It is not design software, performs no structural analysis and does not check code compliance.
+4.2 Responsibility for every drawing, detail, dimension, rebar quantity, steel weight and section area (As) rests with the User alone.
+4.3 The User, or a licensed engineer on the User's behalf, must check all Output before it is used for construction, ordering materials, submission to an authority or any engineering decision.
+4.4 Steel profile dimensions, weights, section areas and rebar markings per SI 4466 are provided for drawing purposes only. Verify them against the manufacturer's tables and the current standard.
+4.5 The ready-made drawings (beam, column, footing, pile cap, stair) are examples. Their values are not design recommendations.
+4.6 Dimensions measured on a screenshot or image, including after calibration, are estimates only. Their accuracy depends on the image quality and on the calibration the User performed.
+4.7 The User is responsible for backing up their files. The history ("Recents") is stored on the computer only and may be lost.
+
+5. No warranty
+The Software is provided "AS IS" and "AS AVAILABLE", without warranty of any kind, express or implied. This includes, without limitation, warranties of merchantability, fitness for a particular purpose, accuracy, completeness, uninterrupted or error-free operation, and non-infringement. The Developer does not promise that the Software will run on every computer, Windows version or screen, and has no obligation to fix defects.
+
+6. Limitation of liability
+6.1 To the maximum extent permitted by law, the Developer is not liable for any direct, indirect, consequential, special or incidental damage. This includes property damage, construction defects, wrong material orders, project delays, loss of profit, loss of data and third-party claims.
+6.2 This applies even if the Developer knew or could have known of the possibility of such damage.
+6.3 In any event, the Developer's total liability will not exceed the amount the User paid for the Software. Because the Software is free, that amount is zero.
+6.4 The User will indemnify the Developer for any claim brought against the Developer arising from the User's use of the Software or its Output.
+
+7. Privacy
+7.1 The Software runs on the User's computer and does not need an internet connection.
+7.2 The Software does not collect, store or send personal data, drawings or screenshots to the Developer or to any third party.
+7.3 Screenshots and images copied to the clipboard are received by the Software and stored on the computer only, according to the settings the User chooses.
+7.4 Feedback is sent only when the User chooses to send it, through the User's own email program, to snapdraft.support@gmail.com. The Developer uses it only to reply and to improve the Software.
+7.5 If any data is collected in the future (for example an anonymous usage count or an update check), this will happen only after these terms and a privacy policy are updated, and with an option to opt out.
+
+8. Donations
+A donation through PayPal is entirely voluntary. It is not a purchase, grants no additional rights, support or warranty, and is non-refundable unless the law requires otherwise.
+
+9. Updates and changes
+The Developer may change, update or discontinue the Software, and may update these terms, at any time. A new version of the terms will be shown in the installer or in the Software. Continued use after an update means acceptance of the updated terms.
+
+10. Third-party components
+The Software includes open-source components, including Electron and Chromium. Each component is subject to its own license, and their license files are included in the installation folder.
+
+11. Termination
+The license ends automatically if the User breaches any of these terms. On termination the User must stop using the Software and remove it. Sections 4, 5, 6 and 12 survive termination.
+
+12. Governing law and jurisdiction
+This agreement is governed solely by the laws of the State of Israel. The competent courts of the Tel Aviv-Jaffa district have exclusive jurisdiction.
+
+13. General
+13.1 If any provision is found unenforceable, the remaining provisions stay in effect.
+13.2 This agreement is the entire agreement between the parties regarding the Software.
+13.3 If the Hebrew and English versions conflict, the Hebrew version prevails.
+13.4 A waiver of a right in one case is not a waiver of it in other cases.
+
+14. Contact
+Questions about these terms: snapdraft.support@gmail.com.
+
+99. The Soul Clause (humorous, not legally binding)
+A User who installed SnapDraft for free and did not support the project hereby agrees that their soul passes to the Developer's ownership 10 years after the installation date. If the soul was already transferred under another deal, or the User installed an older version, the User undertakes to hand over instead, under "the Law of Surprise", whatever they have and do not yet know about. This clause may be redeemed at any time by a donation of any amount. ☕
+
+By clicking "I Agree" in the installer, or by using the Software, you confirm that you have read these terms, understood them and agree to them.

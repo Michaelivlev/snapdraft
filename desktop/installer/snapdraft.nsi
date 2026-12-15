@@ -3,7 +3,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !define APP "SnapDraft"
-!define VER "0.7.4"
+!define VER "0.7.6"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 Name "${APP} ${VER}"
 OutFile "SnapDraft-Setup-${VER}.exe"
@@ -25,6 +25,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "${APP}"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\SnapDraft.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "הפעל את SnapDraft עכשיו"
 !insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_LICENSE "LICENSE-SnapDraft.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -52,6 +53,10 @@ Section "SnapDraft (חובה)" SecMain
   RMDir /r "$INSTDIR\resources"
   File /r "app\*.*"
   FileOpen $0 "$INSTDIR\no-autostart" w
+  FileClose $0
+  File "LICENSE-SnapDraft.txt"
+  FileOpen $0 "$INSTDIR\eula-accepted" w
+  FileWrite $0 "1.0"
   FileClose $0
   WriteUninstaller "$INSTDIR\Uninstall SnapDraft.exe"
   CreateDirectory "$SMPROGRAMS\${APP}"
