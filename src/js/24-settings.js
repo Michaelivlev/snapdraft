@@ -1,0 +1,8 @@
+/* ---------- general settings: language, units, profile standards ---------- */
+{const d=$('#prefDlg'),fillDu=()=>{const sys=$('#pSys').value,cur=$('#pDu').value||PREF.du;$('#pDu').innerHTML=UOPT(sys).map(([a,b])=>`<option value="${a}">${esc(b)}</option>`).join('');$('#pDu').value=UOPT(sys).some(x=>x[0]===cur)?cur:sys==='imp'?'ftin':'cm'};
+ $('#pSys').onchange=fillDu;
+ $('#mPref').onclick=()=>{$('#pLang').value=PREF.lang;$('#pSys').value=PREF.sys;$('#pDu').innerHTML='';fillDu();$('#pDu').value=PREF.du;if(!$('#pDu').value)fillDu();d.querySelectorAll('[name=pStd]').forEach(c=>c.checked=(PREF.std||['EU']).includes(c.value));d.showModal()};
+ const store_=()=>{try{localStorage.setItem('sd.prefs',JSON.stringify(PREF))}catch(e){}},reload=()=>{try{localStorage.setItem('snapdraft.v1',JSON.stringify(project()))}catch(e){}saveRecent().finally(()=>location.reload())};
+ $('#pSave').onclick=()=>{if(window.desktop)window.desktop.setSettings({lang:$('#pLang').value}).catch(()=>{});const std=[...d.querySelectorAll('[name=pStd]:checked')].map(c=>c.value);if(!std.length)return toast('בחר לפחות תקן אחד');const lang=$('#pLang').value,langCh=lang!==PREF.lang,du=$('#pDu').value,uCh=du!==PREF.du||$('#pSys').value!==PREF.sys;PREF.lang=lang;PREF.sys=$('#pSys').value;PREF.du=du;PREF.std=std;store_();DSET.u=du;DSET.pr=PRD[du]??0;if(uCh){doc.set.u=du;doc.set.pr=PRD[du]??0;renderObjs();save()}d.close();if(langCh)return reload();panel();toast('ההגדרות נשמרו')};
+ $('#bLang').onclick=()=>{PREF.lang=PREF.lang==='en'?'he':'en';store_();if(window.desktop)window.desktop.setSettings({lang:PREF.lang}).catch(()=>{});reload()};
+ if(window.desktop)window.desktop.getSettings().then(s=>{if(s.lang!==PREF.lang)window.desktop.setSettings({lang:PREF.lang})}).catch(()=>{})}
