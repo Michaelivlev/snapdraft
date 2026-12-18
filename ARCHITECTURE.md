@@ -1,0 +1,64 @@
+# SnapDraft – code map
+
+The app is one HTML page (vanilla JS + SVG, Hebrew RTL). It is **edited as small files in `src/`** and
+**built** into the single files that ship. Read only the file you need; never read the built files.
+
+## Build
+
+```
+node tools/build.js            # src/ -> index-source.html (readable single file)
+node tools/build.js --check    # verify index-source.html matches src/
+cd tools && npm install        # once, for the obfuscator
+node tools/build.js --obf      # also writes index.html (obfuscated, this is what ships)
+```
+
+`src/index.html` is the page skeleton; each `<!--@include path-->` line is replaced by that file.
+All JS files are pasted in order into **one** `<script>` block (one shared `{ }` scope: `01-core.js`
+opens it, `25-start.js` closes it), so a name defined in one file is visible in the later ones —
+no imports. Order matters only for top-level code that runs at load.
+
+Desktop release: copy the built `index.html` to `desktop/app/` and follow `desktop/README.md`.
+Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/installer/snapdraft.nsi`.
+
+## Where things live (`src/`)
+
+| File | What is in it | Main names |
+|---|---|---|
+| `css/app.css` | all styles | |
+| `html/body.html` | header menus, toolbar, canvas, panels, all dialogs (templates, settings, support, EULA, capture) | element ids `#cv #panel #tplDlg #prefDlg #capDlg #pgPop` |
+| `js/01-core.js` | DOM handles, constants, tool list + hints + groups, rebar grades, page sizes, default doc settings, user prefs | `TOOLS HINTS GROUPS GRADES NEED doc PAGES DSET PREF` |
+| `js/02-i18n-dict.js` | Hebrew→English phrase dictionary (32 KB, data only) | `L_EN` |
+| `js/03-i18n.js` | translation helpers | `I18N tr trTree` |
+| `js/04-util.js` | default object props, math/format helpers, toast | `defs nid esc P fmt areaTxt toast byId` |
+| `js/05-render.js` | SVG rendering of every object type: lines, dims, levels, rebar symbols/labels, defs | `R rDim rRad rAng rLvl rLab symSvg barLabSvg barLen` |
+| `js/06-profiles.js` | steel profile tables (EU/US/UK) and their drawing | `PR STD FAMN profShape rProf profLabel` |
+| `js/07-writers.js` | DXF, PDF and ZIP writers | `exportDxf buildPdf zip1` |
+| `js/08-geometry.js` | hit testing, bounding boxes, snapping | `geom bbox pick snap` |
+| `js/09-view.js` | zoom/pan, grid, page frame, render loop, selection overlay | `applyView fit pageMM pageSvg renderObjs drawOv` |
+| `js/10-create.js` | creating objects from clicks, previews, arc-3pt, rebar bars | `make previewObj addPoint finishBar arc3` |
+| `js/11-history.js` | undo/redo, steel area As, save/load project | `commit undo redo rbTotal changed save loadProject` |
+| `js/12-recents.js` | recents (IndexedDB), file save, SVG/PNG export, copy image | `saveRecent showRecent exportSvg copyImage exportPng` |
+| `js/13-images-text.js` | add image, inline text input | `addImage askText` |
+| `js/14-pointer.js` | mouse/pen handlers on the canvas | `onDbl` + listeners |
+| `js/15-keyboard.js` | shortcuts, clipboard paste, drop | `KEYS pasteObjs dup` |
+| `js/16-tools-rail.js` | toolbar buttons | `buildTools setTool` |
+| `js/17-panel.js` | properties panel, image crop, page/scale popup | `panel setVal doCrop applyCrop clipShape openPgPop` |
+| `js/18-schedule.js` | bar schedule table, bend allowance, steel table, CSV | `bendAllow schedRows sched schedCsv` |
+| `js/19-header.js` | header buttons, recents strip | `applyRecent toggleRecent` |
+| `js/20-eula.js` | terms of use text (HE+EN) and accept dialog | |
+| `js/21-support.js` | **`APP_VER`**, feedback mail, donate link | `APP_VER` |
+| `js/22-desktop.js` | Electron bridge: capture hotkeys, settings | `openSet` |
+| `js/23-templates.js` | ready-made drawings (beam, footing, pile cap, stair) | `TPL beamTpl useTpl tplDlg` |
+| `js/24-settings.js` | general settings: language, units, standards | |
+| `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
+
+Model: world units are real millimetres; `doc.set.N` is the scale; objects are `{t, p:[[x,y]..], ...}`;
+images in `doc.assets`.
+
+Desktop wrapper (Electron): `desktop/main.js` (tray, hotkeys, clipboard watch), `capture.html`,
+`stitch.js` (scrolling capture), `installer/` (NSIS).
+
+## Adding a new file
+
+Create it in `src/js/`, add an `<!--@include js/NN-name.js-->` line in `src/index.html` at the right
+place, run the build, and add a row above.

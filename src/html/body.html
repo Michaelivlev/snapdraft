@@ -1,0 +1,97 @@
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>SnapDraft</div>
+  <nav class="menus" aria-label="תפריט" style="display:flex">
+   <div class="mn"><button class="mt" aria-haspopup="true">קובץ</button><div class="dd" role="menu">
+    <button id="bNew">שרטוט חדש</button><button id="bOpen">פתיחת פרויקט או תמונה… <kbd>Ctrl+O</kbd></button><button id="bSave">שמירת פרויקט <kbd>Ctrl+S</kbd></button>
+    <hr><button id="mTpl">שרטוטים מוכנים…</button><button id="mCap" hidden>צילום מסך…</button><button id="bRecent">אחרונים</button></div></div>
+   <div class="mn"><button class="mt" aria-haspopup="true">עריכה</button><div class="dd" role="menu">
+    <button id="mUndo">ביטול פעולה <kbd>Ctrl+Z</kbd></button><button id="mRedo">חזרה <kbd>Ctrl+Y</kbd></button><hr>
+    <button id="mDup">שכפול <kbd>Ctrl+D</kbd></button><button id="mDel">מחיקה <kbd>Delete</kbd></button><button id="mAll">בחירת הכל <kbd>Ctrl+A</kbd></button></div></div>
+   <div class="mn"><button class="mt" aria-haspopup="true">תצוגה</button><div class="dd" role="menu">
+    <button id="bFit">התאמת תצוגה <kbd>F</kbd></button><button id="mGrid">רשת <kbd>G</kbd></button><button id="mSet">הגדרות שרטוט (דף, קנה מידה)</button><hr>
+    <button id="mPanel">חלונית אפשרויות</button><button id="mRecent">פס אחרונים</button><hr><button id="mPref">הגדרות כלליות: שפה, יחידות, פרופילים…</button></div></div>
+   <div class="mn"><button class="mt" aria-haspopup="true">ייצוא</button><div class="dd" role="menu">
+    <button id="mCopy">העתקה כתמונה ללוח <kbd>Ctrl+Shift+C</kbd></button><hr>
+    <button id="bPng">תמונה PNG</button><button id="bPdf">PDF בגודל הדף</button><button id="bSvg">SVG וקטורי</button><button id="bDxf">DXF ל-AutoCAD</button></div></div>
+   <div class="mn"><button class="mt" aria-haspopup="true">טבלאות</button><div class="dd" role="menu">
+    <button id="mSched">טבלת ברזל ורשימת פלדה</button></div></div>
+   <div class="mn"><button class="mt" aria-haspopup="true">תמיכה</button><div class="dd" role="menu">
+    <button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mDon">תמיכה בפרויקט ♥</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
+  </nav>
+  <span style="flex:1"></span><button class="hb" id="bLang" title="Language / שפה" data-nt>English</button>
+  <input type="file" id="file" accept=".json,image/*" hidden>
+</header>
+<div id="tbar" role="toolbar" aria-label="כלים">
+  <button class="gb" id="bCap" hidden title="צילום מסך"><span class="cap"></span>צילום <span class="dn">▾</span></button>
+  <span class="sep" id="capSep" hidden></span>
+  <div id="tools" style="display:contents"></div>
+  <span class="sp"></span>
+  <button class="gb" id="bUndo" title="ביטול פעולה (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>בטל</button>
+  <button class="gb" id="bRedo" title="חזרה (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg>חזור</button>
+  <span class="sep"></span>
+  <button class="gb" id="bSched" title="טבלת ברזל וכיפוף ורשימת פלדה"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg>טבלאות</button>
+  <button class="gb big" id="bCrop" title="חיתוך חלק מהתמונה: גרור מלבן על התמונה (Ctrl+Shift+X)"><svg viewBox="0 0 24 24"><path d="M6 2v14h14M2 6h14v14"/></svg>חיתוך</button>
+  <button class="gb big pri" id="bCopy" title="העתקת השרטוט כתמונה ללוח, בלי לשמור קובץ (Ctrl+Shift+C)"><svg viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>העתק תמונה</button>
+  <button class="gb" id="pbtn" title="אפשרויות"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>אפשרויות</button>
+</div>
+<main>
+  <div id="center">
+  <div id="wrap">
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg"><g id="grid"></g><g id="world"><g id="gImg"></g><g id="gObj"></g><g id="gTmp"></g></g><g id="ov"></g></svg>
+    <div id="empty"><div><b>הדף ריק</b>בחר כלי למעלה, או הדבק צילום מסך עם Ctrl+V<div class="eh"><h5>צילום מסך מהמקלדת</h5><div class="ek ew"><span>צילום אזור</span><kbd data-kb="hkRegion">Ctrl+Alt+A</kbd><span>צילום חלון</span><kbd data-kb="hkWindow">Ctrl+Alt+W</kbd><span>מסך מלא</span><kbd data-kb="hkFull">Ctrl+Alt+F</kbd><span>צילום גלילה</span><kbd data-kb="hkScroll">Ctrl+Alt+S</kbd><span>כלי החיתוך של Windows</span><kbd>Win+Shift+S</kbd></div><p class="ed ew">לשינוי המקשים: צילום ← הגדרות צילום</p><div class="ek ewb"><span>כלי החיתוך של Windows</span><kbd>Win+Shift+S</kbd><span>ואז הדבקה כאן</span><kbd>Ctrl+V</kbd></div></div></div></div>
+    <textarea id="ti" rows="1" dir="auto" spellcheck="false"></textarea>
+    <section id="sched" aria-label="טבלת ברזל"></section>
+  </div>
+  <section id="recent" aria-label="אחרונים"><div class="rz" title="גרור לשינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ שרטוט חדש</button><button class="hb" data-r="toggle" id="rTog" aria-label="סגור או פתח">▼</button></div><div class="rb" id="rBody"></div></section>
+  </div>
+  <aside id="panel"></aside>
+</main>
+<footer><span id="xy">X 0 · Y 0</span><span>קנ"מ <b id="scl">1:10</b></span><span>זום <b id="zm">100%</b></span><button class="hb" id="rbt" title="טבלת ברזל וכיפוף" style="height:24px;padding:0 6px"></button><span id="hint" class="hide"></span></footer>
+<div id="toast" role="status"></div>
+<div id="pgPop" hidden role="dialog" aria-label="דף וקנה מידה"><h4>דף וקנה מידה</h4><label>גודל דף<select id="ppPage"><option value="A4">A4</option><option value="A3">A3</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option><option value="custom">מידה חופשית</option><option value="auto">אוטומטי לפי השרטוט</option></select></label><div class="two" id="ppCust"><label>רוחב (מ"מ)<input id="ppW" type="number" min="50"></label><label>גובה (מ"מ)<input id="ppH" type="number" min="50"></label></div><label id="ppOr">כיוון<select id="ppOrient"><option value="land">לרוחב</option><option value="port">לאורך</option></select></label><label>קנה מידה<span class="sc"><select id="ppN"></select><input id="ppNc" type="number" min="1" step="any" dir="ltr" title="קנה מידה אחר: הקלד את המספר שאחרי 1:"></span></label></div>
+<dialog id="supDlg"><form method="dialog" id="fbForm"><h3>תמיכה ומשוב</h3>
+<h4>שליחת משוב</h4>
+<div class="fbt" role="radiogroup" aria-label="סוג"><label><input type="radio" name="fbType" value="bug" checked>באג</label><label><input type="radio" name="fbType" value="idea">רעיון</label><label><input type="radio" name="fbType" value="question">שאלה</label></div>
+<textarea id="fbText" rows="5" placeholder="מה קרה, או מה היית רוצה שיהיה בתוכנה?" dir="auto"></textarea>
+<div class="f"><label for="fbMail">מייל לתשובה</label><input id="fbMail" type="email" dir="ltr" placeholder="לא חובה"></div>
+<label class="chk"><input id="fbImg" type="checkbox" checked> להעתיק את השרטוט הנוכחי כתמונה (מדביקים במייל עם Ctrl+V)</label>
+<div class="acts"><button type="button" id="fbSend" class="pri">שלח במייל</button><button type="button" id="fbGmail">שלח דרך Gmail</button><button type="button" id="fbCopy">העתק טקסט</button></div>
+<p class="note">המשוב נשלח אל <span dir="ltr" id="fbTo"></span>. "שלח במייל" פותח את תוכנת המייל במחשב, "שלח דרך Gmail" פותח את Gmail בדפדפן.</p>
+<h4>תמיכה בפרויקט</h4>
+<p class="note" style="margin-top:0">SnapDraft חינמית. אם היא חוסכת לך זמן, אפשר לתמוך בפיתוח שלה.</p>
+<div class="acts"><button type="button" id="donBtn" class="don">♥ תרומה ב-PayPal</button></div>
+<div class="acts" style="justify-content:space-between;align-items:center;margin-top:18px"><span class="note" style="margin:0">גרסה <span class="ver"></span></span><button value="x">סגור</button></div>
+</form></dialog>
+<div id="capMenu" hidden><button data-m="region">צילום אזור <kbd data-kb="hkRegion">Ctrl+Alt+A</kbd></button><button data-m="window">צילום חלון <kbd data-kb="hkWindow">Ctrl+Alt+W</kbd></button><button data-m="full">מסך מלא <kbd data-kb="hkFull">Ctrl+Alt+F</kbd></button><button data-m="scroll">צילום גלילה <kbd data-kb="hkScroll">Ctrl+Alt+S</kbd></button><button data-m="region" data-d="3">אזור בעוד 3 שניות</button><button data-m="region" data-d="5">אזור בעוד 5 שניות</button><hr><button data-m="set">הגדרות צילום…</button></div>
+<dialog id="eulaDlg"><form method="dialog"><h3>תנאי שימוש ורישיון</h3>
+<p class="note" id="eulaFirst" hidden style="margin-top:0">כדי להמשיך להשתמש ב-SnapDraft, קרא את התנאים ולחץ "אני מסכים".</p>
+<div id="eulaTxt" dir="auto"></div>
+<div class="acts" style="justify-content:space-between;align-items:center;margin-top:12px"><button type="button" id="eulaLang">English</button><span><button type="button" id="eulaOk" class="pri" hidden>אני מסכים</button> <button value="x" id="eulaClose">סגור</button></span></div>
+</form></dialog>
+<dialog id="prefDlg"><form method="dialog"><h3>הגדרות כלליות</h3>
+<div class="f"><label for="pLang">שפה</label><select id="pLang"><option value="he">עברית</option><option value="en">English</option></select></div>
+<div class="f"><label for="pSys">מערכת יחידות</label><select id="pSys"><option value="met">מטרית (מ"מ, ס"מ, מטר)</option><option value="imp">אימפריאלית (אינץ', רגל)</option></select></div>
+<div class="f"><label for="pDu">יחידת מידות</label><select id="pDu"></select></div>
+<h4>תקני פרופילי פלדה</h4>
+<label class="chk"><input type="checkbox" name="pStd" value="EU"> אירופאי: IPE, IPN, UPN, HEA, HEB, HEM, RHS, SHS, CHS</label>
+<label class="chk"><input type="checkbox" name="pStd" value="US"> אמריקאי: W, C, HSS, צינורות</label>
+<label class="chk"><input type="checkbox" name="pStd" value="UK"> בריטי: UB, UC, PFC, RHS, SHS, CHS</label>
+<p class="note">זוויתנים שווים ולא שווים, פלחים, T ופרופילים מכופפים בקר (C, Z) זמינים בכל התקנים. מידות הפרופילים לשרטוט; לתכנון יש לבדוק בטבלת היצרן.</p>
+<div class="acts"><button type="button" id="pSave" class="pri">שמור</button><button value="x">ביטול</button></div></form></dialog>
+<dialog id="tplDlg"><form method="dialog"><h3>שרטוטים מוכנים</h3><p class="note" style="margin:0">בוחרים שרטוט, והוא נפתח כשרטוט חדש שאפשר לערוך. הערכים הם דוגמה בלבד.</p><div id="tplList"></div><div class="acts"><button value="x">סגור</button></div></form></dialog>
+<dialog id="capDlg"><form><h3>הגדרות צילום</h3>
+<p class="note">לחץ בתוך שדה ואז על צירוף המקשים הרצוי. Delete מוחק.</p>
+<div class="f"><label>צילום אזור</label><input name="hkRegion" data-hk readonly></div>
+<div class="f"><label>מסך מלא</label><input name="hkFull" data-hk readonly></div>
+<div class="f"><label>צילום חלון</label><input name="hkWindow" data-hk readonly></div>
+<div class="f"><label>צילום גלילה</label><input name="hkScroll" data-hk readonly></div>
+<div class="f"><label>תמונה שהועתקה</label><select name="clipMode"><option value="open">נכנסת רק כש-SnapDraft פתוחה (מומלץ)</option><option value="always">תמיד נכנסת, מכל מקום</option><option value="off">לא נכנסת אוטומטית (רק Ctrl+V)</option></select></div>
+<p class="note" style="margin-top:-2px">למשל Win+Shift+S בזמן שהתוכנה פתוחה. כשהיא ממוזערת או במגש, העתקות של תמונות לא ייכנסו אליה.</p>
+<div class="f"><label>הפעלה</label><label style="color:inherit"><input type="checkbox" name="autostart"> הפעל עם Windows (ברקע, במגש)</label></div>
+<div class="f"><label>כפתור X</label><label style="color:inherit"><input type="checkbox" name="closeQuits"> X סוגר את התוכנה לגמרי (במקום מגש)</label></div>
+<div class="f"><label>צילום חדש</label><label style="color:inherit"><input type="checkbox" name="newDoc"> כל צילום נפתח כשרטוט חדש</label></div>
+<p id="capErr" class="note" style="color:var(--acc)"></p>
+<p class="note">אם בוחרים PrintScreen ב-Windows 11, צריך לכבות את "השתמש במקש Print Screen כדי לפתוח את כלי החיתוך" בהגדרות Windows ← נגישות ← מקלדת.</p>
+<div class="acts"><button id="capSave" class="pri">שמור</button><button id="capCancel">ביטול</button><button id="capDef" type="button">קיצורי ברירת מחדל</button></div></form></dialog>
