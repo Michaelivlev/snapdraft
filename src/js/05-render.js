@@ -37,7 +37,7 @@ function barLabSvg(o,x,y,h,c,right,suf){const g=grOf(o),pre=barPre(o),post=barPo
 function barLen(o){let L=0;for(let i=1;i<o.p.length;i++)L+=dist(o.p[i-1],o.p[i]);return L}
 const lenCm=o=>o.t==='bar'?Math.round(barLen(o)/10):(+o.Lc||0);
 function anchorOf(o){if(o.t==='rl')return o.p[0];let best=0,bi=1;for(let i=1;i<o.p.length;i++){const d=dist(o.p[i-1],o.p[i]);if(d>best){best=d;bi=i}}return mul(add(o.p[bi-1],o.p[bi]),.5)}
-function labG(o){const L=o.lab,a=anchorOf(o),r=P(3),h=P(2.5),right=L[0]>=a[0],Lc=lenCm(o),s=barTxt(o)+(o.sl!==false&&Lc?` L=${Lc}`:''),w=s.length*h*.58;return{L,a,r,h,right,s,box:right?[L[0]-r,L[1]-r,L[0]+r+P(1)+w,L[1]+r]:[L[0]-r-P(1)-w,L[1]-r,L[0]+r,L[1]+r]}}
+function labG(o){const L=o.lab,a=anchorOf(o),tk=(+o.th||2.5)/2.5,r=P(3*tk),h=P(2.5*tk),right=L[0]>=a[0],Lc=lenCm(o),s=barTxt(o)+(o.sl!==false&&Lc?` L=${Lc}`:''),w=s.length*h*.58;return{L,a,r,h,right,s,box:right?[L[0]-r,L[1]-r,L[0]+r+P(1)+w,L[1]+r]:[L[0]-r-P(1)-w,L[1]-r,L[0]+r,L[1]+r]}}
 function rLab(o){const g=labG(o),c=o.col,v=sub(g.L,g.a),dL=len(v);let s='';if(dL>g.r)s+=ln(g.a,sub(g.L,mul(v,g.r/dL)),c,P(.18));s+=o.t==='rl'&&dL>g.r?head(g.a,mul(nrm(v),-1),c,P(2)):`<circle cx="${num(g.a[0])}" cy="${num(g.a[1])}" r="${P(.6)}" fill="${esc(c)}"/>`;s+=`<circle cx="${num(g.L[0])}" cy="${num(g.L[1])}" r="${g.r}" fill="#fff" stroke="${esc(c)}" stroke-width="${P(.25)}"/>`+tx(g.L,o.mk,g.h,0,c,'middle',' dominant-baseline="central"');s+=barLabSvg(o,g.L[0]+(g.right?1:-1)*(g.r+P(1)),g.L[1],g.h,c,g.right,o.sl!==false&&lenCm(o)?` L=${lenCm(o)}`:'').s;return s}
 function R(o,ex){const p=o.p,c=o.col;switch(o.t){
  case'line':return `<line x1="${num(p[0][0])}" y1="${num(p[0][1])}" x2="${num(p[1][0])}" y2="${num(p[1][1])}" ${stroke(o)}/>`;

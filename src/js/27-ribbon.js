@@ -5,7 +5,7 @@
 /* icons: 24-unit grid, navy line art (2px), solid parts in navy, red only where the reference sheet has red */
 const IC={
 cap:'<path d="M3 8.5a2 2 0 0 1 2-2h2.2l1.6-2.3h6.4l1.6 2.3H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/><circle class="nf" cx="17.8" cy="9.3" r=".9"/>',
-region:'<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/><path d="M7.5 3h2.5M14 3h2.5M3 10v4M21 10v4M7.5 21h2.5M14 21h2.5" stroke-dasharray="1.5 2"/><circle class="nf" cx="12" cy="12" r="1.3"/>',
+region:'<rect x="3" y="3.5" width="18" height="16.5" rx="1.2" stroke-dasharray="3.1 2.3"/><path class="hb" d="M15.5 15.5h7v7h-7z"/><path d="M19 15.8v6.4M15.8 19h6.4"/>',
 win:'<rect x="2.5" y="4" width="19" height="16" rx="1.8"/><path d="M2.5 8.5h19"/><circle class="nf" cx="5.6" cy="6.3" r=".9"/><circle class="nf" cx="8.4" cy="6.3" r=".9"/>',
 full:'<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path d="M3.5 3.5l5 5M20.5 3.5l-5 5M20.5 20.5l-5-5M3.5 20.5l5-5"/>',
 crop:'<path d="M6 2v14.5a1.5 1.5 0 0 0 1.5 1.5H22"/><path d="M2 6h14.5A1.5 1.5 0 0 1 18 7.5V22"/>',
@@ -51,10 +51,10 @@ dup:'<rect x="8.5" y="8.5" width="12" height="12" rx="1.6"/><path d="M15.5 8.5V5
 all:'<rect x="3" y="3" width="18" height="18" rx="1.5" stroke-dasharray="3 2.4"/><path d="M7.5 12.5l3 3 6-7"/>',
 move:'<path d="M12 2.5v19M2.5 12h19"/><path d="M9 5.5l3-3 3 3M9 18.5l3 3 3-3M5.5 9l-3 3 3 3M18.5 9l3 3-3 3"/>',
 copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="1.6"/><path d="M15.5 8.5V5.1A1.6 1.6 0 0 0 13.9 3.5H5.1a1.6 1.6 0 0 0-1.6 1.6v8.8a1.6 1.6 0 0 0 1.6 1.6h3.4"/><path d="M11 17.5l2.6-3 2 2 1.4-1.5 2 2.5" stroke-width="1.5"/>',
-pdf:'<path d="M5 2.5h10l4.5 4.5v14.5H5z"/><path d="M15 2.5V7h4.5"/><rect x="2.5" y="10.5" width="15" height="7.5" rx="1" class="fr"/><text x="10" y="16.4" text-anchor="middle">PDF</text>',
-png:'<path d="M5 2.5h10l4.5 4.5v14.5H5z"/><path d="M15 2.5V7h4.5"/><rect x="2.5" y="10.5" width="15" height="7.5" rx="1" class="fn"/><text x="10" y="16.4" text-anchor="middle">PNG</text>',
-dxf:'<path d="M5 2.5h10l4.5 4.5v14.5H5z"/><path d="M15 2.5V7h4.5"/><rect x="2.5" y="10.5" width="15" height="7.5" rx="1" class="fn"/><text x="10" y="16.4" text-anchor="middle">DXF</text>',
-svg:'<path d="M5 2.5h10l4.5 4.5v14.5H5z"/><path d="M15 2.5V7h4.5"/><rect x="2.5" y="10.5" width="15" height="7.5" rx="1" class="fn"/><text x="10" y="16.4" text-anchor="middle">SVG</text>',
+pdf:'<path class="fr" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">PDF</text>',
+png:'<path class="fn" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">PNG</text>',
+dxf:'<path class="fn" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">DXF</text>',
+svg:'<path class="fn" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">SVG</text>',
 table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.3h18M3 14.7h18M9 4v16M15 4v16"/>',
 new:'<path d="M5 2.5h10l4.5 4.5v14.5H5z"/><path d="M15 2.5V7h4.5"/><path class="a" d="M12 10.5v7M8.5 14h7"/>',
 open:'<path d="M3 19V5h6l2 2.5h9V10"/><path d="M3 19l3-8.5h16L19 19z"/>',
@@ -74,16 +74,17 @@ doc:'<path d="M5 2.5h14v19H5z"/><path d="M8.5 7h7M8.5 10.5h7M8.5 14h7M8.5 17.5h4
 help:'<circle cx="12" cy="12" r="9.3"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.7 2.6c-.6.3-1 .8-1 1.5v.8"/><circle class="nf" cx="12" cy="17.3" r="1.1"/>',
 info:'<circle cx="12" cy="12" r="9.3"/><path d="M12 11v6"/><circle class="nf" cx="12" cy="7.6" r="1.1"/>',
 home:'<path class="nf" d="M12 3l9.5 8.2-1.3 1.5L19 11.7V21h-5v-6h-4v6H5v-9.3l-1.2 1L2.5 11.2z"/>',
-edit:'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path class="nf" d="M4 20l1-4.5 3.5 3.5z"/>',
+edit:'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.3 6.2l3 3"/>',
+wrench:'<path class="nf" d="M21.4 6.6l-3.5 3.5-3.2-.9-.9-3.2 3.5-3.5a6 6 0 0 0-7.6 7.7L2.9 17a2.9 2.9 0 0 0 4.1 4.1l6.8-6.8a6 6 0 0 0 7.6-7.7z"/>',
 eng:'<path d="M3 7.5h18M3 12h18M3 16.5h18M7.5 3v18M12 3v18M16.5 3v18"/>',
 view:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle class="nf" cx="12" cy="12" r="3.2"/>',
 export:'<path d="M14 3.5h6.5V10M20.5 3.5L11 13"/><path d="M18 14v5.5A1.5 1.5 0 0 1 16.5 21h-12A1.5 1.5 0 0 1 3 19.5v-12A1.5 1.5 0 0 1 4.5 6H10"/>',
 xy:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle class="nf" cx="12" cy="12" r="1.6"/>',
 zoom:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/>'};
 const icn=(k,c='')=>`<svg class="ic${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
-/* the drawn logo: towers + red pencil + swoosh, "Snap" navy / "Draft" red */
-const LOGO_SVG=`<svg class="lgsvg" viewBox="0 0 250 56" role="img" aria-label="SnapDraft"><g fill="none" stroke="#1F2A37" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 44V24l9-5v25M17 44V13l10-7 10 7v24M27 6v38M37 20l7 3v9"/><path d="M12 30h1M12 36h1M21 20h2M21 27h2M21 34h2M31 20h2M31 27h2" stroke-width="2.4"/></g><path d="M3 50c13-9 35-12 58-6" fill="none" stroke="#C0392B" stroke-width="3.4" stroke-linecap="round"/><path d="M38 42l18-27 5 3.3L43 45.3l-6.3 2.3z" fill="#C0392B"/><path d="M56 15l2.6-3.9a2.2 2.2 0 0 1 3.4-.3l1.2.8a2.2 2.2 0 0 1 .3 3.4L61 18.3z" fill="#1F2A37"/><path d="M38 42l-1.3 5.6 5.4-1.9z" fill="#1F2A37"/><text x="70" y="39" direction="ltr" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="32" letter-spacing="-.5"><tspan fill="#1F2A37">Snap</tspan><tspan fill="#C0392B">Draft</tspan></text></svg>`;
-const RIB_EN={"כלי סקיצות להנדסת מבנים":"Structural Engineering Sketch Tool","בית":"Home","צילום":"Capture","צילום וייבוא":"Capture & import","מסך":"Screen","אזור":"Region","חלון":"Window","חדש":"New","פתיחה":"Open","תבניות":"Templates","ניווט":"Navigation","ניווט ושליטה":"Navigation","בחירה":"Select","בחירת אזור":"Box select","הזזה":"Pan","תזוזה ידנית":"Pan","זום":"Zoom","הגדלה":"Zoom in","הקטנה":"Zoom out","התאמה":"Fit","שרטוט":"Drawing","שרטוט בסיסי":"Basic drawing","קו":"Line","מלבן":"Rectangle","עיגול":"Circle","קשת":"Arc","צורה":"Shape","צורות":"Shapes","חץ":"Arrow","טקסט":"Text","סימון":"Markup","מרקר":"Highlighter","יד חופשית":"Freehand","הנדסה":"Engineering","מידה":"Dimension","מידות והערות":"Dimensions & notes","מידה רגילה":"Dimension","זווית":"Angle","קוטר":"Diameter","רדיוס":"Radius","מפלס":"Level","כיול":"Calibrate","שטח":"Area","הערה":"Note","ברזל":"Rebar","ברזל זיון":"Reinforcement","מוט זיון":"Rebar","רשת זיון":"Mesh","חתך מוטות":"Bar section","תווית ברזל":"Bar label","פרט זיון":"Bar schedule","פלדה":"Steel","פרופילי פלדה":"Steel profiles","פרופיל פלדה":"Steel profile","זווית L":"Angle L","צינור":"Pipe","טבלה":"Table","עריכה":"Edit","עריכה ושינוי":"Edit & modify","ביטול":"Undo","חזרה":"Redo","מחיקה":"Delete","שכפול":"Duplicate","בחירת הכל":"Select all","הזזה וגודל":"Move & resize","ייצוא":"Export","ייצוא והפקה":"Export & output","העתק תמונה":"Copy image","קובץ":"File","שמירה":"Save","אחרונים":"Recent","חיתוך":"Crop","תצוגה":"View","תצוגה והגדרות":"View & settings","רשת":"Grid","הצמדה":"Snap","דף וקנ\"מ":"Page & scale","מאפיינים":"Properties","הגדרות":"Settings","הגדרות כלליות":"General settings","הגדרות צילום":"Capture settings","תמיכה":"Support","משוב":"Feedback","תרומה":"Donate","תנאי שימוש":"Terms of use","משוב ותמיכה":"Feedback & support","תנאי שימוש ורישיון":"Terms of use and license","לשוניות":"Tabs","סרגל כלים":"Toolbar","אוטומטי":"Auto","לאורך":"portrait","לרוחב":"landscape","לחץ לשינוי גודל הדף או קנה המידה":"Click to change page size or scale","פתיחת קובץ":"Open file","צילום מסך לא נתמך בדפדפן הזה. השתמש ב-Win+Shift+S ואז Ctrl+V":"Screen capture is not supported in this browser. Use Win+Shift+S, then Ctrl+V","שרטוטים מוכנים":"Templates"};
+/* Michael's logo image (css/brand.css) */
+const LOGO='<span class="brand-logo" role="img" aria-label="SnapDraft"></span>';
+const RIB_EN={"העתקה":"Copy","כלי סקיצות להנדסת מבנים":"Structural Engineering Sketch Tool","בית":"Home","צילום":"Capture","צילום וייבוא":"Capture & import","מסך":"Screen","אזור":"Region","חלון":"Window","חדש":"New","פתיחה":"Open","תבניות":"Templates","ניווט":"Navigation","ניווט ושליטה":"Navigation","בחירה":"Select","בחירת אזור":"Box select","הזזה":"Pan","תזוזה ידנית":"Pan","זום":"Zoom","הגדלה":"Zoom in","הקטנה":"Zoom out","התאמה":"Fit","שרטוט":"Drawing","שרטוט בסיסי":"Basic drawing","קו":"Line","מלבן":"Rectangle","עיגול":"Circle","קשת":"Arc","צורה":"Shape","צורות":"Shapes","חץ":"Arrow","טקסט":"Text","סימון":"Markup","מרקר":"Highlighter","יד חופשית":"Freehand","הנדסה":"Engineering","מידה":"Dimension","מידות והערות":"Dimensions & notes","מידה רגילה":"Dimension","זווית":"Angle","קוטר":"Diameter","רדיוס":"Radius","מפלס":"Level","כיול":"Calibrate","שטח":"Area","הערה":"Note","ברזל":"Rebar","ברזל זיון":"Reinforcement","מוט זיון":"Rebar","רשת זיון":"Mesh","חתך מוטות":"Bar section","תווית ברזל":"Bar label","פרט זיון":"Bar schedule","פלדה":"Steel","פרופילי פלדה":"Steel profiles","פרופיל פלדה":"Steel profile","זווית L":"Angle L","צינור":"Pipe","טבלה":"Table","עריכה":"Edit","עריכה ושינוי":"Edit & modify","ביטול":"Undo","חזרה":"Redo","מחיקה":"Delete","שכפול":"Duplicate","בחירת הכל":"Select all","הזזה וגודל":"Move & resize","ייצוא":"Export","ייצוא והפקה":"Export & output","העתק תמונה":"Copy image","קובץ":"File","שמירה":"Save","אחרונים":"Recent","חיתוך":"Crop","תצוגה":"View","תצוגה והגדרות":"View & settings","רשת":"Grid","הצמדה":"Snap","דף וקנ\"מ":"Page & scale","מאפיינים":"Properties","הגדרות":"Settings","הגדרות כלליות":"General settings","הגדרות צילום":"Capture settings","תמיכה":"Support","משוב":"Feedback","תרומה":"Donate","תנאי שימוש":"Terms of use","משוב ותמיכה":"Feedback & support","תנאי שימוש ורישיון":"Terms of use and license","לשוניות":"Tabs","סרגל כלים":"Toolbar","אוטומטי":"Auto","לאורך":"portrait","לרוחב":"landscape","לחץ לשינוי גודל הדף או קנה המידה":"Click to change page size or scale","פתיחת קובץ":"Open file","צילום מסך לא נתמך בדפדפן הזה. השתמש ב-Win+Shift+S ואז Ctrl+V":"Screen capture is not supported in this browser. Use Win+Shift+S, then Ctrl+V","שרטוטים מוכנים":"Templates"};
 const RT=s=>I18N?(RIB_EN[s]||tr(s)):s;
 /* action: t:tool | c:element id to click | m:capture menu mode | f:steel family | g:rebar grade | z:in/out | snap | pg | panel */
 const DSK=!!window.desktop;
@@ -112,6 +113,7 @@ const RIB=[['home','בית','home',[
   ['הגדרות',[['gear','הגדרות כלליות','c:mPref'],['lang',I18N?'עברית':'English','c:bLang'],['cap','הגדרות צילום','m:set','dsk']]],
   ['תמיכה',[['mail','משוב','c:mFb'],['heart','תרומה','c:mDon'],['doc','תנאי שימוש','c:mEula']]]]]];
 const RAIL=[['select','בחירה','select'],['box','בחירת אזור','select','',1],['pen','יד חופשית','pen'],['arc','קשת','arc'],['circle','עיגול','circle'],['textA','טקסט','text'],['dimh','מידה','dim','dim'],['mesh','ברזל זיון','bar','rebar'],['layers','צורות','rect','shape']];
+const CATI={'שרטוט בסיסי':'edit','מידות והערות':'dimh','עריכה ושינוי':'wrench','ברזל זיון':'mesh','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'heart'};
 let ribTab='home';
 function profAct(k){if(!PR[k])return;defs.fam=k;const ks=Object.keys(PR[k].d);defs.sz=ks[Math.floor(ks.length/3)];const tl=tkList(defs);if(tl.length)defs.tk=tl[Math.min(2,tl.length-1)];setTool('prof')}
 function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
@@ -132,7 +134,7 @@ async function webCap(mode){const md=navigator.mediaDevices;if(!md||!md.getDispl
 function ribBtn(b){const [ic,n,a]=b;return `<button class="rbb" data-a="${a}"${a.startsWith('t:')?` data-tl="${a.slice(2)}"`:''}${ic==='lang'?' data-nt':''}>${icn(ic)}<span>${RT(n)}</span></button>`}
 function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
  $('#ribTabs').innerHTML=RIB.map(t=>`<button class="rt${t[0]===ribTab?' on':''}" data-tab="${t[0]}" role="tab" aria-selected="${t[0]===ribTab}">${icn(t[2])}${RT(t[1])}</button>`).join('');
- $('#ribBody').innerHTML=T[3].filter(g=>!g[2]||(g[2]==='dsk')===DSK).map(g=>`<div class="rgp"><div class="rgn">${g[0]?RT(g[0]):'&nbsp;'}</div><div class="rgb">${g[1].filter(b=>b[3]!=='dsk'||DSK).map(ribBtn).join('')}</div></div>`).join('');
+ $('#ribBody').innerHTML=T[3].filter(g=>!g[2]||(g[2]==='dsk')===DSK).map(g=>`<div class="rgp${CATI[g[0]]&&ribTab!=='home'?' cat':''}"><div class="rgn">${CATI[g[0]]&&ribTab!=='home'?icn(CATI[g[0]]):''}<span>${g[0]?RT(g[0]):''}</span></div><div class="rgb">${g[1].filter(b=>b[3]!=='dsk'||DSK).map(ribBtn).join('')}</div></div>`).join('');
  syncTl()}
 /* on-state for tool buttons and toggles */
 function syncTl(){const G=grpOf(tool);
@@ -141,9 +143,9 @@ function syncTl(){const G=grpOf(tool);
  on('c:mGrid',!!doc.set.gridOn);on('snap',!!doc.set.snap);on('c:bRecent',$('#bRecent').classList.contains('on'));on('c:bSched',schedEl.classList.contains('open'));on('panel',!$('main').classList.contains('nopan'))}
 function pgLabel(){const S=doc.set,el=$('#pgl');if(!el)return;el.textContent=S.page==='auto'?RT('אוטומטי'):S.page==='custom'?`${S.pw}×${S.ph}`:`${S.page} ${RT(S.orient==='port'?'לאורך':'לרוחב')}`}
 (()=>{
- /* header: drawn logo, tagline, building sketch, round icon buttons */
- const lg=$('.logo');lg.innerHTML=LOGO_SVG;
- lg.insertAdjacentHTML('afterend',`<span class="hsep"></span><span class="sub" dir="ltr">Structural Engineering Sketch Tool</span><span class="hsp"></span>`);
+ /* header: logo, tagline, building sketch, round icon buttons */
+ const lg=$('.logo');lg.innerHTML=LOGO;
+ lg.insertAdjacentHTML('afterend',`<span class="hsep"></span><span class="sub" dir="ltr">Structural Engineering Sketch Tool</span><span class="hsp"></span><span class="brand-bld" aria-hidden="true"></span>`);
  $('#bLang').insertAdjacentHTML('afterend',`<button class="hic" data-a="c:mPref" title="${RT('הגדרות כלליות')}">${icn('gear')}</button><button class="hic" data-a="c:mFb" title="${RT('משוב ותמיכה')}">${icn('help')}</button><button class="hic" data-a="c:mEula" title="${RT('תנאי שימוש ורישיון')}">${icn('info')}</button>`);
  /* ribbon */
  $('#tbar').insertAdjacentHTML('beforebegin',`<div id="ribbon"><div id="ribTabs" role="tablist" aria-label="${RT('לשוניות')}"></div><div id="ribBody" role="toolbar" aria-label="${RT('סרגל כלים')}"></div></div>`);
@@ -158,13 +160,13 @@ function pgLabel(){const S=doc.set,el=$('#pgl');if(!el)return;el.textContent=S.p
  panelEl.style.setProperty('--pt',JSON.stringify(RT('מאפיינים')));
  panelEl.addEventListener('click',e=>{if(e.target===panelEl&&e.offsetY<44)panelEl.classList.toggle('fold')});
  /* recent drawings: open-file button */
- $('#recent .rh [data-r=new]').insertAdjacentHTML('beforebegin',`<button class="hb rof" data-a="c:bOpen">${icn('open')}${RT('פתיחת קובץ')}</button>`);
+ $('#rBody').insertAdjacentHTML('afterend',`<button class="hb rof" data-a="c:bOpen">${icn('open')}${RT('פתיחת קובץ')}</button>`);
  /* status bar */
  $('#xy').insertAdjacentHTML('beforebegin',icn('xy'));
  $('#zm').parentElement.insertAdjacentHTML('afterbegin',icn('zoom'));
  $('#zm').parentElement.insertAdjacentHTML('afterend',`<button class="fpg" id="fPg" title="${RT('לחץ לשינוי גודל הדף או קנה המידה')}">${icn('page')}<b id="pgl"></b></button>`);
  $('#fPg').onclick=()=>ribAct('pg');
- $('footer').insertAdjacentHTML('beforeend',`<span class="fbr">${LOGO_SVG}</span>`);
+ $('footer').insertAdjacentHTML('beforeend',`<span class="fbr">${LOGO}</span>`);
  const _av=applyView;applyView=function(){_av();pgLabel()};pgLabel();
  const em=$('#empty>div');if(em)em.insertAdjacentHTML('afterbegin',`<span class="startlogo brand-icon"></span>`);
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rail,#ribbon'))setTimeout(syncTl,0)},true);
