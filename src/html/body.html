@@ -44,7 +44,7 @@
     <textarea id="ti" rows="1" dir="auto" spellcheck="false"></textarea>
     <section id="sched" aria-label="טבלת ברזל"></section>
   </div>
-  <section id="recent" aria-label="אחרונים"><div class="rz" title="גרור לשינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ שרטוט חדש</button><button class="hb" data-r="toggle" id="rTog" aria-label="סגור או פתח">▼</button></div><div class="rb" id="rBody"></div></section>
+  <section id="recent" aria-label="אחרונים"><div class="rz" role="separator" aria-orientation="horizontal" tabindex="0" title="גרור לשינוי גובה. לחיצה כפולה: גובה רגיל" aria-label="שינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ שרטוט חדש</button><button class="hb rwb" data-r="toggle" id="rTog"></button><button class="hb rwb" data-r="max" id="rMax"></button></div><div class="rb" id="rBody"></div></section>
   </div>
   <aside id="panel"></aside>
 </main>
@@ -74,6 +74,7 @@
 <div class="f"><label for="pLang">שפה</label><select id="pLang"><option value="he">עברית</option><option value="en">English</option></select></div>
 <div class="f"><label for="pSys">מערכת יחידות</label><select id="pSys"><option value="met">מטרית (מ"מ, ס"מ, מטר)</option><option value="imp">אימפריאלית (אינץ', רגל)</option></select></div>
 <div class="f"><label for="pDu">יחידת מידות</label><select id="pDu"></select></div>
+<div class="f"><label for="pUi">גודל סרגלים ואיקונים</label><div class="usz"><input id="pUi" type="range" min="70" max="150" step="5" dir="ltr"><output id="pUiV"></output></div></div>
 <h4>תקני פרופילי פלדה</h4>
 <label class="chk"><input type="checkbox" name="pStd" value="EU"> אירופאי: IPE, IPN, UPN, HEA, HEB, HEM, RHS, SHS, CHS</label>
 <label class="chk"><input type="checkbox" name="pStd" value="US"> אמריקאי: W, C, HSS, צינורות</label>

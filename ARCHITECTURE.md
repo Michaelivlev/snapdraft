@@ -54,6 +54,7 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `css/design.css`, `css/brand.css` | 2026-12 look: ribbon, rail, panel title, status bar; logo/icon as CSS data URLs (kept out of the obfuscated script) | `.brand-logo .brand-icon` |
 | `js/27-ribbon.js` | logo header, ribbon tabs (בית/קובץ/עריכה/תצוגה/ייצוא/הגדרות), side tool rail, status bar page label; buttons click the hidden old menu/toolbar ids or call setTool | `RIB RAIL IC ribAct syncTl pgLabel RIB_EN` |
 | `js/28-props.js` | properties card layout: shape row, colour, line, rebar strip with As, advanced options | `dressPanel barStrip` |
+| `js/30-ui-size.js` | toolbar and icon size chosen by the user | `setUi` |
 | `js/29-demo.js` | demo drawings, only in the design preview build | `demoPlan` |
 | `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
 
