@@ -1,13 +1,13 @@
 {
   "name": "snapdraft",
   "productName": "SnapDraft",
-  "version": "0.7.6",
+  "version": "0.9.0",
   "description": "SnapDraft - engineering sketches and screen capture",
   "main": "main.js",
   "author": "SnapDraft",
   "license": "UNLICENSED",
   "scripts": {
-    "copy": "node -e \"require('fs').mkdirSync('app',{recursive:true});require('fs').copyFileSync('../index.html','app/index.html')\"",
+    "copy": "node -e \"require('fs').mkdirSync('app',{recursive:true});for(const f of ['index.html','pdf-libs.js'])require('fs').copyFileSync('../'+f,'app/'+f)\"",
     "start": "npm run copy && electron .",
     "dist": "npm run copy && electron-builder --win nsis --x64",
     "dist:zip": "npm run copy && electron-builder --win zip --x64"

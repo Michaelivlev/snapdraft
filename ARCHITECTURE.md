@@ -20,7 +20,7 @@ All JS files are pasted in order into **one** `<script>` block (one shared `{ }`
 opens it, `25-start.js` closes it), so a name defined in one file is visible in the later ones —
 no imports. Order matters only for top-level code that runs at load.
 
-Desktop release: copy the built `index.html` to `desktop/app/` and follow `desktop/README.md`.
+Desktop release: copy the built `index.html` and `pdf-libs.js` to `desktop/app/` and follow `desktop/README.md`.
 Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/installer/snapdraft.nsi`.
 
 ## Where things live (`src/`)
