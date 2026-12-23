@@ -111,6 +111,7 @@ const RIB=[['home','בית','home',[
   ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
   ['ענן וזיגזג',[['cloud','ענן','t:cloud'],['poly','ענן חופשי','t:cloudp'],['zig','זיגזג','t:zig'],['brk','קו שבר','t:brk']]],
   ['תבניות',[['tpl','שרטוטים מוכנים','c:mTpl']]]]],
+ ['pdf','PDF','doc',[]],
  ['view','תצוגה','view',[
   ['ניווט ושליטה',[['zin','הגדלה','z:in'],['zout','הקטנה','z:out'],['zfit','התאמה','c:bFit'],['hand','תזוזה ידנית','t:pan']]],
   ['תצוגה והגדרות',[['grid','רשת','c:mGrid'],['snap','הצמדה','snap'],['page','דף וקנ"מ','pg'],['panel','מאפיינים','panel'],['recent','אחרונים','c:bRecent']]]]],
@@ -132,6 +133,7 @@ function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(
  if(k==='w')return DSK?ribAct('m:'+v):webCap(v);
  if(k==='f')return profAct(v);
  if(k==='g'){defs.g=v;setTool('bar');return}
+ if(k==='pf')return pdfAct(v);
  if(k==='ui')return setUi(v==='0'?100:uiPct+(v==='+'?10:-10));
  if(k==='z'){const r=svg.getBoundingClientRect();zoomAt(r.width/2,r.height/2,v==='in'?1.25:.8);return}
  if(a==='snap'){doc.set.snap=!doc.set.snap;save();panel();return}

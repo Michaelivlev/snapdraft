@@ -89,6 +89,7 @@ function R(o,ex){const p=o.p,c=o.col;if(o.sh&&(['rect','circle','arc'].includes(
  case'bar':return `<polyline points="${p.map(pt).join(' ')}" stroke="${esc(c)}" stroke-width="${o.dw?P(o.dw):o.d}" fill="none" stroke-linejoin="round" stroke-linecap="round"${(/ data-lt.*$/.exec(stroke(o))||[''])[0]}/>`+rSeg(o)+(o.lab?rLab(o):'');
  case'rl':return rLab(o);
  case'prof':return rProf(o);
+ case'note':return `<circle cx="${num(p[0][0])}" cy="${num(p[0][1])}" r="${P(3)}" fill="${esc(c)}" stroke="#fff" stroke-width="${P(.35)}"/>`+tx(p[0],String(o.mk||''),P(3.2),0,'#ffffff','middle',' dominant-baseline="central" font-weight="700"');
  case'img':{const x=Math.min(p[0][0],p[1][0]),y=Math.min(p[0][1],p[1][1]),src=ex?doc.assets[o.a]:(blobUrl[o.a]||doc.assets[o.a]);if(!src)return'';return `<image href="${esc(src)}" x="${num(x)}" y="${num(y)}" width="${num(Math.abs(p[1][0]-p[0][0]))}" height="${num(Math.abs(p[1][1]-p[0][1]))}" preserveAspectRatio="none" opacity="${o.op??1}"/>`}
 }return''}
 const defsSvg=()=>{const k=P(2.5);return `<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="${k}" height="${k}" patternTransform="rotate(45)"><rect width="${k}" height="${k}" fill="#fff"/><line x1="0" y1="0" x2="0" y2="${k}" stroke="#666" stroke-width="${P(.13)}"/></pattern></defs>`};

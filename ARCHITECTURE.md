@@ -9,7 +9,9 @@ The app is one HTML page (vanilla JS + SVG, Hebrew RTL). It is **edited as small
 node tools/build.js            # src/ -> index-source.html (readable single file)
 node tools/build.js --preview FILE   # design preview with demo drawings, own storage (never shipped)
 node tools/build.js --check    # verify index-source.html matches src/
-cd tools && npm install        # once, for the obfuscator
+cd tools && npm install        # once, for the obfuscator and the PDF libraries
+node tools/build.js --libs     # pack pdf.js + pdf-lib into pdf-libs.js (only when their version changes)
+node tools/build.js --single F # index.html + pdf-libs.js in one file, for sending a preview
 node tools/build.js --obf      # also writes index.html (obfuscated, this is what ships)
 ```
 
@@ -61,6 +63,11 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/34-tpl-more.js` | column and strip-footing templates | `colTpl wallTpl` |
 | `js/29-demo.js` | demo drawings, only in the design preview build | `demoPlan` |
 | `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
+| `js/35-pdf.js` | PDF mode: open, page layer, scroll/zoom, scale per page, comments, autosave per file (IndexedDB `snapdraft-pdf`), ribbon tab | `PDF openPdf pdfExit pdfDraw showPsc notesPanel` |
+| `js/36-pdf-save.js` | writes the markups into the PDF (vectors, text as picture, real PDF comments) | `buildMarked savePdf` |
+| `css/pdf.css` | styles of PDF mode | |
+
+PDF mode needs `pdf-libs.js` next to `index.html` (deploy both). It is loaded when the first PDF is opened.
 
 Model: world units are real millimetres; `doc.set.N` is the scale; objects are `{t, p:[[x,y]..], ...}`;
 images in `doc.assets`.

@@ -31,6 +31,7 @@ function addPoint(w,raw){
  if(tool==='ldr'){const o=byId(ldrId);setTool('select');if(!o)return;(o.to=o.to||[]).push(raw);sel.clear();sel.add(o.id);commit();return}
  if((tool==='rad'||tool==='dia')&&!pts.length){const h=pick(raw);if(h&&(h.t==='circle'||h.t==='arc')){const c=h.p[0],r=dist(c,h.p[1]),u=nrm(sub(raw,c));push(make(tool,[[...c],add(c,mul(u,r))]));return}}
  if(tool==='text'){askText(w,'',s=>push({id:nid(),t:'text',p:[w],s,th:defs.th,col:defs.col}));return}
+ if(tool==='note'){askText(raw,'',s=>push(newNote(raw,s)));return}
  if(tool==='lvl'){askText(w,'+0.00',v=>push({id:nid(),t:'lvl',p:[w],v,col:defs.col,th:2.5}));return}
  if(tool==='arc'&&+defs.arR>0&&pts.length>=1)w=add(pts[0],mul(nrm(sub(w,pts[0])),+defs.arR*UF()));
  pts.push(w);if(MULTI[tool])return drawTmp();
