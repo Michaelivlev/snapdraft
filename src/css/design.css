@@ -22,6 +22,7 @@ header .sub{font-size:16.5px;font-weight:450;color:var(--ink);flex:none}
 .hic{width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
 .hic:hover{background:#fff}.hic .ic{width:21px;height:21px}
 .dlw{display:flex;align-items:center;gap:7px;height:30px;padding:0 13px;margin-inline-end:8px;border-radius:7px;background:var(--bar);color:#fff;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap;flex:none}
+.dlw.qcl{background:#fff;color:var(--ink);border:1px solid var(--ln2)}.dlw.qcl:hover{border-color:var(--rd);background:#fff}
 .dlw:hover{background:var(--rdh)}.dlw .ic{width:17px;height:17px;stroke-width:2.2}
 .hb#bLang{border:1px solid var(--ln);border-radius:7px;height:30px;padding:0 12px;margin-inline-end:8px;background:#fff;font-weight:500}
 /* ribbon tabs */
@@ -155,7 +156,7 @@ footer #rbt{display:none}
  #panel::before{margin-bottom:6px}#panel .f{margin:3px 0}.f input,.f select,.cdd summary{height:29px}.lsv{top:11px}.qb{height:31px}#panel h3{margin-bottom:5px}.qsh{padding-bottom:7px;margin-bottom:6px}.qrb{margin-top:6px}#panel .qrb h4{margin:4px 0 2px}}
 @media(max-width:1000px){header .sub,.hsep{display:none}footer #hint{display:none}}
 @media(max-width:760px){
- .dlw{display:none}header{height:54px;padding:0 8px}.logo .brand-logo{height:40px}.hic{width:34px;height:34px}.hb#bLang{padding:0 8px;margin:0}
+ .dlw{display:none}.cat{flex:none}header{height:54px;padding:0 8px}.logo .brand-logo{height:40px}.hic{width:34px;height:34px}.hb#bLang{padding:0 8px;margin:0}
  #ribTabs{padding:4px 6px 0}.rt{padding:0 12px;height:36px;font-size:14.5px;gap:7px}#ribBody{padding:4px;min-height:0}
  main,main.nopan{grid-template-columns:56px minmax(0,1fr)}#rail{margin:6px 0 6px 4px;justify-content:flex-start}.rb2{width:44px}
  #wrap{margin:6px}#panel{top:170px;grid-column:auto;margin:0;padding-top:0}#panel.open{display:block}

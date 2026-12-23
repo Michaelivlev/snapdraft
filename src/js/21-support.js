@@ -1,5 +1,5 @@
 /* ---------- support: feedback + donation ---------- */
-{const APP_VER='0.9.0',SUPPORT_MAIL='snapdraft.support@gmail.com',DONATE_URL='https://paypal.me/snapdraft',dlg=$('#supDlg');
+{const APP_VER='0.9.1',SUPPORT_MAIL='snapdraft.support@gmail.com',DONATE_URL='https://paypal.me/snapdraft',dlg=$('#supDlg');
  document.querySelectorAll('.ver').forEach(e=>e.textContent=APP_VER);$('#fbTo').textContent=SUPPORT_MAIL;
  const TYP={bug:'באג',idea:'רעיון',question:'שאלה'};
  const msg=()=>{const t=(document.querySelector('[name=fbType]:checked')||{}).value||'bug',text=$('#fbText').value.trim(),em=$('#fbMail').value.trim();return{text,su:`SnapDraft ${APP_VER} – ${TYP[t]}`,body:`${text}\n\n${em?'מייל לתשובה: '+em+'\n':''}---\nSnapDraft ${APP_VER} (${window.desktop?'desktop':'web'})\n${navigator.userAgent}`}};
