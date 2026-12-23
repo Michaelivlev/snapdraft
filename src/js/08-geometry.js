@@ -9,8 +9,8 @@ function geom(o){const p=o.p;switch(o.t){
  case'pen':return{s:chain(p),pad:o.hl?P(o.w)/2:effPad(o)};
  case'area':return{s:chain([...p,p[0]]),box:loopsBox([p])};
  case'pline':{const b=loopsBox([p]);return{s:chain(o.closed?[...p,p[0]]:p),box:o.closed&&o.fill&&o.fill!=='none'?b:null,pad:effPad(o)}}
- case'bar':{const g=o.lab?labG(o):null;return{s:chain(p).concat(g?[...(o.nl?[]:[[g.a,g.L]]),...(o.to||[]).map(q=>[q,g.L])]:[]),box:g?.box,pad:(o.dw?P(o.dw):o.d)/2}}
- case'rl':{const g=labG(o);return{s:[...(o.nl?[]:[[g.a,g.L]]),...(o.to||[]).map(q=>[q,g.L])],box:g.box}}
+ case'bar':{const g=o.lab?labG(o):null;return{s:chain(p).concat(g?[...(g.lead?[[g.a,g.L]]:[]),...(o.to||[]).map(q=>[q,g.L])]:[],...segDims(o).map(d=>chain([...d.q,d.q[0]]))),box:g?.box,pad:(o.dw?P(o.dw):o.d)/2}}
+ case'rl':{const g=labG(o);return{s:[...(g.lead?[[g.a,g.L]]:[]),...(o.to||[]).map(q=>[q,g.L])],box:g.box}}
  case'dim':case'adim':{const g=dimG(o);return{s:[[g.a,g.p1],[g.b,g.p2],[g.p1,g.p2]]}}
  case'rad':case'dia':{const r=dist(p[0],p[1]),u=nrm(sub(p[1],p[0]));return{s:[[o.t==='dia'?sub(p[0],mul(u,r)):p[0],p[1]]]}}
  case'ang':{const g=angG(o);return{s:chain(circPts(g.c,g.r,g.a1,g.sw,24))}}

@@ -6,6 +6,7 @@ svg.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button===0&&!pts.
  if(e.button===2){if(drag)return;if(MULTI[tool]&&pts.length>=2)finishBar();else if(pts.length){pts=[];drawTmp()}else openCtx(e,raw);return}if(e.button!==0)return;
  if(tool==='select'){
   if(ptDown(raw))return;
+  if(sel.size===1){const o=byId([...sel][0]),a=anH(o);if(a&&!(o.hk?[]:o.p).some(v=>near(v,raw))&&near(a,raw)){drag={mode:'anchor',o};return}}
   if(sel.size===1){const o=byId([...sel][0]);if(o){const hs=handles(o);for(const h of hs){const q=toS(h),m=toS(raw);if(Math.abs(q[0]-m[0])<8&&Math.abs(q[1]-m[1])<8){drag={mode:'handle',o,h,orig:[...h]};return}}}}
   const o=e.ctrlKey&&!e.altKey?null:pick(raw,e.altKey);
   if(o){if(e.shiftKey){sel.has(o.id)?sel.delete(o.id):sel.add(o.id)}else if(!sel.has(o.id)){sel.clear();sel.add(o.id)}drag={mode:'move',w0:raw,orig:[...sel].map(id=>{const x=byId(id);return[x,JSON.parse(JSON.stringify({p:x.p,lab:x.lab,to:x.to}))]}),moved:false};panel();drawOv();return}
@@ -17,6 +18,7 @@ svg.addEventListener('pointerdown',e=>{e.preventDefault();if(e.button===0&&!pts.
 svg.addEventListener('pointermove',e=>{const raw=toW(e);$('#xy').textContent=`X ${fmt(raw[0])} · Y ${fmt(-raw[1])} ${doc.set.u==='ftin'?'':UN()}`;
  if(drag?.mode==='pan'){view.x=drag.v.x-(e.clientX-drag.s[0])/view.z;view.y=drag.v.y-(e.clientY-drag.s[1])/view.z;applyView();return}
  if(drag?.mode==='move'){let d=sub(raw,drag.w0);if(doc.set.snap&&doc.set.gridOn&&!e.altKey){const g=+doc.set.grid||10;d=[Math.round(d[0]/g)*g,Math.round(d[1]/g)*g]}if(len(d)>0)drag.moved=true;for(const[o,s]of drag.orig)Object.assign(o,mapPts({...s},q=>add(q,d)));renderObjs();return}
+ if(drag?.mode==='anchor'){drag.o.an=anProj(drag.o,raw);renderObjs();return}
  if(drag?.mode==='handle'){const w=snap(raw,e,drag.o);drag.h[0]=w[0];drag.h[1]=w[1];renderObjs();return}
  if(drag?.mode==='box'||drag?.mode==='crop'){drag.w1=raw;drawOv();return}
  if(drag?.mode==='lasso'){if(dist(raw,pts[pts.length-1])>2/view.z)pts.push(raw);mouse=raw;drawTmp();return}
@@ -24,7 +26,7 @@ svg.addEventListener('pointermove',e=>{const raw=toW(e);$('#xy').textContent=`X 
  if(tool==='area'&&pts.length&&(e.buttons&1)&&drag?.mode==='draw'&&dist(raw,pts[pts.length-1])>4/view.z){pts.push(raw);mouse=raw;drawTmp();return}
  if(tool!=='select'&&tool!=='pan'){mouse=snap(raw,e);drawTmp();drawOv()}});
 svg.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;
- if(d.mode==='move'||d.mode==='handle'){commit();return}
+ if(d.mode==='move'||d.mode==='handle'||d.mode==='anchor'){commit();return}
  if(d.mode==='box'){const x0=Math.min(d.w0[0],d.w1[0]),x1=Math.max(d.w0[0],d.w1[0]),y0=Math.min(d.w0[1],d.w1[1]),y1=Math.max(d.w0[1],d.w1[1]);if(x1-x0>1e-9)for(const o of doc.objs){if(o.t==='img'&&o.lock)continue;const b=bbox(o);if(b[0]>=x0&&b[2]<=x1&&b[1]>=y0&&b[3]<=y1)sel.add(o.id)}panel();drawOv();return}
  if(d.mode==='crop'){tool==='prsel'?printArea(d.w0,d.w1):doCrop(d.w0,d.w1);return}
  if(d.mode==='lasso'){if(pts.length>=3&&pts.some(q=>dist(q,pts[0])*view.z>6))finishBar();else{pts=[pts[0]];drawTmp()}return}

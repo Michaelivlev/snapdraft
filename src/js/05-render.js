@@ -36,9 +36,42 @@ function barLabSvg(o,x,y,h,c,right,suf){const g=grOf(o),pre=barPre(o),post=barPo
  const sy=symSvg(g,cx,y,h,c);s+=sy.s;cx+=sy.w+gap;s+=`<text x="${num(cx)}" y="${num(y)}" ${f}>${esc(post)}</text>`;return{s,w:W}}
 function barLen(o){let L=0;const k=o.hk||0;for(let i=1+k;i<o.p.length-k;i++)L+=dist(o.p[i-1],o.p[i]);return L}
 const lenCm=o=>o.t==='bar'?Math.round(barLen(o)/10):(+o.Lc||0);
-function anchorOf(o){if(o.t==='rl')return o.p[0];let best=0,bi=1;const k=o.hk||0;for(let i=1+k;i<o.p.length-k;i++){const d=dist(o.p[i-1],o.p[i]);if(o.hk?d>=best-1e-6:d>best){best=d;bi=i}}return mul(add(o.p[bi-1],o.p[bi]),.5)}
-function labG(o){const L=o.lab,a=anchorOf(o),tk=(+o.th||2.5)/2.5,r=o.mk?P(3*tk):0,h=P(2.5*tk),right=L[0]>=a[0],Lc=lenCm(o),s=barTxt(o)+(o.sl!==false&&Lc?` L=${Lc}`:''),w=s.length*h*.58;return{L,a,r,h,right,s,box:right?[L[0]-r,L[1]-r,L[0]+r+P(1)+w,L[1]+r]:[L[0]-r-P(1)-w,L[1]-r,L[0]+r,L[1]+r]}}
-function rLab(o){const g=labG(o),c=o.col;let s='';for(const q of[...(o.nl?[]:[g.a]),...(o.to||[])]){const v=sub(g.L,q),dL=len(v);if(dL>g.r)s+=ln(q,sub(g.L,mul(v,g.r/dL)),c,P(.18));s+=(o.t==='rl'||q!==g.a)&&dL>g.r?head(q,mul(nrm(v),-1),c,P(2)):`<circle cx="${num(q[0])}" cy="${num(q[1])}" r="${P(.6)}" fill="${esc(c)}"/>`}if(o.mk)s+=`<circle cx="${num(g.L[0])}" cy="${num(g.L[1])}" r="${g.r}" fill="#fff" stroke="${esc(c)}" stroke-width="${P(.25)}"/>`+tx(g.L,o.mk,g.h,0,c,'middle',' dominant-baseline="central"');s+=barLabSvg(o,g.L[0]+(g.right?1:-1)*(g.r+P(1)),g.L[1],g.h,c,g.right,o.sl!==false&&lenCm(o)?` L=${lenCm(o)}`:'').s;return s}
+/* point of a bar where its label is attached: o.an = [side, 0..1] when the user moved it, else the middle of the longest side */
+function anSeg(o){const k=o.hk||0,n=o.p.length;if(o.an&&o.an[0]>k&&o.an[0]<n-k)return o.an;let best=0,bi=1+k;for(let i=1+k;i<n-k;i++){const d=dist(o.p[i-1],o.p[i]);if(o.hk?d>=best-1e-6:d>best){best=d;bi=i}}return[bi,.5]}
+function anchorOf(o){if(o.t==='rl')return o.p[0];const[i,t]=anSeg(o);return add(o.p[i-1],mul(sub(o.p[i],o.p[i-1]),t))}
+function anProj(o,q){const k=o.hk||0;let b=1e18,r=[1+k,.5];for(let i=1+k;i<o.p.length-k;i++){const a=o.p[i-1],v=sub(o.p[i],a),L2=dot(v,v);if(L2<1e-9)continue;const t=Math.max(0,Math.min(1,dot(sub(q,a),v)/L2)),d=dist(q,add(a,mul(v,t)));if(d<b-1e-9){b=d;r=[i,num(t)]}}return r}
+/* change the points of a bar and keep its label attached to the same place */
+function keepAn(o,fn){const a=o.t==='bar'&&o.an?anchorOf(o):null;fn();if(a)o.an=anProj(o,a)}
+/* label geometry. o.lp: '' free with a leader, on / up / dn = on the bar or beside it; o.la: '' horizontal, v vertical, b along the bar
+   x values are measured from L along the text */
+function labG(o){const a=anchorOf(o),att=o.t==='bar'&&!!o.lp,tk=(+o.th||2.5)/2.5,r=o.mk?P(3*tk):0,h=P(2.5*tk),c=o.col,suf=o.sl!==false&&lenCm(o)?` L=${lenCm(o)}`:'',w=barLabSvg(o,0,0,h,c,true,suf).w,g=P(1);
+ let u=[1,0],ang=0;if(o.t==='bar'){const i=anSeg(o)[0];u=nrm(sub(o.p[i],o.p[i-1]))}
+ if(o.la==='v')ang=-90;else if(o.la==='b'&&o.t==='bar'){ang=angOf(u)*180/Math.PI;if(ang>=90-1e-6)ang-=180;if(ang<-90-1e-6)ang+=180}
+ const A=ang*Math.PI/180,ut=[Math.cos(A),Math.sin(A)],vt=perp(ut),hh=Math.max(r,h*.62);let L=o.lab,right=true,x0,x1,cx=0,tx0;
+ if(att){const W=w+(r?2*r+g:0);x0=-W/2;x1=W/2;cx=x0+r;tx0=x0+(r?2*r+g:0);let n=perp(u);if(n[1]>1e-6||(Math.abs(n[1])<=1e-6&&n[0]>0))n=mul(n,-1);if(o.lp==='dn')n=mul(n,-1);
+  L=o.lp==='on'?a:add(a,mul(n,(o.dw?P(o.dw):o.d)/2+P(.8)+Math.abs(dot(n,ut))*W/2+Math.abs(dot(n,vt))*hh))}
+ else{right=dot(sub(L,a),ut)>=-1e-6;if(right){x0=-r;x1=r+g+w}else{x0=-r-g-w;x1=r}tx0=right?r+g:-r-g}
+ const cs=[[x0,-hh],[x1,-hh],[x1,hh],[x0,hh]].map(([x,y])=>add(L,add(mul(ut,x),mul(vt,y))));
+ return{L,a,r,h,right,ang,att,cx,tx0,x0,x1,hh,ut,vt,suf,lead:!o.nl&&!att,box:[Math.min(...cs.map(q=>q[0])),Math.min(...cs.map(q=>q[1])),Math.max(...cs.map(q=>q[0])),Math.max(...cs.map(q=>q[1]))]}}
+/* length of every side of a bent bar (o.sd): written along the side, on the outer face of the bend.
+   It moves to the inner face when the bar label is already there. Hooks are left out; a stirrup shows each size once */
+const hasSeg=o=>o.t==='bar'&&o.p.length-2*(o.hk||0)>2;
+function segDims(o){if(!o.sd||!hasSeg(o))return[];const k=o.hk||0,n=o.p.length-k,g=o.lab?labG(o):null,gi=g?anSeg(o)[0]:-1,h=P(+o.th||2.5),seen=[],out=[];
+ for(let i=1+k;i<n;i++){const a=o.p[i-1],b=o.p[i],L=dist(a,b),s=String(Math.round(L/10));if(L<5||(k&&seen.includes(s)))continue;seen.push(s);
+  const u=nrm(sub(b,a)),m=mul(add(a,b),.5);let v=perp(u),q=0;if(i-2>=k)q+=dot(sub(o.p[i-2],a),v);if(i+1<n)q+=dot(sub(o.p[i+1],b),v);
+  if(q>1e-6||(Math.abs(q)<=1e-6&&(v[1]>1e-6||(Math.abs(v[1])<=1e-6&&v[0]>0))))v=mul(v,-1);
+  if(i===gi&&dot(sub(g.L,g.a),v)>P(.5))v=mul(v,-1);
+  const A=rd(angOf(u)*180/Math.PI),c=add(m,mul(v,(o.dw?P(o.dw):o.d)/2+P(.8)+h*.5)),w=s.length*h*.3,y=h*.5;
+  out.push({s,c,h,ang:Math.abs(A-90)<.01?-90:A,q:[[-w,-y],[w,-y],[w,y],[-w,y]].map(([x,z])=>add(c,add(mul(u,x),mul(v,z))))})}
+ return out}
+const rSeg=o=>segDims(o).map(d=>tx(d.c,d.s,d.h,d.ang,o.col,'middle',' dominant-baseline="central"')).join('');
+function rLab(o){const g=labG(o),c=o.col;let s='',b='';
+ for(const q of[...(g.lead?[g.a]:[]),...(o.to||[])]){const v=sub(g.L,q),dL=len(v);if(dL<1e-6)continue;let e=g.r;if(g.att){const x=Math.abs(dot(v,g.ut)),y=Math.abs(dot(v,g.vt));e=dL*Math.min(1,Math.min(x?g.x1/x:1e9,y?g.hh/y:1e9))}
+  if(dL>e)s+=ln(q,sub(g.L,mul(v,e/dL)),c,P(.18));s+=(o.t==='rl'||q!==g.a)&&dL>e?head(q,mul(nrm(v),-1),c,P(2)):`<circle cx="${num(q[0])}" cy="${num(q[1])}" r="${P(.6)}" fill="${esc(c)}"/>`}
+ if(g.att&&o.lp==='on')b+=`<rect data-bg="1" x="${num(g.L[0]+g.x0-P(.6))}" y="${num(g.L[1]-g.hh)}" width="${num(g.x1-g.x0+P(1.2))}" height="${num(2*g.hh)}" fill="#fff"/>`;
+ const C=[g.L[0]+g.cx,g.L[1]];if(o.mk)b+=`<circle cx="${num(C[0])}" cy="${num(C[1])}" r="${g.r}" fill="#fff" stroke="${esc(c)}" stroke-width="${P(.25)}"/>`+tx(C,o.mk,g.h,0,c,'middle',' dominant-baseline="central"');
+ b+=barLabSvg(o,g.L[0]+g.tx0,g.L[1],g.h,c,g.right,g.suf).s;
+ return s+(g.ang?`<g transform="rotate(${num(g.ang)} ${num(g.L[0])} ${num(g.L[1])})" data-rot="${num(g.ang)},${num(g.L[0])},${num(g.L[1])}">${b}</g>`:b)}
 function R(o,ex){const p=o.p,c=o.col;if(o.sh&&(['rect','circle','arc'].includes(o.t)||(o.t==='pline'&&o.closed))&&(o.t!=='arc'||p.length>2)){const g=outline(o);return `<path d="${effPath(o,g)}" ${g.closed?stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`):stroke(o)}/>`}switch(o.t){
  case'line':case'arrow':return rOpen(o);
  case'area':{const A=shoe(p),cc=centroid(p),h=P(o.th||2.5);return `<polygon points="${p.map(pt).join(' ')}" fill="${esc(o.col)}" fill-opacity="${o.fo??.2}" ${stroke(o).replace(' fill="none"','')}/>`+(o.sl!==false?tx(cc,o.tx||areaTxt(A,o),h,0,o.col,'middle',' dominant-baseline="central" direction="ltr" font-weight="600"'):'')}
@@ -53,7 +86,7 @@ function R(o,ex){const p=o.p,c=o.col;if(o.sh&&(['rect','circle','arc'].includes(
  case'ang':return rAng(o);
  case'lvl':return rLvl(o);
  case'dot':return `<circle cx="${num(p[0][0])}" cy="${num(p[0][1])}" r="${o.d/2}" fill="${esc(c)}"/>`;
- case'bar':return `<polyline points="${p.map(pt).join(' ')}" stroke="${esc(c)}" stroke-width="${o.dw?P(o.dw):o.d}" fill="none" stroke-linejoin="round" stroke-linecap="round"${(/ data-lt.*$/.exec(stroke(o))||[''])[0]}/>`+(o.lab?rLab(o):'');
+ case'bar':return `<polyline points="${p.map(pt).join(' ')}" stroke="${esc(c)}" stroke-width="${o.dw?P(o.dw):o.d}" fill="none" stroke-linejoin="round" stroke-linecap="round"${(/ data-lt.*$/.exec(stroke(o))||[''])[0]}/>`+rSeg(o)+(o.lab?rLab(o):'');
  case'rl':return rLab(o);
  case'prof':return rProf(o);
  case'img':{const x=Math.min(p[0][0],p[1][0]),y=Math.min(p[0][1],p[1][1]),src=ex?doc.assets[o.a]:(blobUrl[o.a]||doc.assets[o.a]);if(!src)return'';return `<image href="${esc(src)}" x="${num(x)}" y="${num(y)}" width="${num(Math.abs(p[1][0]-p[0][0]))}" height="${num(Math.abs(p[1][1]-p[0][1]))}" preserveAspectRatio="none" opacity="${o.op??1}"/>`}

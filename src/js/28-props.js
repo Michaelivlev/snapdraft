@@ -26,7 +26,7 @@ function dressPanel(){const os=[...sel].map(byId).filter(Boolean),T=os.length===
  /* rebar */
  if(shp||rb){let d=row('[data-k="d"]'),s=row('[data-k="s"]');
   if(shp){d=el(fld(tr('קוטר'),sl('d',src.d,DIAS.map(x=>[x,'Ø'+x]))));s=el(fld(tr('פסיעה (ס"מ)'),inp('s',src.s||'','number',`min="0" step="1" placeholder="${esc(tr('ללא'))}"`)))}
-  const b=document.createElement('section');b.className='qrb';if(shp)b.append(el(`<h4>${icn('mesh')}${esc(RT('ברזל זיון'))}<span class="asv">${asTxt(src.d,src.s)}</span></h4>`));for(const k of['stB','stH','tiL','tiD'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));if(d)b.append(d);if(s){b.append(s);b.insertAdjacentHTML('beforeend',barStrip(src.d,src.s))}top.append(b)}
+  const b=document.createElement('section');b.className='qrb';if(shp)b.append(el(`<h4>${icn('mesh')}${esc(RT('ברזל זיון'))}<span class="asv">${asTxt(src.d,src.s)}</span></h4>`));for(const k of['stB','stH','tiL','tiD'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));if(d)b.append(d);if(s){b.append(s);b.insertAdjacentHTML('beforeend',barStrip(src.d,src.s))}for(const k of['sd','lp','la','nl'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));top.append(b)}
  const rest=[...panelEl.childNodes];adv.open=shp?advOpen:true;adv.innerHTML=`<summary>${esc(RT('אפשרויות מתקדמות'))}</summary>`;adv.append(...rest);
  if(shp)adv.addEventListener('toggle',()=>{advOpen=adv.open});
  panelEl.replaceChildren(top);if(adv.childNodes.length>1)panelEl.append(adv);if(I18N)trTree(panelEl)}

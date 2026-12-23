@@ -12,22 +12,22 @@ function ptOv(){const o=edOb();if(!o)return'';let s='';for(const[,m]of mids(o)){
  o.p.forEach((v,i)=>{const q=toS(v);s+=`<circle cx="${q[0]}" cy="${q[1]}" r="6.5" fill="${i===vtx?'#c0392b':'#fff'}" stroke="#c0392b" stroke-width="2"/>`});return s}
 function ptDown(raw){const o=edOb();if(!o)return false;const go=i=>{vtx=i;drag={mode:'handle',o,h:o.p[i],orig:[...o.p[i]]};drawOv();return true};
  for(let i=o.p.length-1;i>=0;i--)if(near(o.p[i],raw))return go(i);
- for(const[i,m]of mids(o))if(near(m,raw)){o.p.splice(i,0,[...m]);return go(i)}
+ for(const[i,m]of mids(o))if(near(m,raw)){keepAn(o,()=>o.p.splice(i,0,[...m]));return go(i)}
  vtx=-1;return false}
-function ptDel(i=vtx){const o=edOb();if(!o||i<0||i>=o.p.length)return false;if(o.p.length<=(loopPts(o)?3:2)){toast(loopPts(o)?'צורה צריכה לפחות 3 נקודות':'קו צריך לפחות 2 נקודות');return true}o.p.splice(i,1);vtx=-1;commit();return true}
+function ptDel(i=vtx){const o=edOb();if(!o||i<0||i>=o.p.length)return false;if(o.p.length<=(loopPts(o)?3:2)){toast(loopPts(o)?'צורה צריכה לפחות 3 נקודות':'קו צריך לפחות 2 נקודות');return true}keepAn(o,()=>o.p.splice(i,1));vtx=-1;commit();return true}
 /* new point in the middle of the next side, clockwise on closed shapes */
-function ptAdd(i){const o=edOb();if(!o)return;const n=o.p.length;let A=0;if(loopPts(o))o.p.forEach((q,k)=>{const t=o.p[(k+1)%n];A+=q[0]*t[1]-t[0]*q[1]});const back=loopPts(o)?A<0:i===n-1,j=back?(i-1+n)%n:(i+1)%n,m=mul(add(o.p[i],o.p[j]),.5);const at=back?i||(loopPts(o)?n:0):i+1;o.p.splice(at,0,m);vtx=at;commit()}
+function ptAdd(i){const o=edOb();if(!o)return;const n=o.p.length;let A=0;if(loopPts(o))o.p.forEach((q,k)=>{const t=o.p[(k+1)%n];A+=q[0]*t[1]-t[0]*q[1]});const back=loopPts(o)?A<0:i===n-1,j=back?(i-1+n)%n:(i+1)%n,m=mul(add(o.p[i],o.p[j]),.5);const at=back?i||(loopPts(o)?n:0):i+1;keepAn(o,()=>o.p.splice(at,0,m));vtx=at;commit()}
 /* rectangle and straight line become a polyline, so points can be added */
 function toPline(o){if(o.t==='rect'){o.p=outline({...o,sh:''}).ps;o.t='pline';o.closed=true}else if(o.t==='line'||o.t==='arrow'){const e={e1:endOf(o,1),e2:endOf(o,2)};o.t='pline';o.closed=false;o.fill='none';Object.assign(o,e)}return o}
 function ptMode(o){toPline(o);setTool('select');sel.clear();sel.add(o.id);ptEd=o.id;vtx=-1;commit();drawOv();toast('גרור נקודה להזזה, לחץ על + להוספה, Delete מוחק נקודה. Esc לסיום')}
 /* closest place on the outline: [index of the side, point] */
 function nearSeg(o,q){let b=1e18,r=[1,q];const n=o.p.length;for(let i=1;i<(loopPts(o)?n+1:n);i++){const a=o.p[i-1],c=o.p[i%n],v=sub(c,a),t=Math.max(0,Math.min(1,dot(sub(q,a),v)/(dot(v,v)||1))),m=add(a,mul(v,t)),d=dist(m,q);if(d<b){b=d;r=[i,m]}}return r}
-function ptInsert(o,q){toPline(o);const[i,m]=nearSeg(o,q);o.p.splice(i,0,m.map(num));setTool('select');sel.clear();sel.add(o.id);ptEd=o.id;vtx=i;commit();drawOv();toast('נוספה נקודה. גרור אותה כדי לכופף את הקו')}
+function ptInsert(o,q){toPline(o);const[i,m]=nearSeg(o,q);keepAn(o,()=>o.p.splice(i,0,m.map(num)));setTool('select');sel.clear();sel.add(o.id);ptEd=o.id;vtx=i;commit();drawOv();toast('נוספה נקודה. גרור אותה כדי לכופף את הקו')}
 function splitAt(o,q){const[i,m]=nearSeg(o,q);if(dist(m,o.p[0])<1e-6||dist(m,o.p[o.p.length-1])<1e-6)return toast('לחץ באמצע הקו, לא בקצה');const b=JSON.parse(JSON.stringify(o)),e1=endOf(o,1),e2=endOf(o,2),c=m.map(num);b.id=nid();b.p=[[...c],...b.p.slice(i)];o.p=[...o.p.slice(0,i),[...c]];
  if(hasEnds(o)){if(o.t==='arrow'){o.t='line';if(b.p.length===2)b.t='arrow'}o.e1=e1;o.e2='none';b.e1='none';b.e2=e2}
  if(b.mk){b.mk=String(nextMk());if(b.lab)b.lab=add(b.lab,[0,P(10)]);delete b.to}
- doc.objs.splice(doc.objs.indexOf(o)+1,0,b);sel.clear();sel.add(b.id);setTool('select');sel.add(b.id);commit();toast('הקו חולק לשניים. כל חלק נבחר בנפרד')}
-function setAll(k,v){for(const id of sel){const o=byId(id);if(!o)continue;if(k==='sh'){if(!EFT.includes(o.t)||o.hl)continue;if(v){o.sh=v;o.er=+o.er||4;o.eh=+o.eh||4}else delete o.sh}else if(k==='lt'){if(o.w!=null||o.t==='bar')o.lt=v}else if(k==='e1'||k==='e2'){if(hasEnds(o))o[k]=v}}commit()}
+ delete o.an;delete b.an;doc.objs.splice(doc.objs.indexOf(o)+1,0,b);sel.clear();sel.add(b.id);setTool('select');sel.add(b.id);commit();toast('הקו חולק לשניים. כל חלק נבחר בנפרד')}
+function setAll(k,v){for(const id of sel){const o=byId(id);if(!o)continue;if(k==='sh'){if(!EFT.includes(o.t)||o.hl)continue;if(v){o.sh=v;o.er=+o.er||4;o.eh=+o.eh||4}else delete o.sh}else if(k==='lt'){if(o.w!=null||o.t==='bar')o.lt=v}else if(k==='e1'||k==='e2'){if(hasEnds(o))o[k]=v}else if(k==='lp'||k==='la'){if(isLab(o)&&(k==='la'||o.t==='bar'))v?o[k]=v:delete o[k]}}commit()}
 /* small pictures on the menu chips */
 const CHIP={'':'M1 6h28',cloud:'M1 9a4 4 0 0 1 7 0a4 4 0 0 1 7 0a4 4 0 0 1 7 0a4 4 0 0 1 7 0',zig:'M1 10l3.5-7 3.5 7 3.5-7 3.5 7 3.5-7 3.5 7 3.5-7 3.5 7',brk:'M1 6h9l3-5 4 10 3-5h9'};
 function openCtx(e,raw){const ed=edOb();ctxAt=raw;ctxV=ed?ed.p.findIndex(v=>near(v,raw)):-1;let h='';const b=(a,t,k='')=>`<button role="menuitem" data-x="${a}">${esc(t)}${k?`<kbd>${k}</kbd>`:''}</button>`,
@@ -36,11 +36,13 @@ function openCtx(e,raw){const ed=edOb();ctxAt=raw;ctxV=ed?ed.p.findIndex(v=>near
  else{const o=pick(raw,true);
   if(o){if(tool!=='select')setTool('select');if(!sel.has(o.id)){sel.clear();sel.add(o.id)}panel();drawOv();const os=[...sel].map(byId).filter(Boolean),one=os.length===1?os[0]:null;
    if(one&&txtKey(one))h+=b('txt',one.t==='text'?'עריכת טקסט':'עריכת הערך');
-   if(one&&isLab(one)){h+=b('ladd','הוסף חץ לתווית')+(one.to&&one.to.length||!one.nl?b('ldel','הסר חץ'):'')}
+   if(one&&isLab(one)){h+=b('ladd','הוסף חץ לתווית')+(one.to&&one.to.length?b('ldel','הסר חץ'):'')+(one.lp?'':b('lnl',one.nl?'הצג קו חיבור':'הסתר קו חיבור'))}
+   if(one&&hasSeg(one))h+=b('segd',one.sd?'הסתר מידות קטעים':'הצג מידות קטעים');
    if(one&&one.t==='img')h+=b('crect','גזור חלק: מלבן')+b('cfree','גזור חלק: יד חופשית')+b('lock',one.lock?'בטל נעילה':'נעל במקום');
    if(one&&canPts(one))h+=ptEd===one.id?b('vend','סיום עריכת נקודות','Esc'):b('vedit','עריכת נקודות');
    if(one&&canPts(one))h+=b('vins','הוסף נקודה כאן');if(one&&canSplit(one))h+=b('split','חלק לשני קווים כאן');
    if(h)h+='<hr>';
+   if(os.every(isLab)){if(os.every(x=>x.t==='bar'))h+=`<h5>${esc(tr('מיקום התווית'))}</h5>`+chips('lp',os[0].lp||'',LPS.map(([v,n])=>[v,n,LPI[v]]));h+=`<h5>${esc(tr('כיוון הטקסט'))}</h5>`+chips('la',os[0].la||'',LAS.filter(x=>x[0]!=='b'||os.every(q=>q.t==='bar')).map(([v,n])=>[v,n,LAI[v]]))}
    if(os.every(x=>EFT.includes(x.t)&&!x.hl))h+=`<h5>${esc(tr('צורת הקו'))}</h5>`+chips('sh',os[0].sh||'',SHP.map(([v,n])=>[v,n,`<svg viewBox="0 0 30 12"><path d="${CHIP[v]}"/></svg>`]));
    if(os.every(x=>(EFT.includes(x.t)&&!x.hl)||x.t==='bar'||x.t==='area'))h+=`<h5>${esc(tr('סוג קו'))}</h5>`+chips('lt',os[0].lt||'solid',LTS.map(([v,n])=>[v,n,LSVG(v)]));
    if(os.every(hasEnds))for(const i of[1,2])h+=`<h5>${esc(tr(i===1?'סימון בהתחלה':'סימון בסוף'))}</h5>`+chips('e'+i,endOf(os[0],i),ENDS.map(([v,n])=>[v,n,`<svg viewBox="0 0 24 12">${withN(()=>ln([1,6],[v==='arrow'?14:21,6],'currentColor',1.5)+endMark(v,[21,6],[1,0],'currentColor',9,1.5))}</svg>`]));
@@ -54,9 +56,11 @@ const closeCtx=()=>{ctxEl.hidden=true};
 document.addEventListener('pointerdown',e=>{if(!ctxEl.hidden&&!ctxEl.contains(e.target))closeCtx()},true);
 document.addEventListener('keydown',e=>{if(!ctxEl.hidden&&e.key==='Escape'){closeCtx();e.stopPropagation()}},true);
 addEventListener('blur',closeCtx);addEventListener('resize',closeCtx);svg.addEventListener('wheel',closeCtx,{passive:true});ctxEl.addEventListener('contextmenu',e=>e.preventDefault());
-const XA={vdel:()=>ptDel(ctxV),vadd:()=>ptAdd(ctxV),vend:()=>{ptEd=null;drawOv()},vedit:o=>ptMode(o),vins:o=>ptInsert(o,ctxAt),split:o=>splitAt(o,ctxAt),txt:o=>editTxt(o),
- ladd:o=>{if(o.nl){delete o.nl;return commit()}const id=o.id;setTool('ldr');ldrId=id;toast(HINTS.ldr)},
- ldel:o=>{if(o.to&&o.to.length){let k=o.to.length-1,b=1e18;o.to.forEach((q,i)=>{const d=segD(ctxAt,q,o.lab);if(d<b){b=d;k=i}});if(!o.nl&&segD(ctxAt,anchorOf(o),o.lab)<b&&o.t==='rl'){o.p=[o.to.shift()]}else o.to.splice(k,1);if(!o.to.length)delete o.to}else o.nl=1;commit()},
+/* label pictures: position against the bar, text direction */
+const LPI={'':'<svg viewBox="0 0 30 14"><path d="M1 12h28M8 12l6-7"/><path d="M15 4h12" stroke-width="3"/></svg>',on:'<svg viewBox="0 0 30 14"><path d="M1 7h6M23 7h6"/><path d="M9 7h12" stroke-width="3"/></svg>',up:'<svg viewBox="0 0 30 14"><path d="M1 11h28"/><path d="M9 5h12" stroke-width="3"/></svg>',dn:'<svg viewBox="0 0 30 14"><path d="M1 3h28"/><path d="M9 9h12" stroke-width="3"/></svg>'},LAI={'':'<svg viewBox="0 0 30 14"><path d="M7 7h16" stroke-width="3"/></svg>',v:'<svg viewBox="0 0 30 14"><path d="M15 1v12" stroke-width="3"/></svg>',b:'<svg viewBox="0 0 30 14"><path d="M3 13L25 5"/><path d="M9 6l10-3.7" stroke-width="3"/></svg>'};
+const XA={segd:o=>{if(o.sd)delete o.sd;else o.sd=true;commit()},lnl:o=>{if(o.nl)delete o.nl;else o.nl=true;commit()},vdel:()=>ptDel(ctxV),vadd:()=>ptAdd(ctxV),vend:()=>{ptEd=null;drawOv()},vedit:o=>ptMode(o),vins:o=>ptInsert(o,ctxAt),split:o=>splitAt(o,ctxAt),txt:o=>editTxt(o),
+ ladd:o=>{const id=o.id;setTool('ldr');ldrId=id;toast(HINTS.ldr)},
+ ldel:o=>{if(!o.to||!o.to.length)return;let k=0,b=1e18;o.to.forEach((q,i)=>{const d=segD(ctxAt,q,labG(o).L);if(d<b){b=d;k=i}});if(o.t==='rl'&&!o.nl&&segD(ctxAt,o.p[0],o.lab)<b)o.p=[o.to.shift()];else o.to.splice(k,1);if(!o.to.length)delete o.to;commit()},
  crect:o=>{CROP.sh='rect';startCrop(o.id,'cut')},cfree:o=>{CROP.sh='free';startCrop(o.id,'cut')},lock:o=>{o.lock=!o.lock;commit()},
  cut:()=>copySel(true),copy:()=>copySel(),dup:()=>dup(),del:()=>delSel(),paste:()=>pasteObjs(clip),all:()=>$('#mAll').click(),fit:()=>fit(),print:()=>printDlg(),undo:()=>undo(),redo:()=>redo(),
  front:()=>order(true),back:()=>order(false),props:()=>{$('main').classList.remove('nopan');panelEl.classList.remove('fold');if(innerWidth<=760)panelEl.classList.add('open')}};

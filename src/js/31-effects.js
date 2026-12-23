@@ -4,6 +4,8 @@
 const LTS=[['solid','רציף'],['dash','מקווקו (נסתר)'],['ldash','מקווקו ארוך'],['dot','נקודות'],['center','ציר (קו-נקודה)'],['dd','קו, שתי נקודות']];
 const SHP=[['','רגיל'],['cloud','ענן'],['zig','זיגזג'],['brk','קו שבר (בטון)']];
 const ENDS=[['none','ללא'],['arrow','חץ מלא'],['open','חץ פתוח'],['dot','נקודה'],['ring','עיגול ריק'],['tick','קו אלכסוני']];
+/* rebar label: position against the bar, text direction */
+const LPS=[['','חופשי עם קו'],['on','על המוט'],['up','צמוד: מעל / משמאל'],['dn','צמוד: מתחת / מימין']],LAS=[['','אופקי'],['v','אנכי'],['b','לאורך המוט']];
 const TSH={cloud:'cloud',cloudp:'cloud',zig:'zig',brk:'brk'},EFT=['line','arrow','rect','circle','arc','pline','pen'];
 const isOpen=o=>['line','arrow','arc'].includes(o.t)||(o.t==='pen'&&!o.hl)||(o.t==='pline'&&!o.closed);
 const hasEnds=o=>isOpen(o)&&o.t!=='arc';
