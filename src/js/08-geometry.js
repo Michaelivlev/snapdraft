@@ -17,6 +17,7 @@ function geom(o){const p=o.p;switch(o.t){
  case'text':{const h=P(o.th||3.5),ls=String(o.s).split('\n'),w=Math.max(...ls.map(l=>l.length))*h*.55;return{s:[],box:[p[0][0]-w/2,p[0][1]-h,p[0][0]+w/2,p[0][1]+(ls.length-1)*h*1.25+h*.25]}}
  case'lvl':{const h=P(2.5),q=p[0];return{s:[],box:[q[0]-h*1.4,q[1]-h*2.4,q[0]+h*4.5+String(o.v).length*h*.4,q[1]+h*.2]}}
  case'prof':{const S=profShape(o),segs=S.loops.flatMap(l=>chain([...l,l[0]])).concat(S.lines.map(([a,b])=>[a,b]));return{s:segs,box:o.fill&&o.fill!=='none'?loopsBox(S.loops):null}}
+ case'note':return{s:[],box:[p[0][0]-P(3),p[0][1]-P(3),p[0][0]+P(3),p[0][1]+P(3)]};
  case'dot':return{s:[],box:[p[0][0]-o.d/2,p[0][1]-o.d/2,p[0][0]+o.d/2,p[0][1]+o.d/2]};
  case'img':return{s:[],box:[Math.min(p[0][0],p[1][0]),Math.min(p[0][1],p[1][1]),Math.max(p[0][0],p[1][0]),Math.max(p[0][1],p[1][1])]};
 }return{s:[]}}

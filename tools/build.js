@@ -4,6 +4,8 @@
    node tools/build.js --check   only verify that index-source.html matches src/ (exit 1 if not)
    node tools/build.js --obf     also write the shipped, obfuscated index.html (needs: cd tools && npm install)
    node tools/build.js --preview FILE   design preview with demo drawings and separate storage (not shipped)
+   node tools/build.js --libs    pack pdf.js + pdf-lib into pdf-libs.js (needed next to index.html for PDF mode)
+   node tools/build.js --single FILE   index.html with pdf-libs.js inside it, one file to send for review
    Each "<!--@include path-->" line in src/index.html is replaced by that file (path relative to src/). */
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),SRC=path.join(ROOT,'src');
@@ -31,6 +33,26 @@ if(pi>=0){
   const html=assemble(true).replace(/'snapdraft\.v1'/g,"'snapdraft.pv2'").replace(/'sd\.(\w+)'/g,"'sd.pv2.$1'").replace('if(acc!==EULA_VER){','if(false){').replace("indexedDB.open('snapdraft',1)","indexedDB.open('snapdraft-pv2',1)");
   fs.writeFileSync(f,html);
   console.log('wrote preview '+f+' ('+html.length+' chars)');
+  process.exit(0);
+}
+
+/* PDF mode libraries: gzip + base64, unpacked in the browser only when a PDF is opened (js/35-pdf.js) */
+if(args.includes('--libs')){
+  const nm=p=>path.join(__dirname,'node_modules',p),z=p=>require('zlib').gzipSync(fs.readFileSync(nm(p)),{level:9}).toString('base64');
+  const v=p=>JSON.parse(fs.readFileSync(nm(p+'/package.json'))).version;
+  const js='/* pdf.js '+v('pdfjs-dist')+' (Mozilla, Apache-2.0) and pdf-lib '+v('pdf-lib')+' (Andrew Dillon, MIT), packed by tools/build.js --libs */\nwindow.SDPDFLIB='+JSON.stringify({pdf:z('pdfjs-dist/legacy/build/pdf.min.mjs'),worker:z('pdfjs-dist/legacy/build/pdf.worker.min.mjs'),lib:z('pdf-lib/dist/pdf-lib.min.js')})+';\n';
+  fs.writeFileSync(path.join(ROOT,'pdf-libs.js'),js);
+  console.log('wrote pdf-libs.js ('+js.length+' chars)');
+  process.exit(0);
+}
+const si=args.indexOf('--single');
+if(si>=0){
+  const f=args[si+1];
+  if(!f)throw new Error('--single needs an output file');
+  const lib=fs.readFileSync(path.join(ROOT,'pdf-libs.js'),'utf8').replace(/^[\s\S]*?window\.SDPDFLIB=/,'').replace(/;\s*$/,'');
+  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('</head>',()=>'<script type="application/json" id="pdfLibs">'+lib+'</script>\n</head>');
+  fs.writeFileSync(f,html);
+  console.log('wrote '+f+' ('+html.length+' chars)');
   process.exit(0);
 }
 
