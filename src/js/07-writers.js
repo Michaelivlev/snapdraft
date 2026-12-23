@@ -12,13 +12,15 @@ function pathSubs(d){const tk=d.match(/[MLAHVZlhvz]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi
   case'Z':case'z':if(sp)sp.z=true;break;default:i++}}return subs}
 function exportDxf(){const e=exportSvg();if(!e)return null;const dom=new DOMParser().parseFromString(e.s,'image/svg+xml'),o=[],E=(...kv)=>o.push(...kv.map(String)),f=v=>(+v).toFixed(4);
  const LAY=['0','DIM','REBAR','STEEL','TEXT'];
- E('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LTYPE','70','1','0','LTYPE','2','CONTINUOUS','70','0','3','Solid line','72','65','73','0','40','0.0','0','ENDTAB','0','TABLE','2','LAYER','70',LAY.length);
+ E('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','0','ENDSEC','0','SECTION','2','TABLES','0','TABLE','2','LTYPE','70','6','0','LTYPE','2','CONTINUOUS','70','0','3','Solid line','72','65','73','0','40','0.0');
+ for(const[n,l]of[['DASH',[3,-1.5]],['LDASH',[8,-2.5]],['DOTS',[0,-1]],['CENTER',[8,-1.5,1,-1.5]],['DASHDD',[8,-1.5,1,-1.5,1,-1.5]]])E('0','LTYPE','2',n,'70','0','3',n,'72','65','73',l.length,'40',f(P(l.reduce((s,v)=>s+Math.abs(v),0))),...l.flatMap(v=>['49',f(P(v))]));
+ E('0','ENDTAB','0','TABLE','2','LAYER','70',LAY.length);
  LAY.forEach((l,i)=>E('0','LAYER','2',l,'70','0','62',[7,3,1,5,7][i],'6','CONTINUOUS'));E('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES');
  for(const g of dom.querySelectorAll('g[data-l]')){const L=g.getAttribute('data-l');
-  for(const el of g.children){const tag=el.tagName.toLowerCase(),A=k=>el.getAttribute(k),st=A('stroke'),fl=A('fill'),hasS=st&&st!=='none',filled=fl&&fl!=='none'&&!fl.startsWith('url')&&fl!=='#fff',C=aci(hasS?st:fl),base=['8',L,'62',C];
-   const poly=(vs,closed,w)=>{E('0','POLYLINE',...base,'66','1','10','0','20','0','30','0','70',closed?1:0);if(w)E('40',f(w),'41',f(w));for(const v of vs){E('0','VERTEX','8',L,'10',f(v.p[0]),'20',f(-v.p[1]),'30','0');if(v.b)E('42',f(v.b))}E('0','SEQEND','8',L)};
+  for(const el of g.querySelectorAll('line,polyline,polygon,rect,circle,ellipse,path,text')){if(el.closest('defs'))continue;const tag=el.tagName.toLowerCase(),A=k=>el.getAttribute(k),st=A('stroke'),fl=A('fill'),hasS=st&&st!=='none',filled=fl&&fl!=='none'&&!fl.startsWith('url')&&fl!=='#fff',C=aci(hasS?st:fl),LT={dash:'DASH',ldash:'LDASH',dot:'DOTS',center:'CENTER',dd:'DASHDD'}[A('data-lt')],base=['8',L,...(LT?['6',LT]:[]),'62',C];
+   const poly=(vs,closed,w)=>{E('0','POLYLINE',...base,'66','1','10','0','20','0','30','0','70',(closed?1:0)+(LT?128:0));if(w)E('40',f(w),'41',f(w));for(const v of vs){E('0','VERTEX','8',L,'10',f(v.p[0]),'20',f(-v.p[1]),'30','0');if(v.b)E('42',f(v.b))}E('0','SEQEND','8',L)};
    if(tag==='line')E('0','LINE',...base,'10',f(A('x1')),'20',f(-A('y1')),'30','0','11',f(A('x2')),'21',f(-A('y2')),'31','0');
-   else if(tag==='polyline')poly(A('points').trim().split(/\s+/).map(s=>({p:s.split(',').map(Number)})),false,L==='REBAR'?+A('stroke-width'):0);
+   else if(tag==='polyline'||tag==='polygon')poly(A('points').trim().split(/\s+/).map(s=>({p:s.split(',').map(Number)})),tag==='polygon',L==='REBAR'?+A('stroke-width'):0);
    else if(tag==='rect'){const x=+A('x'),y=+A('y'),w=+A('width'),h=+A('height');poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>({p})),true,0)}
    else if(tag==='circle'){const cx=+A('cx'),cy=+A('cy'),r=+A('r');if(filled&&!hasS)poly([{p:[cx-r/2,cy],b:1},{p:[cx+r/2,cy],b:1}],true,r);else E('0','CIRCLE',...base,'10',f(cx),'20',f(-cy),'30','0','40',f(r))}
    else if(tag==='path'){for(const sp of pathSubs(A('d')||'')){if(filled&&!hasS&&sp.v.length===3){const[a,b,c]=sp.v.map(v=>v.p);E('0','SOLID',...base,'10',f(a[0]),'20',f(-a[1]),'30','0','11',f(b[0]),'21',f(-b[1]),'31','0','12',f(c[0]),'22',f(-c[1]),'32','0','13',f(c[0]),'23',f(-c[1]),'33','0')}else poly(sp.v,sp.z,0)}}

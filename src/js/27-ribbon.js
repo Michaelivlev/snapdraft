@@ -24,6 +24,12 @@ arc:'<path d="M4 20A16 16 0 0 1 20 4"/>',
 poly:'<path d="M12 3l8.5 6.2-3.2 10.3H6.7L3.5 9.2z"/>',
 text:'<path class="nf" d="M4 3.5h16v5.2h-1.6c-.3-1.9-1-3-2.6-3H13.6v13.4c0 .9.5 1.3 1.7 1.3h.6v1.6H8.1v-1.6h.6c1.2 0 1.7-.4 1.7-1.3V5.7H8.2c-1.6 0-2.3 1.1-2.6 3H4z"/>',
 textA:'<path d="M4.5 21L12 3l7.5 18M7.3 14.5h9.4"/>',
+cloud:'<path d="M7 18.5a3.6 3.6 0 0 1-1.4-6.9A3.7 3.7 0 0 1 9.4 6.7a4.3 4.3 0 0 1 7.6 1.2 3.9 3.9 0 0 1 2.3 6.4 3 3 0 0 1-2.8 4.2z"/>',
+zig:'<path d="M2 15l3.3-7 4.5 9 4.5-9 4.5 9 3-6"/>',
+brk:'<path d="M1.5 12H8l2.5-7.5 3.5 15 2.5-7.5h6"/>',
+stir:'<path d="M4.5 3.5h15v17h-15z"/><path d="M9 3.5l5 5M4.5 8l5 5"/>',
+tie:'<path d="M16.5 9L12 4H7.5v16H12l4.5-5"/>',
+print:'<path d="M7 8V3h10v5M7 17H4.5A1.5 1.5 0 0 1 3 15.5V9.5A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v7H7z"/>',
 arrow:'<path d="M4 20L19.5 4.5"/><path d="M11.5 4h8.5v8.5"/>',
 hl:'<path class="y" d="M3 21.5h12"/><path d="M8.5 18.5l-2-2 9-11 4 4z"/><path d="M15.5 5.5l2-2.5 4 4-2.5 2"/><path d="M6.5 16.5L5 20h4l-.5-1.5"/>',
 dimh:'<path d="M3 5v14M21 5v14M4 12h16"/><path class="nf" d="M4 12l4-3v6zM20 12l-4-3v6z"/>',
@@ -85,7 +91,7 @@ zoom:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M
 const icn=(k,c='')=>`<svg class="ic${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 /* Michael's logo image (css/brand.css) */
 const LOGO='<span class="brand-logo" role="img" aria-label="SnapDraft"></span>';
-const RIB_EN={"גודל תצוגה":"Interface size","העתקה":"Copy","כלי סקיצות להנדסת מבנים":"Structural Engineering Sketch Tool","בית":"Home","צילום":"Capture","צילום וייבוא":"Capture & import","מסך":"Screen","אזור":"Region","חלון":"Window","חדש":"New","פתיחה":"Open","תבניות":"Templates","ניווט":"Navigation","ניווט ושליטה":"Navigation","בחירה":"Select","בחירת אזור":"Box select","הזזה":"Pan","תזוזה ידנית":"Pan","זום":"Zoom","הגדלה":"Zoom in","הקטנה":"Zoom out","התאמה":"Fit","שרטוט":"Drawing","שרטוט בסיסי":"Basic drawing","קו":"Line","מלבן":"Rectangle","עיגול":"Circle","קשת":"Arc","צורה":"Shape","צורות":"Shapes","חץ":"Arrow","טקסט":"Text","סימון":"Markup","מרקר":"Highlighter","יד חופשית":"Freehand","הנדסה":"Engineering","מידה":"Dimension","מידות והערות":"Dimensions & notes","מידה רגילה":"Dimension","זווית":"Angle","קוטר":"Diameter","רדיוס":"Radius","מפלס":"Level","כיול":"Calibrate","שטח":"Area","הערה":"Note","ברזל":"Rebar","ברזל זיון":"Reinforcement","מוט זיון":"Rebar","רשת זיון":"Mesh","חתך מוטות":"Bar section","תווית ברזל":"Bar label","פרט זיון":"Bar schedule","פלדה":"Steel","פרופילי פלדה":"Steel profiles","פרופיל פלדה":"Steel profile","זווית L":"Angle L","צינור":"Pipe","טבלה":"Table","עריכה":"Edit","עריכה ושינוי":"Edit & modify","ביטול":"Undo","חזרה":"Redo","מחיקה":"Delete","שכפול":"Duplicate","בחירת הכל":"Select all","הזזה וגודל":"Move & resize","ייצוא":"Export","ייצוא והפקה":"Export & output","העתק תמונה":"Copy image","קובץ":"File","שמירה":"Save","אחרונים":"Recent","חיתוך":"Crop","תצוגה":"View","תצוגה והגדרות":"View & settings","רשת":"Grid","הצמדה":"Snap","דף וקנ\"מ":"Page & scale","מאפיינים":"Properties","הגדרות":"Settings","הגדרות כלליות":"General settings","הגדרות צילום":"Capture settings","תמיכה":"Support","משוב":"Feedback","תרומה":"Donate","תנאי שימוש":"Terms of use","משוב ותמיכה":"Feedback & support","תנאי שימוש ורישיון":"Terms of use and license","לשוניות":"Tabs","סרגל כלים":"Toolbar","אוטומטי":"Auto","לאורך":"portrait","לרוחב":"landscape","לחץ לשינוי גודל הדף או קנה המידה":"Click to change page size or scale","פתיחת קובץ":"Open file","צילום מסך לא נתמך בדפדפן הזה. השתמש ב-Win+Shift+S ואז Ctrl+V":"Screen capture is not supported in this browser. Use Win+Shift+S, then Ctrl+V","שרטוטים מוכנים":"Templates"};
+const RIB_EN={"ענן וזיגזג":"Cloud & zigzag","ענן":"Cloud","ענן חופשי":"Free cloud","זיגזג":"Zigzag","קו שבר":"Break line","חישוק":"Stirrup","קלמרה":"Cross-tie","הדפסה":"Print","גודל תצוגה":"Interface size","העתקה":"Copy","כלי סקיצות להנדסת מבנים":"Structural Engineering Sketch Tool","בית":"Home","צילום":"Capture","צילום וייבוא":"Capture & import","מסך":"Screen","אזור":"Region","חלון":"Window","חדש":"New","פתיחה":"Open","תבניות":"Templates","ניווט":"Navigation","ניווט ושליטה":"Navigation","בחירה":"Select","בחירת אזור":"Box select","הזזה":"Pan","תזוזה ידנית":"Pan","זום":"Zoom","הגדלה":"Zoom in","הקטנה":"Zoom out","התאמה":"Fit","שרטוט":"Drawing","שרטוט בסיסי":"Basic drawing","קו":"Line","מלבן":"Rectangle","עיגול":"Circle","קשת":"Arc","צורה":"Shape","צורות":"Shapes","חץ":"Arrow","טקסט":"Text","סימון":"Markup","מרקר":"Highlighter","יד חופשית":"Freehand","הנדסה":"Engineering","מידה":"Dimension","מידות והערות":"Dimensions & notes","מידה רגילה":"Dimension","זווית":"Angle","קוטר":"Diameter","רדיוס":"Radius","מפלס":"Level","כיול":"Calibrate","שטח":"Area","הערה":"Note","ברזל":"Rebar","ברזל זיון":"Reinforcement","מוט זיון":"Rebar","רשת זיון":"Mesh","חתך מוטות":"Bar section","תווית ברזל":"Bar label","פרט זיון":"Bar schedule","פלדה":"Steel","פרופילי פלדה":"Steel profiles","פרופיל פלדה":"Steel profile","זווית L":"Angle L","צינור":"Pipe","טבלה":"Table","עריכה":"Edit","עריכה ושינוי":"Edit & modify","ביטול":"Undo","חזרה":"Redo","מחיקה":"Delete","שכפול":"Duplicate","בחירת הכל":"Select all","הזזה וגודל":"Move & resize","ייצוא":"Export","ייצוא והפקה":"Export & output","העתק תמונה":"Copy image","קובץ":"File","שמירה":"Save","אחרונים":"Recent","חיתוך":"Crop","תצוגה":"View","תצוגה והגדרות":"View & settings","רשת":"Grid","הצמדה":"Snap","דף וקנ\"מ":"Page & scale","מאפיינים":"Properties","הגדרות":"Settings","הגדרות כלליות":"General settings","הגדרות צילום":"Capture settings","תמיכה":"Support","משוב":"Feedback","תרומה":"Donate","תנאי שימוש":"Terms of use","משוב ותמיכה":"Feedback & support","תנאי שימוש ורישיון":"Terms of use and license","לשוניות":"Tabs","סרגל כלים":"Toolbar","אוטומטי":"Auto","לאורך":"portrait","לרוחב":"landscape","לחץ לשינוי גודל הדף או קנה המידה":"Click to change page size or scale","פתיחת קובץ":"Open file","צילום מסך לא נתמך בדפדפן הזה. השתמש ב-Win+Shift+S ואז Ctrl+V":"Screen capture is not supported in this browser. Use Win+Shift+S, then Ctrl+V","שרטוטים מוכנים":"Templates"};
 const RT=s=>I18N?(RIB_EN[s]||tr(s)):s;
 /* action: t:tool | c:element id to click | m:capture menu mode | f:steel family | g:rebar grade | z:in/out | snap | pg | panel */
 const DSK=!!window.desktop;
@@ -95,27 +101,28 @@ const RIB=[['home','בית','home',[
   ['שרטוט',[['line','קו','t:line'],['rect','מלבן','t:rect'],['arrow','חץ','t:arrow'],['text','טקסט','t:text']]],
   ['הנדסה',[['dimh','מידה','t:dim'],['mesh','ברזל','t:bar'],['steel','פלדה','t:prof']]],
   ['',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]],
-  ['ייצוא',[['table','טבלה','c:bSched'],['pdf','PDF','c:bPdf'],['dxf','DXF','c:bDxf']]]]],
+  ['ייצוא',[['table','טבלה','c:bSched'],['print','הדפסה','c:bPrint'],['pdf','PDF','c:bPdf'],['dxf','DXF','c:bDxf']]]]],
  ['edit','עריכה','edit',[
   ['שרטוט בסיסי',[['line','קו','t:line'],['rect','מלבן','t:rect'],['circle','עיגול','t:circle'],['arc','קשת','t:arc'],['poly','צורה','t:poly'],['text','טקסט','t:text'],['pen','יד חופשית','t:pen'],['hl','מרקר','t:hl']]],
   ['מידות והערות',[['dimh','מידה','t:dim'],['ang','זווית','t:ang'],['dia','קוטר','t:dia'],['rad','רדיוס','t:rad'],['lvl','מפלס','t:lvl'],['area','שטח','t:area'],['cal','כיול','t:cal']]],
   ['עריכה ושינוי',[['dup','שכפול','c:mDup'],['all','בחירת הכל','c:mAll'],['crop','חיתוך','c:bCrop'],['open','פתיחה','c:bOpen']]]]],
  ['eng','הנדסה','eng',[
-  ['ברזל זיון',[['bar','מוט זיון','t:bar'],['mesh','רשת זיון','g:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
+  ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['tie','קלמרה','t:tie'],['mesh','רשת זיון','g:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
   ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
+  ['ענן וזיגזג',[['cloud','ענן','t:cloud'],['poly','ענן חופשי','t:cloudp'],['zig','זיגזג','t:zig'],['brk','קו שבר','t:brk']]],
   ['תבניות',[['tpl','שרטוטים מוכנים','c:mTpl']]]]],
  ['view','תצוגה','view',[
   ['ניווט ושליטה',[['zin','הגדלה','z:in'],['zout','הקטנה','z:out'],['zfit','התאמה','c:bFit'],['hand','תזוזה ידנית','t:pan']]],
   ['תצוגה והגדרות',[['grid','רשת','c:mGrid'],['snap','הצמדה','snap'],['page','דף וקנ"מ','pg'],['panel','מאפיינים','panel'],['recent','אחרונים','c:bRecent']]]]],
  ['export','ייצוא','export',[
-  ['ייצוא והפקה',[['pdf','PDF','c:bPdf'],['png','PNG','c:bPng'],['dxf','DXF','c:bDxf'],['svg','SVG','c:bSvg'],['table','טבלה','c:bSched'],['copy','העתק תמונה','c:bCopy']]],
+  ['ייצוא והפקה',[['print','הדפסה','c:bPrint'],['pdf','PDF','c:bPdf'],['png','PNG','c:bPng'],['dxf','DXF','c:bDxf'],['svg','SVG','c:bSvg'],['table','טבלה','c:bSched'],['copy','העתק תמונה','c:bCopy']]],
   ['קובץ',[['new','חדש','c:bNew'],['open','פתיחה','c:bOpen'],['save','שמירה','c:bSave'],['tpl','תבניות','c:mTpl']]]]],
  ['set','הגדרות','gear',[
   ['הגדרות',[['gear','הגדרות כלליות','c:mPref'],['lang',I18N?'עברית':'English','c:bLang'],['cap','הגדרות צילום','m:set','dsk']]],
   ['גודל תצוגה',[['minus','הקטנה','ui:-'],['plus','הגדלה','ui:+'],['zfit','100%','ui:0']]],
   ['תמיכה',[['mail','משוב','c:mFb'],['heart','תרומה','c:mDon'],['doc','תנאי שימוש','c:mEula']]]]]];
 const RAIL=[['select','בחירה','select'],['box','בחירת אזור','select','',1],['pen','יד חופשית','pen'],['arc','קשת','arc'],['circle','עיגול','circle'],['textA','טקסט','text'],['dimh','מידה','dim','dim'],['mesh','ברזל זיון','bar','rebar'],['layers','צורות','rect','shape']];
-const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','עריכה ושינוי':'wrench','ברזל זיון':'mesh','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'heart'};
+const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'mesh','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'heart'};
 let ribTab='home';
 function profAct(k){if(!PR[k])return;defs.fam=k;const ks=Object.keys(PR[k].d);defs.sz=ks[Math.floor(ks.length/3)];const tl=tkList(defs);if(tl.length)defs.tk=tl[Math.min(2,tl.length-1)];setTool('prof')}
 function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);

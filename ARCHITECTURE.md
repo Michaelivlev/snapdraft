@@ -55,6 +55,10 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/27-ribbon.js` | logo header, ribbon tabs (בית/קובץ/עריכה/תצוגה/ייצוא/הגדרות), side tool rail, status bar page label; buttons click the hidden old menu/toolbar ids or call setTool | `RIB RAIL IC ribAct syncTl pgLabel RIB_EN` |
 | `js/28-props.js` | properties card layout: shape row, colour, line, rebar strip with As, advanced options | `dressPanel barStrip` |
 | `js/30-ui-size.js` | toolbar and icon size chosen by the user | `setUi` |
+| `js/31-effects.js` | line shapes (cloud, zigzag, break), line types, end markers, stirrup and cross-tie geometry | `LTS SHP ENDS effPath rOpen mapPts stirP tieP newTie` |
+| `js/32-context.js` | right-click menu, point editing, splitting a line, label arrows | `openCtx XA ptMode ptOv splitAt` |
+| `js/33-print.js` | print dialog: page, drawing or marked area | `PRN prnPlan printDlg doPrint` |
+| `js/34-tpl-more.js` | column and strip-footing templates | `colTpl wallTpl` |
 | `js/29-demo.js` | demo drawings, only in the design preview build | `demoPlan` |
 | `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
 
