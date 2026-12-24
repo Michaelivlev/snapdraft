@@ -162,7 +162,6 @@ footer #rbt{display:none}
  #wrap{margin:6px}#panel{top:170px;grid-column:auto;margin:0;padding-top:0}#panel.open{display:block}
  #recent{margin:0 4px 4px}#recent .rb{margin-right:0}#recent .rof{display:none}.rc{--pic:90px}
  .fbr,footer>span:has(#scl){display:none}footer{padding-left:8px}footer>*{padding:0 8px}footer>#xy{min-width:140px}}
-@media(prefers-reduced-motion:no-preference){.rbb,.rb2,.qb,.rt{transition:background-color .12s,border-color .12s}}
 /* the window keeps the mockup's order in Hebrew too (logo, tabs and rail on the left, properties on the right);
    everything that is read (panel, cards, dialogs, tables) stays right-to-left */
 header,#ribbon,main,footer,#recent .rh,#recent .rg{direction:ltr}

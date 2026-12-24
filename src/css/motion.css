@@ -1,0 +1,43 @@
+/* ===== motion and interaction polish, after Emil Kowalski's design-engineering skill (.claude/skills/emil-design-eng) =====
+   Rules: what is used all day (ribbon tabs, right-click menu, drawing tools, keyboard) opens at once;
+   only occasional surfaces move. Under 250ms, strong ease-out, exit faster than enter, transform and opacity only. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+/* press feedback: the button answers the click */
+.rbb,.rb2,.qb,.hic,.dlw,.hb,.st,.tc,.rc,.rmn,.acts button,.arr button,.psg button,.pcl,.pna,.cx button,.sw button,#pdfBar button,.rt{transition:transform .14s var(--ease-out),background-color .12s ease,border-color .12s ease}
+:is(.rbb,.dlw,.hb,.st,.acts button,.arr button,.psg button,.pcl,.pna):active:not(:disabled){transform:scale(.97)}
+:is(.rb2,.qb,.hic,.rmn,.cx button,.sw button,#pdfBar button):active:not(:disabled){transform:scale(.94)}
+.tc:active,.rc:active:not(:has(button:active)){transform:scale(.985)}
+/* dialogs: from the centre, slower in than out */
+dialog{opacity:0;transform:scale(.97);transition:opacity .13s var(--ease-out),transform .13s var(--ease-out),overlay .13s allow-discrete,display .13s allow-discrete}
+dialog::backdrop{opacity:0;transition:opacity .13s ease,overlay .13s allow-discrete,display .13s allow-discrete}
+dialog[open]{opacity:1;transform:none;transition-duration:.22s}
+dialog[open]::backdrop{opacity:1;transition-duration:.22s}
+@starting-style{dialog[open]{opacity:0;transform:scale(.97)}dialog[open]::backdrop{opacity:0}}
+/* small popovers grow from the button that opened them, and close at once
+   (the capture menu must be gone before the screen is captured) */
+#pgPop,#capMenu,.cdd[open] .sw{transition:opacity .15s var(--ease-out),transform .15s var(--ease-out)}
+#pgPop{transform-origin:50% 100%}#capMenu{transform-origin:100% 0}.cdd .sw{transform-origin:100% 0}:root[dir=ltr] .cdd .sw{transform-origin:0 0}
+@starting-style{#pgPop,#capMenu,.cdd[open] .sw{opacity:0;transform:scale(.96)}}
+/* bar schedule: slides up from the bottom edge of the sheet */
+#sched{transform:translateY(100%);pointer-events:none;transition:transform .15s var(--ease-out),display .15s allow-discrete}
+#sched.open{transform:none;pointer-events:auto;transition-duration:.24s}
+@starting-style{#sched.open{transform:translateY(100%)}}
+/* toast: a popover (js/04-util.js), so it also shows above an open dialog */
+#toast{display:block;inset:auto auto 44px 50%;margin:0;border:0;width:max-content;transform:translate(-50%,10px);transition:opacity .15s ease,transform .15s var(--ease-out)}
+#toast.on{transform:translate(-50%,0);transition-duration:.25s}
+/* icon tooltips (js/37-tips.js) */
+#tip{position:fixed;z-index:45;display:flex;align-items:center;gap:8px;padding:4px 9px;border-radius:6px;background:var(--nv);color:#fff;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .125s var(--ease-out),transform .125s var(--ease-out)}
+#tip[data-side=right]{transform-origin:0 50%}#tip[data-side=bottom]{transform-origin:50% 0}
+#tip.now{transition:none}
+#tip kbd{font:600 11.5px ui-monospace,Consolas,monospace;padding:0 5px;border-radius:4px;background:#fff2}
+@starting-style{#tip:not(.now){opacity:0;transform:scale(.96)}}
+/* chevrons follow the state: the folded card and the open section */
+:root #panel.fold::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M10.3 2.5h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z'/%3E%3Ccircle cx='12' cy='12' r='3.3'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"),var(--bar)}
+.adv[open]>summary{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B2838' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E")}
+/* details */
+#xy,#zm,#scl,.usz output,#pdfBar{font-variant-numeric:tabular-nums}
+dialog input:is([type=checkbox],[type=radio]){accent-color:var(--rd)}
+#tplDlg{padding-bottom:0}#tplDlg .acts{position:sticky;bottom:0;margin:0 -20px;padding:10px 20px 14px;background:var(--pan);border-top:1px solid var(--ln)}
+/* less motion when the system asks for it: fades stay, movement goes */
+@media(prefers-reduced-motion:reduce){dialog,#pgPop,#capMenu,.cdd .sw,#tip,button:active,.dlw:active,.rc:active{transform:none!important}
+ #sched{transform:none;transition:none}#toast{transform:translate(-50%,0)}}
