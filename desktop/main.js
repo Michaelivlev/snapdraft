@@ -45,6 +45,8 @@ function createWin(show) {
     if (S.closeQuits) { app.isQuitting = true; setImmediate(() => app.quit()); return; }
     e.preventDefault(); win.hide();
   });
+  // PDF mode holds the window for a moment to finish saving the markups; then the quit goes on
+  win.webContents.on('will-prevent-unload', () => { if (app.isQuitting) setTimeout(() => app.quit(), 600); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
 }
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }

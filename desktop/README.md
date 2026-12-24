@@ -1,12 +1,12 @@
 # SnapDraft – גרסת Windows (שלבים 3–4)
 
-האפליקציה עוטפת את `../index.html` (אותו קוד של גרסת הדפדפן) ב-Electron, ומוסיפה צילום מסך, מגש מערכת והפעלה עם Windows.
+האפליקציה עוטפת את `../index.html` ו-`../pdf-libs.js` (אותו קוד של גרסת הדפדפן) ב-Electron, ומוסיפה צילום מסך, מגש מערכת והפעלה עם Windows.
 
 ## התקנה
-מריצים את `release/SnapDraft-Setup-0.7.4.exe`. המתקין מתקין ל-Program Files, יוצר קיצורי דרך בתפריט התחל ובשולחן העבודה, ומוסיף הסרה ב"אפליקציות מותקנות". "הפעלה עם Windows" היא אפשרות לבחירה.
+מריצים את `release/SnapDraft-Setup-0.9.1.exe`. המתקין מתקין ל-Program Files, יוצר קיצורי דרך בתפריט התחל ובשולחן העבודה, ומוסיף הסרה ב"אפליקציות מותקנות". "הפעלה עם Windows" היא אפשרות לבחירה.
 
 ## הרצה מהירה (בלי התקנה)
-מחלצים את `release/SnapDraft-0.7.4-win.zip` לתיקייה, למשל `C:\SnapDraft`, ומריצים את `SnapDraft.exe`.
+מחלצים את `release/SnapDraft-0.9.1-win.zip` לתיקייה, למשל `C:\SnapDraft`, ומריצים את `SnapDraft.exe`.
 Windows SmartScreen עלול להזהיר כי הקובץ לא חתום דיגיטלית: "מידע נוסף" ואז "הפעל בכל זאת".
 
 ## מקשים (ניתן לשנות בתוכנה: צילום ▾ ← הגדרות צילום)
@@ -24,7 +24,7 @@ Windows SmartScreen עלול להזהיר כי הקובץ לא חתום דיגי
 ```
 cd desktop
 npm install
-npm run dist        # dist\SnapDraft-Setup-0.7.4.exe
+npm run dist        # dist\SnapDraft-Setup-0.9.1.exe
 npm start           # הרצה לפיתוח
 ```
 
@@ -35,5 +35,5 @@ node test/stitch-test.js
 
 ## בניית המתקין בלי Windows (כך נבנה בענן)
 1. `npx electron-builder --win dir --x64` (עם `signAndEditExecutable: false`).
-2. `node installer/edit.js dist/win-unpacked/SnapDraft.exe build/icon.ico 0.7.4` (דורש `npm i resedit`) – אייקון ופרטי גרסה.
+2. `node installer/edit.js dist/win-unpacked/SnapDraft.exe build/icon.ico 0.9.1` (דורש `npm i resedit`) – אייקון ופרטי גרסה.
 3. מעתיקים את `dist/win-unpacked` ל-`installer/app` ומריצים `makensis installer/snapdraft.nsi`.
