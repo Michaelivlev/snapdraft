@@ -65,7 +65,9 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
 | `js/35-pdf.js` | PDF mode: open, page layer, scroll/zoom, scale per page, comments, autosave per file (IndexedDB `snapdraft-pdf`), ribbon tab | `PDF openPdf pdfExit pdfDraw showPsc notesPanel` |
 | `js/36-pdf-save.js` | writes the markups into the PDF (vectors, text as picture, real PDF comments) | `buildMarked savePdf` |
+| `js/37-tips.js` | tooltips with the shortcut key for icon-only buttons | `TIPQ` |
 | `css/pdf.css` | styles of PDF mode | |
+| `css/motion.css` | press feedback, dialog/popover/toast motion, tooltips look, reduced motion. Rules: `.claude/skills/emil-design-eng` | `#tip` |
 
 PDF mode needs `pdf-libs.js` next to `index.html` (deploy both). It is loaded when the first PDF is opened.
 
