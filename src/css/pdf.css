@@ -1,0 +1,23 @@
+/* PDF mode (js/35-pdf.js) */
+#pdfPages,#pdfBar,#pdfSb{display:none}
+.pdfm #pdfPages{display:block;position:absolute;inset:0;overflow:hidden}.pdfm #wrap{background:#D5D3D0}
+.ppx{position:absolute;background:#fff;box-shadow:0 1px 6px #0004}.ppx canvas{position:absolute;inset:0;width:100%;height:100%}.ppx canvas.dt{inset:auto}
+.ppx>span{position:absolute;bottom:100%;inset-inline-start:0;padding-bottom:2px;font-size:12px;color:#55524e;white-space:nowrap}
+.pdfm #recent,.pdfm #empty,.pdfm .rt[data-tab=home],.pdfm .rt[data-tab=eng],.pdfm .rt[data-tab=export],.pdfm #rail [data-tl=bar],.pdfm [data-a="c:mGrid"],.pdfm [data-a=pg],.pdfm [data-a="c:bRecent"],.pdfm [data-a="c:bOpen"],.pdfm #pgPop{display:none!important}
+.pdfm #pdfSb{display:block;position:absolute;top:6px;bottom:6px;right:3px;width:12px;z-index:2}.pdfm #pdfSb[hidden]{display:none}#pdfSb i{position:absolute;inset-inline:2px;border-radius:5px;background:#8f8b86}#pdfSb:hover i{background:#6d6965}
+.pdfm #pdfBar{display:flex;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:3;align-items:center;gap:3px;height:38px;padding:0 10px;border-radius:19px;background:#1B2838F2;color:#fff;direction:ltr;box-shadow:0 3px 12px #0004;font-size:14px;white-space:nowrap}
+#pdfBar button{min-width:28px;height:28px;padding:0 7px;border:0;border-radius:7px;background:none;color:inherit;font:inherit;font-weight:600;font-size:16px;line-height:1;cursor:pointer}#pdfBar button:hover{background:#fff2}#pdfBar b{min-width:44px;text-align:center}
+#pdfBar hr{width:1px;height:20px;border:0;background:#fff4;margin:0 5px}#pdfBar label{display:flex;align-items:center;gap:5px}#pdfBar input{min-width:28px;height:24px;border:1px solid #fff5;border-radius:5px;background:#fff1;color:#fff;text-align:center;font:inherit;padding:0 3px}
+#pdfBar #pdfS{font-size:14px;direction:rtl;unicode-bidi:plaintext}#pdfBar #pdfS.no{background:var(--rd)}
+#pdfSc{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:4;width:300px;max-width:calc(100% - 16px);box-sizing:border-box;background:#fff;color:var(--ink);border:1px solid var(--ln2);border-radius:10px;box-shadow:0 8px 26px #0004;padding:12px 14px}#pdfSc[hidden]{display:none}
+#pdfSc h4{margin:0 0 9px;font-size:15px}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr}.psg button,.psg label,.pcl,.pna{height:32px;border:1px solid var(--ln);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-weight:550;cursor:pointer}.psg button:hover,.pcl:hover,.pna:hover{border-color:var(--rd)}.psg button.on{background:var(--rd);border-color:var(--rd);color:#fff}
+.psg label{display:flex;align-items:center;padding-inline-start:7px;box-sizing:border-box;cursor:text}.psg input{width:100%;min-width:0;border:0;background:none;font:inherit;outline-offset:-2px}
+.pcl,.pna{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:9px 0;height:36px}.pcl .ic,.pna .ic{width:19px;height:19px}#pdfSc .note{margin:8px 0 0}
+.pdfm #toast{bottom:112px}
+#ribBody:has([data-a="pf:save"]){gap:8px;padding-inline:10px}#ribBody:has([data-a="pf:save"]) .rbb{min-width:0;padding-inline:clamp(3px,.45vw,9px);margin:0 2px}#ribBody:has([data-a="pf:save"]) .rbb+.rbb::before{inset-inline-start:-3px}#ribBody:has([data-a="pf:save"]) .cat{flex:none}@media(max-width:1500px){#ribBody:has([data-a="pf:save"]) .rbb{font-size:12px}#ribBody:has([data-a="pf:save"]) .cat .rgb{padding-inline:2px}}
+/* comments list */
+.pci{display:grid;grid-template-columns:24px 1fr;gap:2px 9px;width:100%;padding:9px 4px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}.pci:hover{background:#fff}
+.pci i{grid-row:1/3;width:23px;height:23px;border-radius:50%;background:var(--rd);color:#fff;font-weight:700;font-style:normal;font-size:12.5px;line-height:23px;text-align:center}.pci .m{font-size:12.5px;color:var(--mut)}.pci .s{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.pnt{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:7px;border:1px solid var(--ln2);border-radius:7px;resize:vertical}
+.pdh{margin:0;align-self:center;white-space:normal;max-width:560px;color:var(--mut);direction:rtl}html[lang=en] .pdh{direction:ltr}
+@media(max-width:760px){.pdfm #pdfBar{bottom:8px;padding:0 5px;gap:0}#pdfBar hr{margin:0 2px}#pdfBar [data-p=fit]{display:none}}
