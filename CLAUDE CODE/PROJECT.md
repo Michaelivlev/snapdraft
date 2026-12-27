@@ -24,7 +24,7 @@
 
 | ענף | מה יש בו | PR |
 |---|---|---|
-| `claude/project-thread-vx0p9v` | **הקוד העדכני ביותר** (זהה לאתר) + התיקייה הזו | ראו ברשימת ה-PR |
+| `claude/project-thread-vx0p9v` | **הקוד העדכני ביותר** (זהה לאתר) + התיקייה הזו | ‎#6 |
 | `claude/project-thread-55lybi` | 0.10.0 + הסרת התרומות | ‎#5 |
 | `claude/project-thread-70qcdn` | 0.10.0 | ‎#4 |
 | `claude/project-thread-167t38` | 0.9.1 | ‎#2 |
