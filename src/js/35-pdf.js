@@ -20,7 +20,7 @@ async function pst(st,mode,fn){const db=await pdb();return new Promise((res,rej)
 const pdfMarks=()=>({k:PDF.key,name:PDF.name,t:Date.now(),p:{...project(),set:{u:doc.set.u,pr:doc.set.pr,tick:doc.set.tick}},cals:PDF.pages.map(p=>p.cal),cur:PDF.cur});
 async function pdfKeep(){clearTimeout(PDF.h);PDF.h=0;if(!PDF.on||!PDF.key)return;PDF.sv=(PDF.sv||0)+1;try{await pst('m','readwrite',s=>s.put(pdfMarks()));PDF.last=PDF.name}catch(e){if(!PDF.warned){PDF.warned=1;toast('הדפדפן לא מאפשר שמירה אוטומטית. שמור את ה-PDF לפני סגירה')}}finally{PDF.sv--}}
 function pdfAuto(){PDF.dirty=true;clearTimeout(PDF.h);PDF.h=setTimeout(pdfKeep,600)}
-async function pdfTrim(){try{const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);for(const x of l.filter(x=>!TABS.some(t=>t.key===x.k)).slice(5)){await pst('m','readwrite',s=>s.delete(x.k));await pst('f','readwrite',s=>s.delete(x.k))}}catch(e){}}
+async function pdfTrim(){try{const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);for(const x of l.filter(x=>x.k!==PDF.key&&!TABS.some(t=>t.key===x.k)).slice(5)){await pst('m','readwrite',s=>s.delete(x.k));await pst('f','readwrite',s=>s.delete(x.k))}}catch(e){}}
 async function pdfLastOne(){const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);return l[0]||null}
 addEventListener('beforeunload',e=>{if(PDF.on&&(PDF.h||PDF.sv)){if(PDF.h)pdfKeep();e.preventDefault()}});
 /* ----- open / close ----- */
@@ -42,7 +42,7 @@ async function showPdf(bytes,name,m0){if(PDF.busy)return;PDF.busy=true;toast('פ
  if(m){Object.assign(doc.set,m.p.set);doc.objs=m.p.objs.filter(o=>o&&o.t&&Array.isArray(o.p)).map(cleanObj);doc.assets=m.p.assets||{};for(const k in doc.assets)mkBlob(k);pages.forEach((p,i)=>{p.cal=+m.cals[i]||null})}
  sel.clear();pts=[];hist=[];fut=[];last=JSON.stringify(doc.objs);doc.set.cal=pages[0].cal||1;
  schedEl.classList.remove('open');document.body.classList.add('pdfm');buildPdfLayer();ribTab='pdf';pdfRib();setTool('select');renderObjs();
- svg.clientWidth;fitFirst();PDF.busy=false;toast(m&&doc.objs.length?'ה-PDF נפתח עם הסימונים שנשמרו':`נפתח: ${name}`);pdfTrim();PDF.last=name}
+ svg.clientWidth;fitFirst();PDF.busy=false;toast(m&&doc.objs.length?'ה-PDF נפתח עם הסימונים שנשמרו':`נפתח: ${name}`);PDF.last=name;await pdfKeep();pdfTrim()}
 async function pdfExit(){if(!PDF.on)return;await pdfKeep();const s=PDF.stash;PDF.on=false;PDF.gen++;hidePsc();pdfLayer.replaceChildren();if(PDF.doc)PDF.doc.destroy();Object.assign(PDF,{doc:null,pages:[],bytes:null,stash:null,key:''});document.body.classList.remove('pdfm');
  Object.assign(doc,{set:s.set,objs:s.objs,assets:s.assets});for(const k in defs)delete defs[k];Object.assign(defs,s.defs);curId=s.id;hist=s.hist;fut=s.fut;last=s.last;sel.clear();pts=[];view=s.view;panelEl.style.setProperty('--pt',JSON.stringify(RT('מאפיינים')));
  schedEl.classList.toggle('open',s.open);ribTab='home';pdfRib();syncSet();setTool('select');changed();applyView()}
