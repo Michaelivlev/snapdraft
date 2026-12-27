@@ -2,7 +2,9 @@ const defs={sh:'',er:4,eh:4,stB:24,stH:44,tiL:44,tiD:'v',hs:0,arR:0,arH:0,g:'500
 let ptEd=null,vtx=-1,ldrId=null;
 let curId=null,view={x:0,y:0,z:1},sel=new Set(),tool='select',pts=[],mouse=[0,0],snapMk=null,drag=null,space=false,hist=[],fut=[],last='',clip=null,uid=1;
 const blobUrl={};
-const nid=()=>'o'+Date.now().toString(36)+(uid++);
+/* the random part keeps ids different between people who draw in the same live session */
+const NIDX=Math.random().toString(36).slice(2,6);
+const nid=()=>'o'+Date.now().toString(36)+(uid++)+NIDX;
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(a[0],a[1]),dist=(a,b)=>len(sub(a,b)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],nrm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l]},perp=a=>[-a[1],a[0]];
 const segD=(p,a,b)=>{const ab=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(p,a),ab)/(dot(ab,ab)||1)));return dist(p,add(a,mul(ab,t)))};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

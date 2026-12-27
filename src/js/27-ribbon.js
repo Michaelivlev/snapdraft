@@ -36,6 +36,7 @@ dimh:'<path d="M3 5v14M21 5v14M4 12h16"/><path class="nf" d="M4 12l4-3v6zM20 12l
 ang:'<path d="M3.5 20.5h17M3.5 20.5L14 4"/><path d="M13 20.5A9.5 9.5 0 0 0 8.7 12.6"/>',
 dia:'<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/><path class="nf" d="M18 6l-1 4-3-3zM6 18l1-4 3 3z"/>',
 rad:'<circle cx="12" cy="12" r="8.5"/><path d="M12 12l6-6"/><path class="nf" d="M18 6l-1 4-3-3z"/><circle class="nf" cx="12" cy="12" r="1.4"/>',
+people:'<circle cx="8.5" cy="8" r="3.6"/><path d="M2 20c0-4 2.8-6.3 6.5-6.3S15 16 15 20"/><path class="a" d="M15.5 4.7a3.6 3.6 0 0 1 0 6.7M17.5 14.2c2.7.7 4.5 2.7 4.5 5.8"/>',
 note:'<path d="M3.5 4.5h17v11.5h-9.5L6 20.5v-4.5H3.5z"/><path d="M7 8.5h10M7 12h7"/>',
 lvl:'<path d="M2 18h20"/><path class="nf" d="M9 18L5 12h8z"/><path d="M13 12h8"/>',
 cal:'<path d="M2.5 15.5h19v5h-19z"/><path d="M6 15.5v2.5M9.5 15.5v3.2M13 15.5v2.5M16.5 15.5v3.2"/><path d="M3 11.5h18"/><path class="nf" d="M3 11.5l3.5-2.6v5.2zM21 11.5l-3.5-2.6v5.2z"/>',

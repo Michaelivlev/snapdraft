@@ -10,8 +10,8 @@ node tools/build.js            # src/ -> index-source.html (readable single file
 node tools/build.js --preview FILE   # design preview with demo drawings, own storage (never shipped)
 node tools/build.js --check    # verify index-source.html matches src/
 cd tools && npm install        # once, for the obfuscator and the PDF libraries
-node tools/build.js --libs     # pack pdf.js + pdf-lib into pdf-libs.js (only when their version changes)
-node tools/build.js --single F # index.html + pdf-libs.js in one file, for sending a preview
+node tools/build.js --libs     # pack pdf.js + pdf-lib into pdf-libs.js, supabase-js into live-libs.js (only when their version changes)
+node tools/build.js --single F # index.html + both libs files in one file, for sending a preview
 node tools/build.js --obf      # also writes index.html (obfuscated, this is what ships)
 ```
 
@@ -20,7 +20,7 @@ All JS files are pasted in order into **one** `<script>` block (one shared `{ }`
 opens it, `25-start.js` closes it), so a name defined in one file is visible in the later ones —
 no imports. Order matters only for top-level code that runs at load.
 
-Desktop release: copy the built `index.html` and `pdf-libs.js` to `desktop/app/` and follow `desktop/README.md`.
+Desktop release: copy the built `index.html`, `pdf-libs.js` and `live-libs.js` to `desktop/app/` and follow `desktop/README.md`.
 Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/installer/snapdraft.nsi`.
 
 ## Where things live (`src/`)
@@ -65,6 +65,7 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
 | `js/35-pdf.js` | PDF mode: open, page layer, scroll/zoom, scale per page, comments, autosave per file (IndexedDB `snapdraft-pdf`), ribbon tab | `PDF openPdf pdfExit pdfDraw showPsc notesPanel` |
 | `js/36-pdf-save.js` | writes the markups into the PDF (vectors, text as picture, real PDF comments) | `buildMarked savePdf` |
+| `js/38-live.js`, `css/live.css` | shared live session on a PDF: sign-in, invites, sending own changes, receiving others' | `LV lvFlush lvRow lvOpen lvLeave lvDlg` |
 | `css/pdf.css` | styles of PDF mode | |
 
 PDF mode needs `pdf-libs.js` next to `index.html` (deploy both). It is loaded when the first PDF is opened.
@@ -79,3 +80,12 @@ Desktop wrapper (Electron): `desktop/main.js` (tray, hotkeys, clipboard watch), 
 
 Create it in `src/js/`, add an `<!--@include js/NN-name.js-->` line in `src/index.html` at the right
 place, run the build, and add a row above.
+
+## Live sessions (server)
+
+Supabase project `snapdraft`. `supabase/migrations/` = tables and access rules (RLS), `supabase/functions/join/` = turns an
+invite code into an account (deployed without JWT check, the one-time code is the permission).
+Access is decided only on the server: no invite, no profile, no data. Members change only their own markups, the admin all.
+`live-libs.js` must be deployed next to `index.html`; it is loaded when the session window is opened.
+Access rules test, on a local server only: `supabase/tests/access.mjs` (run it after every change of the SQL).
+Text from the server is cleaned in `lvClean`; a new object type or a new free-text field must be added there.

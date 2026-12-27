@@ -26,15 +26,16 @@ addEventListener('beforeunload',e=>{if(PDF.on&&PDF.h){pdfKeep();e.preventDefault
 /* ----- open / close ----- */
 async function openPdf(f){try{await showPdf(new Uint8Array(await f.arrayBuffer()),f.name||'document.pdf')}catch(e){pdfFail(e)}}
 function pdfFail(e){PDF.busy=false;console.warn(e);toast(e&&e.name==='PasswordException'?'ה-PDF מוגן בסיסמה. הסר את הסיסמה ופתח שוב':e&&e.message==='pdf-libs.js'?'רכיב ה-PDF לא נטען. בדוק חיבור לאינטרנט ונסה שוב':'לא ניתן לפתוח את ה-PDF')}
-async function showPdf(bytes,name){if(PDF.busy)return;PDF.busy=true;toast('פותח PDF…');await pdfLibs();
+/* live = a file of a live session (js/38-live.js): its markups come from the server and nothing is kept in this browser */
+async function showPdf(bytes,name,live){if(PDF.busy)return;if(!live&&!await lvLeave())return;PDF.busy=true;toast('פותח PDF…');await pdfLibs();
  const h=new Uint8Array(await crypto.subtle?.digest('SHA-1',bytes)||[]),key=h.length?[...h].map(b=>b.toString(16).padStart(2,'0')).join(''):name+'|'+bytes.length;
  const d=await PDF.js.getDocument({data:bytes.slice(),isEvalSupported:false}).promise,pages=[];let y=0;
  for(let i=1;i<=d.numPages;i++){const pg=await d.getPage(i),v=pg.getViewport({scale:1}),k=PMM*(pg.userUnit||1),w=v.width*k,h=v.height*k;pages.push({pg,k,w,h,x:-w/2,y,cal:null});y+=h+PGAP}
- let m=null;try{m=await pst('m','readonly',s=>s.get(key));if(!m)await pst('f','readwrite',s=>s.put({k:key,name,bytes}))}catch(e){}
+ let m=null;if(!live)try{m=await pst('m','readonly',s=>s.get(key));if(!m)await pst('f','readwrite',s=>s.put({k:key,name,bytes}))}catch(e){}
  if(PDF.on)await pdfKeep();else{await saveRecent();clearTimeout(save.h);clearTimeout(save.r);try{localStorage.setItem('snapdraft.v1',JSON.stringify(project()))}catch(e){}
   PDF.stash={set:doc.set,objs:doc.objs,assets:doc.assets,id:curId,hist,fut,last,view:{...view},defs:{...defs},open:schedEl.classList.contains('open')}}
  if(PDF.doc)PDF.doc.destroy();
- Object.assign(PDF,{on:true,doc:d,pages,key,bytes,name,act:0,cur:0,dirty:false,H:y-PGAP,W:Math.max(...pages.map(p=>p.w)),gen:PDF.gen+1});
+ Object.assign(PDF,{on:true,doc:d,pages,key:live?'':key,bytes,name,act:0,cur:0,dirty:false,H:y-PGAP,W:Math.max(...pages.map(p=>p.w)),gen:PDF.gen+1});
  /* text, arrows and line widths grow with the sheet, so they are readable on A3 and A1 too */
  const N=Math.round(Math.max(1,Math.min(3,pages.map(p=>Math.max(p.w,p.h)).sort((a,b)=>a-b)[pages.length>>1]/297))*10)/10;
  curId=null;doc.set={...DSET,u:PREF.du,pr:PRD[PREF.du]??0,N,page:'auto',gridOn:false,snap:true,cal:1};doc.objs=[];doc.assets={};
@@ -42,12 +43,12 @@ async function showPdf(bytes,name){if(PDF.busy)return;PDF.busy=true;toast('פו�
  if(m){Object.assign(doc.set,m.p.set);doc.objs=m.p.objs.filter(o=>o&&o.t&&Array.isArray(o.p)).map(cleanObj);doc.assets=m.p.assets||{};for(const k in doc.assets)mkBlob(k);pages.forEach((p,i)=>{p.cal=+m.cals[i]||null})}
  sel.clear();pts=[];hist=[];fut=[];last=JSON.stringify(doc.objs);doc.set.cal=pages[0].cal||1;
  schedEl.classList.remove('open');document.body.classList.add('pdfm');buildPdfLayer();ribTab='pdf';pdfRib();setTool('select');renderObjs();
- svg.clientWidth;fitFirst();PDF.busy=false;toast(m&&doc.objs.length?'ה-PDF נפתח עם הסימונים שנשמרו':`נפתח: ${name}`);pdfTrim();PDF.last=name}
-async function pdfExit(){if(!PDF.on)return;await pdfKeep();const s=PDF.stash;PDF.on=false;PDF.gen++;hidePsc();pdfLayer.replaceChildren();if(PDF.doc)PDF.doc.destroy();Object.assign(PDF,{doc:null,pages:[],bytes:null,stash:null,key:''});document.body.classList.remove('pdfm');
+ svg.clientWidth;fitFirst();PDF.busy=false;toast(m&&doc.objs.length?'ה-PDF נפתח עם הסימונים שנשמרו':`נפתח: ${name}`);if(!live){pdfTrim();PDF.last=name}}
+async function pdfExit(){if(!PDF.on||!await lvLeave())return;await pdfKeep();const s=PDF.stash;PDF.on=false;PDF.gen++;hidePsc();pdfLayer.replaceChildren();if(PDF.doc)PDF.doc.destroy();Object.assign(PDF,{doc:null,pages:[],bytes:null,stash:null,key:''});document.body.classList.remove('pdfm');
  Object.assign(doc,{set:s.set,objs:s.objs,assets:s.assets});for(const k in defs)delete defs[k];Object.assign(defs,s.defs);curId=s.id;hist=s.hist;fut=s.fut;last=s.last;sel.clear();pts=[];view=s.view;panelEl.style.setProperty('--pt',JSON.stringify(RT('מאפיינים')));
  schedEl.classList.toggle('open',s.open);ribTab='home';pdfRib();syncSet();setTool('select');changed();applyView()}
 async function pdfResume(){try{const m=await pdfLastOne(),f=m&&await pst('f','readonly',s=>s.get(m.k));if(!f)return toast('אין PDF קודם');await showPdf(f.bytes,f.name)}catch(e){pdfFail(e)}}
-function pdfAct(a){if(a==='open')$('#pdfFile').click();else if(a==='last')pdfResume();else if(a==='save')savePdf();else if(a==='exit')pdfExit();else if(a==='scale')showPsc();else if(a==='note')setTool('note')}
+function pdfAct(a){if(a==='open')$('#pdfFile').click();else if(a==='last')pdfResume();else if(a==='save')savePdf();else if(a==='exit')pdfExit();else if(a==='scale')showPsc();else if(a==='note')setTool('note');else if(a==='live')lvDlg()}
 /* ----- page layer ----- */
 const pdfLayer=document.createElement('div');pdfLayer.id='pdfPages';wrap.prepend(pdfLayer);
 wrap.insertAdjacentHTML('beforeend',`<div id="pdfSb" aria-hidden="true"><i></i></div><div id="pdfBar" role="toolbar" aria-label="${esc(tr('עמודים וזום'))}"><button data-p="prev" title="${esc(tr('עמוד קודם (PageUp)'))}">‹</button><label><input id="pdfNo" type="text" inputmode="numeric" aria-label="${esc(tr('עמוד'))}"><span id="pdfN"></span></label><button data-p="next" title="${esc(tr('עמוד הבא (PageDown)'))}">›</button><hr><button data-p="out" title="${esc(tr('הקטנה'))}">−</button><b id="pdfZ"></b><button data-p="in" title="${esc(tr('הגדלה'))}">+</button><button data-p="fit" title="${esc(tr('התאמה לרוחב / לעמוד שלם'))}">⤢</button><hr><button data-p="scale" id="pdfS" title="${esc(tr('קנה המידה של העמוד'))}"></button></div>
@@ -118,7 +119,7 @@ let pdfWho='';try{pdfWho=localStorage.getItem('sd.pdfwho')||''}catch(e){}
 const pdfNotes=()=>doc.objs.filter(o=>o.t==='note');
 const newNote=(w,s)=>({id:nid(),t:'note',p:[w],s,col:'#c8371e',mk:String(1+Math.max(0,...pdfNotes().map(o=>+o.mk||0))),au:pdfWho,tm:Date.now()});
 function notesPanel(){const l=pdfNotes().map(o=>[pageAt(o.p[0]),o]).sort((a,b)=>a[0]-b[0]||+a[1].mk-b[1].mk),m=doc.objs.length-l.length;
- panelEl.innerHTML=`<div class="pcm"><button class="pna" data-t="note">${icn('note')}${esc(tr('הוספת הערה'))}</button>${l.length?l.map(([i,o])=>`<button class="pci" data-no="${esc(o.id)}"><i>${esc(o.mk)}</i><span class="m" data-nt>${o.au?esc(o.au)+' · ':''}${esc(tr('עמ\''))} ${i+1}</span><span class="s" dir="auto" data-nt>${esc(o.s)}</span></button>`).join(''):`<p class="note">${esc(tr('אין עדיין הערות. לחץ על "הוספת הערה" ואז על המקום בדף.'))}</p>`}<p class="note">${esc(tr('סימונים אחרים'))}: ${m}. ${esc(tr('הסימונים נשמרים אוטומטית בדפדפן הזה.'))}</p><div class="f"><label for="pdfWho">${esc(tr('שם הכותב'))}</label><input id="pdfWho" value="${esc(pdfWho)}" placeholder="${esc(tr('לא חובה'))}"></div></div>`}
+ panelEl.innerHTML=`<div class="pcm"><button class="pna" data-t="note">${icn('note')}${esc(tr('הוספת הערה'))}</button>${l.length?l.map(([i,o])=>`<button class="pci" data-no="${esc(o.id)}"><i>${esc(o.mk)}</i><span class="m" data-nt>${o.au?esc(o.au)+' · ':''}${esc(tr('עמ\''))} ${i+1}</span><span class="s" dir="auto" data-nt>${esc(o.s)}</span></button>`).join(''):`<p class="note">${esc(tr('אין עדיין הערות. לחץ על "הוספת הערה" ואז על המקום בדף.'))}</p>`}<p class="note">${esc(tr('סימונים אחרים'))}: ${m}. ${esc(tr(LV.ses?'כל המשתתפים ב-Session רואים את ההערות והסימונים.':'הסימונים נשמרים אוטומטית בדפדפן הזה.'))}</p><div class="f"${LV.ses?' hidden':''}><label for="pdfWho">${esc(tr('שם הכותב'))}</label><input id="pdfWho" value="${esc(pdfWho)}" placeholder="${esc(tr('לא חובה'))}"></div></div>`}
 {const _panel=panel;panel=function(){const L=PDF.on&&!sel.size&&['select','pan','note'].includes(tool);if(!PDF.on)return _panel();panelEl.style.setProperty('--pt',JSON.stringify(L?`${tr('הערות')} (${pdfNotes().length})`:RT('מאפיינים')));if(L)return notesPanel();_panel();
  const o=sel.size===1?byId([...sel][0]):null;if(o&&o.t==='note'){const a=panelEl.querySelector('.qp')||panelEl,h=a.querySelector('h3');if(h)h.textContent=tr('הערה')+' '+o.mk;a.insertAdjacentHTML('beforeend',`<textarea class="pnt" data-k="s" dir="auto" rows="5" aria-label="${esc(tr('הערה'))}">${esc(o.s)}</textarea>`)}}}
 panelEl.addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(!b)return;const o=byId(b.dataset.no);if(!o)return;if(tool!=='select')setTool('select');sel.clear();sel.add(o.id);const[,h]=visMM();if(o.p[0][1]<view.y+h*.1||o.p[0][1]>view.y+h*.85||o.p[0][0]<view.x||o.p[0][0]>view.x+visMM()[0]){view.y=o.p[0][1]-h*.4;view.x=o.p[0][0]-visMM()[0]/2}setAct(pageAt(o.p[0]));applyView();panel();drawOv()});
@@ -127,9 +128,9 @@ panelEl.addEventListener('change',e=>{if(e.target.id==='pdfWho'){pdfWho=e.target
 function pdfRib(){const F=[['open',PDF.on?'פתיחה':'פתיחת PDF','pf:open']];RIB.find(t=>t[0]==='pdf')[3]=PDF.on?[['קובץ',[...F,['save','שמירה','pf:save'],['home','לשרטוט','pf:exit']]],
   ['סימון',[['select','בחירה','t:select'],['hand','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl']]],
   ['מדידה',[['page','קנה מידה','pf:scale'],['cal','כיול','t:cal'],['dimh','מידה','t:dim'],['area','שטח','t:area'],['ang','זווית','t:ang']]],
-  ['עריכה',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]]]
- :[['קובץ',[...F,...(PDF.last?[['recent','המשך PDF אחרון','pf:last']]:[])]]];
+  ['עריכה',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]],['משותף',[['people','Session','pf:live']]]]
+ :[['קובץ',[...F,...(PDF.last?[['recent','המשך PDF אחרון','pf:last']]:[])]],['משותף',[['people','Session משותף','pf:live']]]];
  buildRibbon();if(!PDF.on&&ribTab==='pdf')$('#ribBody').insertAdjacentHTML('beforeend',`<p class="pdh">${esc(RT('פתח PDF או גרור אותו לכאן: גלילה בכל העמודים, עננים, חצים, הערות ומידות לפי קנה מידה, ושמירה חזרה ל-PDF.'))}</p>`)}
 $('#ribTabs').addEventListener('click',()=>{if(ribTab==='pdf'&&!PDF.on)pdfRib()});
-Object.assign(CATI,{'סימון':'hl','מדידה':'dimh','עריכה':'edit'});
+Object.assign(CATI,{'סימון':'hl','מדידה':'dimh','עריכה':'edit','משותף':'people'});
 pdfRib();pdfLastOne().then(m=>{if(m){PDF.last=m.name;pdfRib()}}).catch(()=>{});
