@@ -129,7 +129,7 @@ const RIB=[['home','בית','home',[
   ['תמיכה',[['mail','משוב','c:mFb'],['doc','תנאי שימוש','c:mEula']]],
   ['כלים נוספים',[['quake','QuakeCore','qc']]]]]];
 const RAIL=[['select','בחירה','select'],['box','בחירת אזור','select','',1],['pen','יד חופשית','pen'],['arc','קשת','arc'],['circle','עיגול','circle'],['textA','טקסט','text'],['dimh','מידה','dim','dim'],['mesh','ברזל זיון','bar','rebar'],['layers','צורות','rect','shape']];
-const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'mesh','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'heart','כלים נוספים':'eng'};
+const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'mesh','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'mail','כלים נוספים':'eng'};
 let ribTab='home';
 function profAct(k){if(!PR[k])return;defs.fam=k;const ks=Object.keys(PR[k].d);defs.sz=ks[Math.floor(ks.length/3)];const tl=tkList(defs);if(tl.length)defs.tk=tl[Math.min(2,tl.length-1)];setTool('prof')}
 function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
