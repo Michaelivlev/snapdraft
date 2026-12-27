@@ -71,7 +71,7 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/38-steppers.js` | up/down arrows for panel values, line and marker pickers with pictures | |
 | `js/39-levels.js` | level calibration: reference mark `o.dz`, hand-typed value `o.mv` | `syncLvl setZero lvFlds` |
 | `js/40-web-capture.js` | web only: choosing a region of a capture, automatic paste of a new clipboard picture | `pickRegion autoPaste clipSeen` |
-| `js/41-pdf-tabs.js` | several PDFs or a folder as sheets | `TABS openPdfs tabGo openFiles dropFiles` |
+| `js/41-pdf-tabs.js` | several PDFs or a folder as sheets; the PDF ribbon tab returns to the open sheet | `TABS openPdfs tabGo openFiles dropFiles` |
 | `js/42-ocr.js` | text recognition of a marked area (heb+eng, on the computer) | `ocrArea ocrWorker` |
 | `js/43-tpl-pile.js` | pile section, pile detail, pile cap and stair templates | `pileSec pileDet pileCap stairTpl` |
 | `css/v10.css` | styles of files 37-43 | |

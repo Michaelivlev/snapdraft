@@ -1984,6 +1984,8 @@ async function tabClose(i){if(PDF.busy)return;if(i!==tabI){TABS.splice(i,1);if(i
 {const _ex=pdfExit;pdfExit=async function(){await tabStash();return _ex()}
  const _rs=pdfResume;pdfResume=async function(){if(TABS.length)return tabGo(Math.max(0,tabI));try{const m=await pdfLastOne(),f=m&&await pst('f','readonly',s=>s.get(m.k));if(!f)return toast('אין PDF קודם');await openPdfs([new File([f.bytes],f.name,{type:'application/pdf',lastModified:0})])}catch(e){pdfFail(e)}}
  const _pa=pdfAct;pdfAct=function(a){if(a==='dir')return $('#pdfDir').click();return _pa(a)}}
+/* back from a drawing: the PDF ribbon tab returns straight to the sheet that was open, at the same place */
+$('#ribTabs').addEventListener('click',e=>{if(e.target.closest('[data-tab="pdf"]')&&!PDF.on&&TABS.length)pdfResume()});
 tabEl.addEventListener('click',e=>{const x=e.target.closest('[data-tx]'),t=e.target.closest('[data-ti]');if(x)tabClose(+x.dataset.tx);else if(t)tabGo(+t.dataset.ti);else if(e.target.closest('[data-tn]'))$('#pdfFile').click()});
 tabEl.addEventListener('auxclick',e=>{const t=e.target.closest('[data-ti]');if(t&&e.button===1)tabClose(+t.dataset.ti)});
 $('#pdfFile').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)openPdfs(l)};
