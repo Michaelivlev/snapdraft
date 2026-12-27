@@ -5,7 +5,10 @@
 /* icons: 24-unit grid, navy line art (2px), solid parts in navy, red only where the reference sheet has red */
 const IC={
 cap:'<path d="M3 8.5a2 2 0 0 1 2-2h2.2l1.6-2.3h6.4l1.6 2.3H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/><circle class="nf" cx="17.8" cy="9.3" r=".9"/>',
-region:'<rect x="3" y="3.5" width="18" height="16.5" rx="1.2" stroke-dasharray="3.1 2.3"/><path class="hb" d="M15.5 15.5h7v7h-7z"/><path d="M19 15.8v6.4M15.8 19h6.4"/>',
+region:'<rect x="1.8" y="2.8" width="20.4" height="18.4" rx="2" stroke-width="1.7" stroke-dasharray="3.2 2.1"/><path class="nf" fill-rule="evenodd" d="M7 8.6h1.7l1.2-1.7h4.2l1.2 1.7H17a1.3 1.3 0 0 1 1.3 1.3v6A1.3 1.3 0 0 1 17 17.2H7a1.3 1.3 0 0 1-1.3-1.3v-6A1.3 1.3 0 0 1 7 8.6zM12 10.1a2.7 2.7 0 1 0 .01 0z"/>',
+ocr:'<path d="M3 7.5V3h4.5M16.500 3H21v4.5M21 16.500V21h-4.500M7.500 21H3v-4.500"/><path d="M7.500 8h9M12 8v8.500"/>',
+lv0:'<path d="M2 18.500h20"/><path class="a" d="M12 18.500L7.500 12h9z"/><path d="M12 2.500v5M9.500 5h5"/>',
+folder:'<path d="M3 19.500V5h6l2 2.500h10v12z"/><path d="M7 12h10M7 15.500h6" stroke-width="1.6"/>',
 win:'<rect x="2.5" y="4" width="19" height="16" rx="1.8"/><path d="M2.5 8.5h19"/><circle class="nf" cx="5.6" cy="6.3" r=".9"/><circle class="nf" cx="8.4" cy="6.3" r=".9"/>',
 full:'<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path d="M3.5 3.5l5 5M20.5 3.5l-5 5M20.5 20.5l-5-5M3.5 20.5l5-5"/>',
 crop:'<path d="M6 2v14.5a1.5 1.5 0 0 0 1.5 1.5H22"/><path d="M2 6h14.5A1.5 1.5 0 0 1 18 7.5V22"/>',
@@ -27,7 +30,7 @@ textA:'<path d="M4.5 21L12 3l7.5 18M7.3 14.5h9.4"/>',
 cloud:'<path d="M7 18.5a3.6 3.6 0 0 1-1.4-6.9A3.7 3.7 0 0 1 9.4 6.7a4.3 4.3 0 0 1 7.6 1.2 3.9 3.9 0 0 1 2.3 6.4 3 3 0 0 1-2.8 4.2z"/>',
 zig:'<path d="M2 15l3.3-7 4.5 9 4.5-9 4.5 9 3-6"/>',
 brk:'<path d="M1.5 12H8l2.5-7.5 3.5 15 2.5-7.5h6"/>',
-stir:'<path d="M4.5 3.5h15v17h-15z"/><path d="M9 3.5l5 5M4.5 8l5 5"/>',
+stir:'<rect x="3.5" y="3" width="17" height="18" rx="3.4"/><path d="M9 3l3.600 3.600M3.500 8.500l3.600 3.600" stroke-width="1.7"/><circle class="nf" cx="16.800" cy="6.700" r="1.500"/><circle class="nf" cx="7.200" cy="17.300" r="1.500"/><circle class="nf" cx="16.800" cy="17.300" r="1.500"/>',
 tie:'<path d="M16.5 9L12 4H7.5v16H12l4.5-5"/>',
 print:'<path d="M7 8V3h10v5M7 17H4.5A1.5 1.5 0 0 1 3 15.5V9.5A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v7H7z"/>',
 arrow:'<path d="M4 20L19.5 4.5"/><path d="M11.5 4h8.5v8.5"/>',
@@ -107,8 +110,8 @@ const RIB=[['home','בית','home',[
   ['ייצוא',[['table','טבלה','c:bSched'],['print','הדפסה','c:bPrint'],['pdf','PDF','c:bPdf'],['dxf','DXF','c:bDxf']]]]],
  ['edit','עריכה','edit',[
   ['שרטוט בסיסי',[['line','קו','t:line'],['rect','מלבן','t:rect'],['circle','עיגול','t:circle'],['arc','קשת','t:arc'],['poly','צורה','t:poly'],['text','טקסט','t:text'],['pen','יד חופשית','t:pen'],['hl','מרקר','t:hl']]],
-  ['מידות והערות',[['dimh','מידה','t:dim'],['ang','זווית','t:ang'],['dia','קוטר','t:dia'],['rad','רדיוס','t:rad'],['lvl','מפלס','t:lvl'],['area','שטח','t:area'],['cal','כיול','t:cal']]],
-  ['עריכה ושינוי',[['dup','שכפול','c:mDup'],['all','בחירת הכל','c:mAll'],['crop','חיתוך','c:bCrop'],['open','פתיחה','c:bOpen']]]]],
+  ['מידות והערות',[['dimh','מידה','t:dim'],['ang','זווית','t:ang'],['dia','קוטר','t:dia'],['rad','רדיוס','t:rad'],['lvl','מפלס','t:lvl'],['lv0','נקודת 0.00','t:lv0'],['area','שטח','t:area'],['cal','כיול','t:cal']]],
+  ['עריכה ושינוי',[['dup','שכפול','c:mDup'],['all','בחירת הכל','c:mAll'],['crop','חיתוך','c:bCrop'],['ocr','זיהוי טקסט','t:ocr'],['open','פתיחה','c:bOpen']]]]],
  ['eng','הנדסה','eng',[
   ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['tie','קלמרה','t:tie'],['mesh','רשת זיון','g:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
   ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
@@ -145,9 +148,11 @@ function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(
  if(a==='pg'){const r=$('#fPg').getBoundingClientRect();openPgPop(r.left+r.width/2,r.top-230);return}
  if(a==='panel'){if(innerWidth<=760)panelEl.classList.toggle('open');else $('#mPanel').click()}}
 async function webCap(mode){const md=navigator.mediaDevices;if(!md||!md.getDisplayMedia)return toast(RT('צילום מסך לא נתמך בדפדפן הזה. השתמש ב-Win+Shift+S ואז Ctrl+V'));
- let st;try{st=await md.getDisplayMedia({video:{displaySurface:mode==='window'?'window':'monitor'},audio:false})}catch(_){return}
+ let st;const cc=window.CaptureController?new CaptureController():null;try{st=await md.getDisplayMedia({...(cc?{controller:cc}:{}),video:{displaySurface:mode==='full'?'monitor':'window'},audio:false})}catch(_){return}
+ /* stay in SnapDraft: do not jump to the window that was captured */
+ if(cc)for(const b of['focus-capturing-application','no-focus-change'])try{cc.setFocusBehavior(b);break}catch(_){}
  try{const v=document.createElement('video');v.muted=true;v.srcObject=st;await v.play();await new Promise(r=>setTimeout(r,250));const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-  await addImage(c.toDataURL('image/png'));fit();setTool('select');if(mode==='region')cropBtn()}finally{st.getTracks().forEach(t=>t.stop())}}
+  st.getTracks().forEach(t=>t.stop());const r=mode==='region'?await pickRegion(c):c;if(!r)return;await addImage(r.toDataURL('image/png'));fit();setTool('select')}finally{st.getTracks().forEach(t=>t.stop())}}
 function ribBtn(b){const [ic,n,a]=b;return `<button class="rbb" data-a="${a}"${a.startsWith('t:')?` data-tl="${a.slice(2)}"`:''}${ic==='lang'?' data-nt':''}>${icn(ic)}<span>${RT(n)}</span></button>`}
 function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
  $('#ribTabs').innerHTML=RIB.map(t=>`<button class="rt${t[0]===ribTab?' on':''}" data-tab="${t[0]}" role="tab" aria-selected="${t[0]===ribTab}">${icn(t[2])}${RT(t[1])}</button>`).join('');

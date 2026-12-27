@@ -40,7 +40,7 @@ function openCtx(e,raw){const ed=edOb();ctxAt=raw;ctxV=ed?ed.p.findIndex(v=>near
    if(one&&hasSeg(one))h+=b('segd',one.sd?'הסתר מידות קטעים':'הצג מידות קטעים');
    if(one&&one.t==='img')h+=b('crect','גזור חלק: מלבן')+b('cfree','גזור חלק: יד חופשית')+b('lock',one.lock?'בטל נעילה':'נעל במקום');
    if(one&&canPts(one))h+=ptEd===one.id?b('vend','סיום עריכת נקודות','Esc'):b('vedit','עריכת נקודות');
-   if(one&&canPts(one))h+=b('vins','הוסף נקודה כאן');if(one&&canSplit(one))h+=b('split','חלק לשני קווים כאן');
+   if(one&&canPts(one))h+=b('vins','הוסף נקודה כאן');if(os.length===2&&os.every(x=>x.t==='dot'))h+=b('tie2','קלמרה בין שני המוטות');if(one&&one.t==='lvl')h+=one.dz?'':b('lvz','קבע כמפלס ייחוס');if(one&&canSplit(one))h+=b('split','חלק לשני קווים כאן');
    if(h)h+='<hr>';
    if(os.every(isLab)){if(os.every(x=>x.t==='bar'))h+=`<h5>${esc(tr('מיקום התווית'))}</h5>`+chips('lp',os[0].lp||'',LPS.map(([v,n])=>[v,n,LPI[v]]));h+=`<h5>${esc(tr('כיוון הטקסט'))}</h5>`+chips('la',os[0].la||'',LAS.filter(x=>x[0]!=='b'||os.every(q=>q.t==='bar')).map(([v,n])=>[v,n,LAI[v]]))}
    if(os.every(x=>EFT.includes(x.t)&&!x.hl))h+=`<h5>${esc(tr('צורת הקו'))}</h5>`+chips('sh',os[0].sh||'',SHP.map(([v,n])=>[v,n,`<svg viewBox="0 0 30 12"><path d="${CHIP[v]}"/></svg>`]));
@@ -58,7 +58,7 @@ document.addEventListener('keydown',e=>{if(!ctxEl.hidden&&e.key==='Escape'){clos
 addEventListener('blur',closeCtx);addEventListener('resize',closeCtx);svg.addEventListener('wheel',closeCtx,{passive:true});ctxEl.addEventListener('contextmenu',e=>e.preventDefault());
 /* label pictures: position against the bar, text direction */
 const LPI={'':'<svg viewBox="0 0 30 14"><path d="M1 12h28M8 12l6-7"/><path d="M15 4h12" stroke-width="3"/></svg>',on:'<svg viewBox="0 0 30 14"><path d="M1 7h6M23 7h6"/><path d="M9 7h12" stroke-width="3"/></svg>',up:'<svg viewBox="0 0 30 14"><path d="M1 11h28"/><path d="M9 5h12" stroke-width="3"/></svg>',dn:'<svg viewBox="0 0 30 14"><path d="M1 3h28"/><path d="M9 9h12" stroke-width="3"/></svg>'},LAI={'':'<svg viewBox="0 0 30 14"><path d="M7 7h16" stroke-width="3"/></svg>',v:'<svg viewBox="0 0 30 14"><path d="M15 1v12" stroke-width="3"/></svg>',b:'<svg viewBox="0 0 30 14"><path d="M3 13L25 5"/><path d="M9 6l10-3.7" stroke-width="3"/></svg>'};
-const XA={segd:o=>{if(o.sd)delete o.sd;else o.sd=true;commit()},lnl:o=>{if(o.nl)delete o.nl;else o.nl=true;commit()},vdel:()=>ptDel(ctxV),vadd:()=>ptAdd(ctxV),vend:()=>{ptEd=null;drawOv()},vedit:o=>ptMode(o),vins:o=>ptInsert(o,ctxAt),split:o=>splitAt(o,ctxAt),txt:o=>editTxt(o),
+const XA={tie2:()=>{const[a,b]=[...sel].map(byId);push(tieDots(a,b));setTool('select')},lvz:o=>setZero(o),segd:o=>{if(o.sd)delete o.sd;else o.sd=true;commit()},lnl:o=>{if(o.nl)delete o.nl;else o.nl=true;commit()},vdel:()=>ptDel(ctxV),vadd:()=>ptAdd(ctxV),vend:()=>{ptEd=null;drawOv()},vedit:o=>ptMode(o),vins:o=>ptInsert(o,ctxAt),split:o=>splitAt(o,ctxAt),txt:o=>editTxt(o),
  ladd:o=>{const id=o.id;setTool('ldr');ldrId=id;toast(HINTS.ldr)},
  ldel:o=>{if(!o.to||!o.to.length)return;let k=0,b=1e18;o.to.forEach((q,i)=>{const d=segD(ctxAt,q,labG(o).L);if(d<b){b=d;k=i}});if(o.t==='rl'&&!o.nl&&segD(ctxAt,o.p[0],o.lab)<b)o.p=[o.to.shift()];else o.to.splice(k,1);if(!o.to.length)delete o.to;commit()},
  crect:o=>{CROP.sh='rect';startCrop(o.id,'cut')},cfree:o=>{CROP.sh='free';startCrop(o.id,'cut')},lock:o=>{o.lock=!o.lock;commit()},

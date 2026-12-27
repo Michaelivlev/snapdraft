@@ -4,7 +4,7 @@
    Every page has its own scale (page.cal, null = not set yet); doc.set.cal always follows the page under the pointer (PDF.act).
    Markups are kept per file in IndexedDB 'snapdraft-pdf'. The libraries (pdf.js, pdf-lib) load on the first PDF only. ---------- */
 const PDF={on:false,pages:[],act:0,cur:0,name:'',key:'',bytes:null,task:null,stash:null,all:false,dirty:false,last:null,busy:false,gen:0};
-const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area'],PNO=['bar','stir','tie','dot','prof'];
+const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','tie','dot','prof'];
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
 /* ----- libraries: packed (gzip + base64) inside the page as #pdfLibs, or in pdf-libs.js next to it ----- */
 let pdfLibP=null;
@@ -20,17 +20,17 @@ async function pst(st,mode,fn){const db=await pdb();return new Promise((res,rej)
 const pdfMarks=()=>({k:PDF.key,name:PDF.name,t:Date.now(),p:{...project(),set:{u:doc.set.u,pr:doc.set.pr,tick:doc.set.tick}},cals:PDF.pages.map(p=>p.cal),cur:PDF.cur});
 async function pdfKeep(){clearTimeout(PDF.h);PDF.h=0;if(!PDF.on||!PDF.key)return;try{await pst('m','readwrite',s=>s.put(pdfMarks()));PDF.last=PDF.name}catch(e){if(!PDF.warned){PDF.warned=1;toast('הדפדפן לא מאפשר שמירה אוטומטית. שמור את ה-PDF לפני סגירה')}}}
 function pdfAuto(){PDF.dirty=true;clearTimeout(PDF.h);PDF.h=setTimeout(pdfKeep,600)}
-async function pdfTrim(){try{const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);for(const x of l.slice(5)){await pst('m','readwrite',s=>s.delete(x.k));await pst('f','readwrite',s=>s.delete(x.k))}}catch(e){}}
+async function pdfTrim(){try{const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);for(const x of l.filter(x=>!TABS.some(t=>t.key===x.k)).slice(5)){await pst('m','readwrite',s=>s.delete(x.k));await pst('f','readwrite',s=>s.delete(x.k))}}catch(e){}}
 async function pdfLastOne(){const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);return l[0]||null}
 addEventListener('beforeunload',e=>{if(PDF.on&&PDF.h){pdfKeep();e.preventDefault()}});
 /* ----- open / close ----- */
 async function openPdf(f){try{await showPdf(new Uint8Array(await f.arrayBuffer()),f.name||'document.pdf')}catch(e){pdfFail(e)}}
 function pdfFail(e){PDF.busy=false;console.warn(e);toast(e&&e.name==='PasswordException'?'ה-PDF מוגן בסיסמה. הסר את הסיסמה ופתח שוב':e&&e.message==='pdf-libs.js'?'רכיב ה-PDF לא נטען. בדוק חיבור לאינטרנט ונסה שוב':'לא ניתן לפתוח את ה-PDF')}
-async function showPdf(bytes,name){if(PDF.busy)return;PDF.busy=true;toast('פותח PDF…');await pdfLibs();
+async function showPdf(bytes,name,m0){if(PDF.busy)return;PDF.busy=true;toast('פותח PDF…');await pdfLibs();
  const h=new Uint8Array(await crypto.subtle?.digest('SHA-1',bytes)||[]),key=h.length?[...h].map(b=>b.toString(16).padStart(2,'0')).join(''):name+'|'+bytes.length;
  const d=await PDF.js.getDocument({data:bytes.slice(),isEvalSupported:false}).promise,pages=[];let y=0;
  for(let i=1;i<=d.numPages;i++){const pg=await d.getPage(i),v=pg.getViewport({scale:1}),k=PMM*(pg.userUnit||1),w=v.width*k,h=v.height*k;pages.push({pg,k,w,h,x:-w/2,y,cal:null});y+=h+PGAP}
- let m=null;try{m=await pst('m','readonly',s=>s.get(key));if(!m)await pst('f','readwrite',s=>s.put({k:key,name,bytes}))}catch(e){}
+ let m=null;try{m=await pst('m','readonly',s=>s.get(key));if(m0)m=m0;if(!m)await pst('f','readwrite',s=>s.put({k:key,name,bytes}))}catch(e){}
  if(PDF.on)await pdfKeep();else{await saveRecent();clearTimeout(save.h);clearTimeout(save.r);try{localStorage.setItem('snapdraft.v1',JSON.stringify(project()))}catch(e){}
   PDF.stash={set:doc.set,objs:doc.objs,assets:doc.assets,id:curId,hist,fut,last,view:{...view},defs:{...defs},open:schedEl.classList.contains('open')}}
  if(PDF.doc)PDF.doc.destroy();
@@ -124,9 +124,9 @@ function notesPanel(){const l=pdfNotes().map(o=>[pageAt(o.p[0]),o]).sort((a,b)=>
 panelEl.addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(!b)return;const o=byId(b.dataset.no);if(!o)return;if(tool!=='select')setTool('select');sel.clear();sel.add(o.id);const[,h]=visMM();if(o.p[0][1]<view.y+h*.1||o.p[0][1]>view.y+h*.85||o.p[0][0]<view.x||o.p[0][0]>view.x+visMM()[0]){view.y=o.p[0][1]-h*.4;view.x=o.p[0][0]-visMM()[0]/2}setAct(pageAt(o.p[0]));applyView();panel();drawOv()});
 panelEl.addEventListener('change',e=>{if(e.target.id==='pdfWho'){pdfWho=e.target.value.trim();try{localStorage.setItem('sd.pdfwho',pdfWho)}catch(_){}}});
 /* ----- ribbon tab ----- */
-function pdfRib(){const F=[['open',PDF.on?'פתיחה':'פתיחת PDF','pf:open']];RIB.find(t=>t[0]==='pdf')[3]=PDF.on?[['קובץ',[...F,['save','שמירה','pf:save'],['home','לשרטוט','pf:exit']]],
-  ['סימון',[['select','בחירה','t:select'],['hand','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl']]],
-  ['מדידה',[['page','קנה מידה','pf:scale'],['cal','כיול','t:cal'],['dimh','מידה','t:dim'],['area','שטח','t:area'],['ang','זווית','t:ang']]],
+function pdfRib(){const F=[['open',PDF.on?'פתיחה':'פתיחת PDF','pf:open'],['folder',PDF.on?'תיקייה':'פתיחת תיקייה','pf:dir']];RIB.find(t=>t[0]==='pdf')[3]=PDF.on?[['קובץ',[...F,['save','שמירה','pf:save'],['home','לשרטוט','pf:exit']]],
+  ['סימון',[['select','בחירה','t:select'],['hand','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl'],['ocr','זיהוי טקסט','t:ocr']]],
+  ['מדידה',[['page','קנה מידה','pf:scale'],['cal','כיול','t:cal'],['dimh','מידה','t:dim'],['area','שטח','t:area'],['ang','זווית','t:ang'],['lvl','מפלס','t:lvl']]],
   ['עריכה',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]]]
  :[['קובץ',[...F,...(PDF.last?[['recent','המשך PDF אחרון','pf:last']]:[])]]];
  buildRibbon();if(!PDF.on&&ribTab==='pdf')$('#ribBody').insertAdjacentHTML('beforeend',`<p class="pdh">${esc(RT('פתח PDF או גרור אותו לכאן: גלילה בכל העמודים, עננים, חצים, הערות ומידות לפי קנה מידה, ושמירה חזרה ל-PDF.'))}</p>`)}
