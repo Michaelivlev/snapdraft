@@ -11,42 +11,16 @@ const TPL=(()=>{const c='#1b1f24',r='#b3261e',id=nid,
  range=(a,b,st)=>{const o=[];for(let x=a;x<=b+1e-6;x+=st)o.push(Math.round(x));return o};
  return[
  {k:'beam',n:'חתך קורה',d:'בוחרים רוחב, גובה וברזל. חישוקים, ברזל עליון ותחתון',make:v=>beamTpl(v||{}),
-  p:[['b','רוחב (ס"מ)',30],['h','גובה (ס"מ)',50],['L','אורך הקורה (ס"מ)',560],['c','כיסוי (ס"מ)',3],['nb','מוטות תחתונים',4],['db','קוטר תחתון',16],['nt','מוטות עליונים',2],['dt','קוטר עליון',12],['ds','קוטר חישוק',8],['ss','פסיעת חישוקים (ס"מ)',15]]},
- {k:'footing',n:'יסוד בודד',d:'יסוד 150/150/50 עם עמוד וקוצים',make:()=>({set:{...DSET,N:20},assets:{},objs:[
-  rect([-850,500],[850,550],{w:.25,fill:'gray'}),rect([-750,0],[750,500]),rect([-200,-800],[200,0]),
-  bar([[-690,300],[-690,444],[690,444],[690,300]],12,11,15,1,[1050,420]),...dots(range(-660,660,165),430,12),
-  bar([[-690,200],[-690,56],[690,56],[690,200]],12,8,20,4,[1050,60]),...dots(range(-660,660,165),70,12),
-  bar([[-150,-760],[-150,425],[-450,425]],16,4,0,2,[-700,-450]),bar([[150,-760],[150,425],[450,425]],16,4,0,2,[700,-450]),
-  bar([[-110,-100],[-160,-60],[160,-60],[160,-700],[-160,-700],[-160,-60],[-100,-110]],8,4,20,3,[700,-750]),
-  dim([-750,500],[750,500],[0,720]),dim([-750,0],[-750,500],[-1000,250]),dim([-200,-800],[200,-800],[0,-950]),
-  lvl([-650,0],'-1.00'),lvl([450,550],'-1.55'),
-  txt([0,-1150],'יסוד בודד F1 · 150/150/50',5),txt([0,860],'בטון רזה 5 ס"מ מתחת ליסוד · כיסוי 5 ס"מ (דוגמה)',3,'#555555')]})},
- {k:'pilecap',n:'ראש כלונס',d:'ראש כלונס על 2 כלונסאות Ø60',make:()=>({set:{...DSET,N:25},assets:{},objs:[
-  rect([-1100,0],[1100,900]),rect([-250,-700],[250,0]),
-  pl([[-900,900],[-900,1900]]),pl([[-300,900],[-300,1900]]),pl([[300,900],[300,1900]]),pl([[900,900],[900,1900]]),
-  pl([[-900,1900],[-700,1860],[-600,1940],[-500,1860],[-300,1900]],{w:.25}),pl([[300,1900],[500,1860],[600,1940],[700,1860],[900,1900]],{w:.25}),
-  bar([[-1040,500],[-1040,840],[1040,840],[1040,500]],20,15,15,1,[1450,700]),...dots(range(-1000,1000,200),820,16),
-  bar([[-1040,400],[-1040,60],[1040,60],[1040,400]],12,11,20,2,[1450,200]),
-  bar([[-840,1850],[-840,90]],16,8,0,3,[-1400,1400]),bar([[-360,1850],[-360,90]],16,8,0,3,[-1400,1400]),
-  bar([[840,1850],[840,90]],16,8,0,3,[1400,1400]),bar([[360,1850],[360,90]],16,8,0,3,[1400,1400]),
-  bar([[-200,-660],[-200,780],[-450,780]],16,4,0,4,[-800,-400]),bar([[200,-660],[200,780],[450,780]],16,4,0,4,[800,-400]),
-  dim([-1100,0],[1100,0],[0,-850]),dim([-1100,0],[-1100,900],[-1400,450]),dim([-600,1900],[600,1900],[0,2150]),dim([300,1900],[900,1900],[600,2050]),
-  lvl([-1000,0],'-0.80'),txt([0,-1100],'ראש כלונס PC1 · 2 כלונסאות Ø60',5),txt([0,2400],'כיסוי תחתון 7.5 ס"מ · אורך הכלונס לפי תכנית (דוגמה)',3,'#555555')]})},
- {k:'stair',n:'פרט מדרגות',d:'מהלך 8 רומים 17/28, משטח 15 ס"מ',make:()=>{const st=[[-800,0],[0,0]];for(let i=0;i<8;i++)st.push([i*280,-(i+1)*170],[(i+1)*280,-(i+1)*170]);st.push([3040,-1360],[3040,-1180],[2232,-1180],[-7,180],[-800,180]);
-  return{set:{...DSET,N:25},assets:{},objs:[pl(st,{closed:true}),
-  bar([[-700,149],[-16,149],[2392,-1313],[2700,-1313]],12,1,15,1,[1500,-200]),
-  bar([[-480,137],[-168,137],[2240,-1325],[2940,-1325]],10,1,20,2,[700,-1300]),
-  bar([[1777,-1031],[2033,-1199],[2940,-1199]],10,1,20,4,[3300,-1000]),bar([[-700,30],[160,30],[416,-126]],10,1,20,5,[-500,-400]),
-  ...[400,800,1200,1600,2000].map(x=>({id:id(),t:'dot',p:[[x,Math.round(-.6071*x+139.2-12)]],d:8,g:'500W',col:c})),
-  rl([1200,-602],[1900,500],8,1,25,3,0),
-  dim([0,0],[2240,-1360],[1120,450]),dim([0,0],[2240,-1360],[3400,-680]),dim([1120,-850],[1400,-850],[1260,-1050]),dim([1120,-680],[1120,-850],[980,-765]),
-  lvl([-600,0],'+0.00'),lvl([2600,-1360],'+1.36'),
-  txt([1100,-1750],'פרט מדרגות · 8 רומים 17/28',5),txt([1100,700],'עובי משטח 15 ס"מ · כיסוי 2.5 ס"מ (דוגמה)',3,'#555555')]}}}]})();
+  p:[['b','רוחב (ס"מ)',30],['h','גובה (ס"מ)',50],['L','אורך הקורה (ס"מ)',560],['c','כיסוי (ס"מ)',3],['nb','מוטות תחתונים',4],['db','קוטר תחתון',16,'dia'],['nt','מוטות עליונים',2],['dt','קוטר עליון',12,'dia'],['ds','קוטר חישוק',8,'dia'],['ss','פסיעת חישוקים (ס"מ)',15],['dsb','קוטר ברזל צד',0,'dia0'],['ssb','פסיעת ברזל צד (ס"מ)',20],['nk','קלמרות אנכיות: כמות',0],['st','להוסיף חישוק',true]]}]})();
 function beamTpl(v){const g=(k,d)=>{const x=+v[k];return x>0?x:d},b=g('b',30)*10,h=g('h',50)*10,L=Math.round(g('L',560)),c=g('c',3)*10,nb=Math.max(2,Math.round(g('nb',4))),db=g('db',16),nt=Math.max(2,Math.round(g('nt',2))),dt=g('dt',12),ds=g('ds',8),ss=g('ss',15);
- const col='#1b1f24',r='#b3261e',id=nid,M=Math.max(b,h),N=M<=600?10:M<=1200?20:25,k=N/10,x0=c+ds/2,x1=b-x0,y0=x0,y1=h-x0,hk=Math.min(70,(b-2*x0)/3),row=(n,d,y)=>Array.from({length:n},(_,i)=>{const a=c+ds+d/2,z=b-c-ds-d/2;return[Math.round(a+(z-a)*i/(n-1)),Math.round(y)]});
+ const col='#1b1f24',r='#b3261e',id=nid,M=Math.max(b,h),N=M<=600?10:M<=1200?20:25,k=N/10,x0=c+ds/2,x1=b-x0,y0=x0,y1=h-x0,row=(n,d,y)=>Array.from({length:n},(_,i)=>{const a=c+ds+d/2,z=b-c-ds-d/2;return[Math.round(a+(z-a)*i/(n-1)),Math.round(y)]});
  const bot=row(nb,db,h-c-ds-db/2),top=row(nt,dt,c+ds+dt/2),lx=b+Math.max(130,b*.45)*k;
+ const dsb=+v.dsb||0,ssb=g('ssb',20),ya=top[0][1],yb=bot[0][1],nr=dsb?Math.max(1,Math.ceil((yb-ya)/(ssb*10)-1e-6)-1):0,xs=[c+ds+dsb/2,b-c-ds-dsb/2],sy=Array.from({length:nr},(_,i)=>Math.round(ya+(yb-ya)*(i+1)/(nr+1))),
+  side=nr?[...sy.flatMap(y=>xs.map(x=>({id:id(),t:'dot',p:[[x,y]],d:dsb,g:'500W',col}))),{id:id(),t:'rl',p:[[xs[1],sy[0]]],to:[[xs[0],sy[0]]],lab:[lx,sy[0]-70*k],d:dsb,g:'500W',n:2,nq:2*nr,s:ssb,mk:'4',Lc:L,col:r}]:[];
+ /* vertical cross-ties on the inner bottom bars, evenly spread */
+ const nk=Math.min(nb-2,Math.round(+v.nk||0)),of=(db+ds)/2,ties=nk>0?Array.from({length:nk},(_,i)=>{const x=bot[Math.round((i+1)*(nb-1)/(nk+1))][0]-of;return{id:id(),t:'bar',hk:2,p:tieP([x,y0],[x,y1],-1,ds,db),bd:db,col:r,d:ds,g:'500W',n:Math.floor(L/ss)+1,s:ss,mk:i?'':'5',...(i?{ns:1}:{lab:[lx,h*.6+110*k]})}}):[];if(nk>1){ties[0].nq=ties[0].n*nk;ties[0].to=ties.slice(1).map(q=>anchorOf(q))}
  return{set:{...DSET,N},assets:{},objs:[{id:id(),t:'rect',p:[[0,0],[b,h]],col,w:.5,lt:'solid',fill:'none'},
- {id:id(),t:'bar',p:[[x0+hk,y0+hk*0.72],[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0],[x0+hk*0.72,y0+hk]],col:r,d:ds,g:'500W',n:Math.floor(L*10/(ss*10))+1,s:ss,mk:'1',lab:[lx,h/2]},
+ ...(v.st===false?[]:[{id:id(),t:'bar',hk:2,p:stirP(x0,y0,x1,y1,ds,dt),col:r,d:ds,g:'500W',n:Math.floor(L/ss)+1,s:ss,mk:'1',lab:[lx,h*.6]}]),...side,...ties,
  ...bot.map(p=>({id:id(),t:'dot',p:[p],d:db,g:'500W',col})),...top.map(p=>({id:id(),t:'dot',p:[p],d:dt,g:'500W',col})),
  {id:id(),t:'rl',p:[bot[Math.floor(nb/2)]],lab:[lx,h+120*k],d:db,g:'500W',n:nb,s:0,mk:'2',Lc:L,col:r},
  {id:id(),t:'rl',p:[top[nt-1]],lab:[lx,-90*k],d:dt,g:'500W',n:nt,s:0,mk:'3',Lc:L,col:r},
@@ -58,8 +32,14 @@ function beamTpl(v){const g=(k,d)=>{const x=+v[k];return x>0?x:d},b=g('b',30)*10
  {id:id(),t:'text',p:[[b/2,h+390*k]],s:tr('ברזל עליון')+`: As=${(barA(dt)*nt).toFixed(2)} `+tr('סמ"ר'),th:3,col:'#555555'}]}}
 async function useTpl(k,v){const T=TPL.find(x=>x.k===k);if(!T)return;await saveRecent();loadProject(T.make(v),newDocId());saveRecent();toast('נפתח: '+T.n+'. ערוך את המידות והברזל לפי הצורך')}
 function tplDlg(){const d=$('#tplDlg');$('#tplList').innerHTML=TPL.map(T=>{let src='';try{const e=withProj(T.make(),exportSvg);if(e)src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(e.s)}catch(_){}return `<button class="tc" data-tpl="${T.k}"><img src="${esc(src)}" alt=""><b>${esc(T.n)}</b><span>${esc(T.d)}</span></button>`}).join('');d.showModal()}
-$('#tplList').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(!b)return;const T=TPL.find(x=>x.k===b.dataset.tpl);if(!T.p){$('#tplDlg').close();useTpl(T.k);return}
- $('#tplList').innerHTML=`<div style="grid-column:1/-1"><h4 style="margin:4px 0 8px">${esc(T.n)}: מידות</h4><div class="arr" id="tplF">${T.p.map(([k,l,d])=>`<label>${esc(l)}<input data-pk="${k}" type="number" min="0" step="any" value="${d}"></label>`).join('')}<button type="button" id="tplGo">צור שרטוט</button></div></div>`;
- $('#tplGo').onclick=()=>{const v={};document.querySelectorAll('#tplF [data-pk]').forEach(i=>v[i.dataset.pk]=i.value);$('#tplDlg').close();useTpl(T.k,v)}});
+/* form before the drawing is made: live picture, existing diameters only, checks (T.chk) and values that follow others (T.auto) */
+const tplFld=([k,l,d,kd])=>typeof d==='boolean'?`<label class="chk"><input data-pk="${k}" type="checkbox"${d?' checked':''}>${esc(tr(l))}</label>`:kd?`<label>${esc(tr(l))}<select data-pk="${k}">${(kd==='dia0'?[0]:[]).concat(DIAS).map(x=>`<option value="${x}"${x===d?' selected':''}>${x?'Ø'+x:esc(tr('0 (בלי)'))}</option>`).join('')}</select></label>`:`<label>${esc(tr(l))}<input data-pk="${k}" type="number" min="0" step="any" value="${d}"></label>`;
+function tplForm(T){const L=$('#tplList');L.innerHTML=`<div class="tpf"><div><h4>${esc(tr(T.n))}: ${esc(tr('מידות'))}</h4><div class="arr" id="tplF">${T.p.map(tplFld).join('')}</div><p id="tplChk" role="status" hidden></p><div class="acts"><button type="button" id="tplGo" class="pri">${esc(tr('צור שרטוט'))}</button><button type="button" id="tplBk">${esc(tr('חזרה לרשימה'))}</button></div></div><div class="tpv"><img id="tplV" alt=""></div></div>`;
+ const F=[...L.querySelectorAll('[data-pk]')],own=new Set(),vals=()=>{const v={};F.forEach(i=>v[i.dataset.pk]=i.type==='checkbox'?i.checked:i.value);return v};let h=0;
+ const show=()=>{const v=vals(),c=T.chk&&T.chk(v),e=$('#tplChk');e.hidden=!c;if(c){e.className=c[0];e.textContent=tr(c[1])}try{const x=withProj(T.make(v),exportSvg);if(x)$('#tplV').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.s)}catch(_){}};
+ $('#tplF').addEventListener('input',e=>{own.add(e.target.dataset.pk);for(const k in T.auto||{})if(!own.has(k)){const i=F.find(x=>x.dataset.pk===k),q=T.auto[k](vals());if(i&&q>0)i.value=num(q)}clearTimeout(h);h=setTimeout(show,120)});
+ $('#tplF').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#tplGo').click()}});
+ $('#tplBk').onclick=()=>{$('#tplDlg').close();tplDlg()};$('#tplGo').onclick=()=>{const v=vals();$('#tplDlg').close();useTpl(T.k,v)};show()}
+$('#tplList').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b)tplForm(TPL.find(x=>x.k===b.dataset.tpl))});
 $('#mTpl').onclick=tplDlg;
 

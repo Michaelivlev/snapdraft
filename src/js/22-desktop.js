@@ -4,7 +4,7 @@ if(window.desktop){const D=window.desktop,bc=$('#bCap'),menu=$('#capMenu'),dlg=$
  bc.onclick=e=>{e.stopPropagation();const r=bc.getBoundingClientRect();menu.style.top=r.bottom+4+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';menu.hidden=!menu.hidden};
  document.addEventListener('click',e=>{if(!menu.contains(e.target))hideM()});
  menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hideM();if(b.dataset.m==='set')return openSet();D.capture(b.dataset.m,+b.dataset.d||0)});
- D.onImage(async(d,o)=>{if(o&&o.newDoc&&doc.objs.length)await newDoc();await addImage(d);fit();setTool('select')});
+ D.onImage(async(d,o)=>{if(o&&o.newDoc&&(PDF.on||doc.objs.length))await newDoc();await addImage(d);fit();setTool('select')});
  const accOf=e=>{const k=e.key;if(['Control','Shift','Alt','Meta'].includes(k))return null;const m=[];if(e.ctrlKey)m.push('Ctrl');if(e.altKey)m.push('Alt');if(e.shiftKey)m.push('Shift');const cd=/^Key([A-Z])$/.exec(e.code)||/^Digit(\d)$/.exec(e.code);let key=k==='PrintScreen'?'PrintScreen':cd?cd[1]:k.length===1?k.toUpperCase():/^F\d{1,2}$/.test(k)?k:['Insert','Home','End','PageUp','PageDown'].includes(k)?k:null;if(!key)return null;if(!m.length&&key.length===1)return null;return m.concat(key).join('+')};
  dlg.addEventListener('keyup',e=>{const i=e.target;if(i.dataset.hk===undefined)return;e.preventDefault();if(e.key==='Backspace'||e.key==='Delete'){i.value='';return}const a=accOf(e);if(a)i.value=a});
  dlg.addEventListener('keydown',e=>{if(e.target.dataset.hk!==undefined&&e.key!=='Tab'){e.preventDefault();e.stopPropagation()}if(e.key==='Escape')dlg.close()});

@@ -8,8 +8,12 @@ Screenshot and quick-sketch tool for structural engineers: capture the screen, d
 The Windows installer is on the [Releases](../../releases) page (zip file).
 קובץ ההתקנה ל-Windows נמצא בדף [Releases](../../releases) (קובץ zip).
 
+Use it in the browser: https://snapdraft-app.netlify.app
+שימוש בדפדפן, בלי התקנה: https://snapdraft-app.netlify.app
+
 ## What's in this repository / מה יש כאן
 - `index.html` – the app itself (single file, runs in any browser). האפליקציה עצמה.
+- `pdf-libs.js` – the PDF libraries (pdf.js, pdf-lib), needed next to `index.html`. ספריות ה-PDF.
 - `src/` – the app's source, split into small files (see `ARCHITECTURE.md`). קוד המקור מחולק לקבצים קטנים.
 - `index-source.html` – readable single-file build of `src/`. גרסה קריאה בקובץ אחד.
 - `tools/build.js` – builds the single files from `src/`. סקריפט הבנייה.

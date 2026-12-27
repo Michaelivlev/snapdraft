@@ -7,8 +7,12 @@ The app is one HTML page (vanilla JS + SVG, Hebrew RTL). It is **edited as small
 
 ```
 node tools/build.js            # src/ -> index-source.html (readable single file)
+node tools/build.js --preview FILE   # design preview with demo drawings, own storage (never shipped)
 node tools/build.js --check    # verify index-source.html matches src/
-cd tools && npm install        # once, for the obfuscator
+cd tools && npm install        # once, for the obfuscator and the PDF libraries
+node tools/build.js --libs     # pack pdf.js + pdf-lib into pdf-libs.js (only when their version changes)
+node tools/build.js --ocr      # pack Tesseract + heb/eng data into ocr-libs.js (only when its version changes)
+node tools/build.js --single F # index.html + pdf-libs.js in one file, for sending a preview
 node tools/build.js --obf      # also writes index.html (obfuscated, this is what ships)
 ```
 
@@ -17,7 +21,7 @@ All JS files are pasted in order into **one** `<script>` block (one shared `{ }`
 opens it, `25-start.js` closes it), so a name defined in one file is visible in the later ones —
 no imports. Order matters only for top-level code that runs at load.
 
-Desktop release: copy the built `index.html` to `desktop/app/` and follow `desktop/README.md`.
+Desktop release: copy the built `index.html`, `pdf-libs.js` and `ocr-libs.js` to `desktop/app/` and follow `desktop/README.md`.
 Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/installer/snapdraft.nsi`.
 
 ## Where things live (`src/`)
@@ -48,9 +52,32 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/20-eula.js` | terms of use text (HE+EN) and accept dialog | |
 | `js/21-support.js` | **`APP_VER`**, feedback mail, donate link | `APP_VER` |
 | `js/22-desktop.js` | Electron bridge: capture hotkeys, settings | `openSet` |
-| `js/23-templates.js` | ready-made drawings (beam, footing, pile cap, stair) | `TPL beamTpl useTpl tplDlg` |
+| `js/23-templates.js` | beam template, template list and the form with live preview (`chk` = value check, `auto` = dependent defaults) | `TPL beamTpl useTpl tplDlg tplForm` |
 | `js/24-settings.js` | general settings: language, units, standards | |
+| `css/design.css`, `css/brand.css` | 2026-12 look: ribbon, rail, panel title, status bar; logo/icon as CSS data URLs (kept out of the obfuscated script) | `.brand-logo .brand-icon` |
+| `js/27-ribbon.js` | logo header, ribbon tabs (בית/קובץ/עריכה/תצוגה/ייצוא/הגדרות), side tool rail, status bar page label; buttons click the hidden old menu/toolbar ids or call setTool | `RIB RAIL IC ribAct syncTl pgLabel RIB_EN` |
+| `js/28-props.js` | properties card layout: shape row, colour, line, rebar strip with As, advanced options | `dressPanel barStrip` |
+| `js/30-ui-size.js` | toolbar and icon size chosen by the user | `setUi` |
+| `js/31-effects.js` | line shapes (cloud, zigzag, break), line types, end markers, stirrup and cross-tie geometry | `LTS SHP ENDS effPath rOpen mapPts stirP tieP newTie` |
+| `js/32-context.js` | right-click menu, point editing, splitting a line, label arrows | `openCtx XA ptMode ptOv splitAt` |
+| `js/33-print.js` | print dialog: page, drawing or marked area | `PRN prnPlan printDlg doPrint` |
+| `js/34-tpl-more.js` | column and strip-footing templates | `colTpl wallTpl` |
+| `js/29-demo.js` | demo drawings, only in the design preview build | `demoPlan` |
 | `js/25-start.js` | sample drawing, start-up, `window.SnapDraft` API | `sample` |
+| `js/35-pdf.js` | PDF mode: open, page layer, scroll/zoom, scale per page, comments, autosave per file (IndexedDB `snapdraft-pdf`), ribbon tab | `PDF openPdf pdfExit pdfDraw showPsc notesPanel` |
+| `js/36-pdf-save.js` | writes the markups into the PDF (vectors, text as picture, real PDF comments) | `buildMarked savePdf` |
+| `css/pdf.css` | styles of PDF mode | |
+| `js/37-bar-mouse.js` | rebar by mouse: turn handle with angle lock, stretching stirrups, ties and bar sides, cross-tie between two bars | `barHs barOv barDown lockA tieDots tiePick` |
+| `js/38-steppers.js` | up/down arrows for panel values, line and marker pickers with pictures | |
+| `js/39-levels.js` | level calibration: reference mark `o.dz`, hand-typed value `o.mv` | `syncLvl setZero lvFlds` |
+| `js/40-web-capture.js` | web only: choosing a region of a capture, automatic paste of a new clipboard picture | `pickRegion autoPaste clipSeen` |
+| `js/41-pdf-tabs.js` | several PDFs or a folder as sheets | `TABS openPdfs tabGo openFiles dropFiles` |
+| `js/42-ocr.js` | text recognition of a marked area (heb+eng, on the computer) | `ocrArea ocrWorker` |
+| `js/43-tpl-pile.js` | pile section, pile detail, pile cap and stair templates | `pileSec pileDet pileCap stairTpl` |
+| `css/v10.css` | styles of files 37-43 | |
+
+PDF mode needs `pdf-libs.js` next to `index.html` (deploy both). It is loaded when the first PDF is opened.
+Text recognition needs `ocr-libs.js` (6.7 MB) next to `index.html` too; it is loaded on the first use.
 
 Model: world units are real millimetres; `doc.set.N` is the scale; objects are `{t, p:[[x,y]..], ...}`;
 images in `doc.assets`.

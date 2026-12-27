@@ -1,4 +1,5 @@
-const defs={hs:0,arR:0,arH:0,g:'500W',dw:0,col:'#1b1f24',w:0.35,lt:'solid',fill:'none',th:3.5,d:12,n:4,s:0,fam:'IPE',sz:'200',tk:4,view:'sec',Lm:1000,rot:0,mx:false};
+const defs={sh:'',er:4,eh:4,stB:24,stH:44,tiL:44,tiD:'v',hs:0,arR:0,arH:0,g:'500W',dw:0,col:'#1b1f24',w:0.35,lt:'solid',fill:'none',th:3.5,d:12,n:4,s:0,fam:'IPE',sz:'200',tk:4,view:'sec',Lm:1000,rot:0,mx:false};
+let ptEd=null,vtx=-1,ldrId=null;
 let curId=null,view={x:0,y:0,z:1},sel=new Set(),tool='select',pts=[],mouse=[0,0],snapMk=null,drag=null,space=false,hist=[],fut=[],last='',clip=null,uid=1;
 const blobUrl={};
 const nid=()=>'o'+Date.now().toString(36)+(uid++);
