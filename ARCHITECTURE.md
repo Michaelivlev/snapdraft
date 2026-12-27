@@ -50,7 +50,7 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/18-schedule.js` | bar schedule table, bend allowance, steel table, CSV | `bendAllow schedRows sched schedCsv` |
 | `js/19-header.js` | header buttons, recents strip | `applyRecent toggleRecent` |
 | `js/20-eula.js` | terms of use text (HE+EN) and accept dialog | |
-| `js/21-support.js` | **`APP_VER`**, feedback mail, donate link | `APP_VER` |
+| `js/21-support.js` | **`APP_VER`**, feedback mail | `APP_VER` |
 | `js/22-desktop.js` | Electron bridge: capture hotkeys, settings | `openSet` |
 | `js/23-templates.js` | beam template, template list and the form with live preview (`chk` = value check, `auto` = dependent defaults) | `TPL beamTpl useTpl tplDlg tplForm` |
 | `js/24-settings.js` | general settings: language, units, standards | |
