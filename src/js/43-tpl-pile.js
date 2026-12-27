@@ -49,7 +49,7 @@ function pileSec(v){const g=gv(v),D=Math.max(300,g('D',80)*10),c=Math.min(D*.3,g
   o.push(pl(cr(clipP(Math.max(50,s))).map(W),{w:.45}),pl(el(m[0],m[1],32,32,0,360,36).slice(0,-1),{...cl,w:.5}));if(j===Math.min(1,nt-1))tp=m});
  const bd=pol(rb-4,90-Math.min(9,150/n));if(cfa)o.push(dt(bd[0],bd[1],28));
  const kx=R+90*k;if(ear){const e=pol(rb,earthA(n,nt)),q=13;o.push(pl(el(e[0],e[1],q,q,0,360,30).slice(0,-1),{...cl,col:GN,w:.5,fill:'solid'}),li([e[0]-8,e[1]],[e[0]+8,e[1]],{col:'#ffffff',w:.35}),li([e[0],e[1]-8],[e[0],e[1]+8],{col:'#ffffff',w:.35}));call(o,'7',[e[0]-q,e[1]],[-kx,R*.24],-1,GN)}
- call(o,'1',pol(R,-58),[kx*.86,-R*.98],1);call(o,cfa?'2; 8':'2',pol(rs,-162),[-kx,-R*.25],-1);call(o,'6',pol(R-c/2,-72),[R*.16,-R-90*k],-1);call(o,'3',pol(rs-10,-6),[kx,-R*.2],1);if(sp)call(o,'5',pol(R-25,wa[3]),[-R*.86,-R*.98],-1);if(cfa)call(o,'9',bd,[R*.5,R+70*k],1);
+ call(o,'1',pol(R,-58),[kx*.86,-R*.98],1);call(o,cfa?'2; 8':'2',pol(rs,-162),[-kx,-R*.25],-1);call(o,'6',pol(R-c/2,-72),[R*.16,-R-90*k],-1);call(o,'3',pol(rs-10,-6),[kx,-R*.2],1);if(sp&&wa.length)call(o,'5',pol(R-25,wa[wa.length-1]),[-R*.86,-R*.98],-1);if(cfa)call(o,'9',bd,[R*.5,R+70*k],1);
  if(tp)call(o,'4',[tp[0]+(tp[0]>0?1:-1)*20,tp[1]+22],tp[0]>0?[kx,R*.55]:[-kx,R*.62],tp[0]>0?1:-1);
  o.push(dm([-R,0],[R,0],[0,R+190*k]),dm([-R,0],[-R+c,0],[-R+c/2,-R-200*k]),tt([0,-R-340*k],`${tr('חתך כלונס')} \u2066Ø${num(D/10)}\u2069 · \u2066${n}Ø${db}\u2069`,5,C),tt([0,R+290*k],`${tr('ברזל אורכי')}: As=${(barA(db)*n).toFixed(2)} ${tr('סמ"ר')} (${(barA(db)*n*1e4/(Math.PI*R*R)).toFixed(2)}%)`,3));
  let y=R+400*k;const nl=(i,s,col=G)=>{o.push(tt([0,y],`${i}. ${s}`,2.8,col));y+=52*k};

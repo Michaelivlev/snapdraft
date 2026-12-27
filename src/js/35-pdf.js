@@ -18,11 +18,11 @@ async function pdfWriter(){if(!window.PDFLib)await new Promise(async(res,rej)=>{
 let pdbP=null;const pdb=()=>pdbP||(pdbP=new Promise((res,rej)=>{const r=indexedDB.open('snapdraft-pdf',1);r.onupgradeneeded=()=>{r.result.createObjectStore('f',{keyPath:'k'});r.result.createObjectStore('m',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
 async function pst(st,mode,fn){const db=await pdb();return new Promise((res,rej)=>{const t=db.transaction(st,mode),r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)})}
 const pdfMarks=()=>({k:PDF.key,name:PDF.name,t:Date.now(),p:{...project(),set:{u:doc.set.u,pr:doc.set.pr,tick:doc.set.tick}},cals:PDF.pages.map(p=>p.cal),cur:PDF.cur});
-async function pdfKeep(){clearTimeout(PDF.h);PDF.h=0;if(!PDF.on||!PDF.key)return;try{await pst('m','readwrite',s=>s.put(pdfMarks()));PDF.last=PDF.name}catch(e){if(!PDF.warned){PDF.warned=1;toast('הדפדפן לא מאפשר שמירה אוטומטית. שמור את ה-PDF לפני סגירה')}}}
+async function pdfKeep(){clearTimeout(PDF.h);PDF.h=0;if(!PDF.on||!PDF.key)return;PDF.sv=(PDF.sv||0)+1;try{await pst('m','readwrite',s=>s.put(pdfMarks()));PDF.last=PDF.name}catch(e){if(!PDF.warned){PDF.warned=1;toast('הדפדפן לא מאפשר שמירה אוטומטית. שמור את ה-PDF לפני סגירה')}}finally{PDF.sv--}}
 function pdfAuto(){PDF.dirty=true;clearTimeout(PDF.h);PDF.h=setTimeout(pdfKeep,600)}
 async function pdfTrim(){try{const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);for(const x of l.filter(x=>!TABS.some(t=>t.key===x.k)).slice(5)){await pst('m','readwrite',s=>s.delete(x.k));await pst('f','readwrite',s=>s.delete(x.k))}}catch(e){}}
 async function pdfLastOne(){const l=(await pst('m','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t);return l[0]||null}
-addEventListener('beforeunload',e=>{if(PDF.on&&PDF.h){pdfKeep();e.preventDefault()}});
+addEventListener('beforeunload',e=>{if(PDF.on&&(PDF.h||PDF.sv)){if(PDF.h)pdfKeep();e.preventDefault()}});
 /* ----- open / close ----- */
 async function openPdf(f){try{await showPdf(new Uint8Array(await f.arrayBuffer()),f.name||'document.pdf')}catch(e){pdfFail(e)}}
 function pdfFail(e){PDF.busy=false;console.warn(e);toast(e&&e.name==='PasswordException'?'ה-PDF מוגן בסיסמה. הסר את הסיסמה ופתח שוב':e&&e.message==='pdf-libs.js'?'רכיב ה-PDF לא נטען. בדוק חיבור לאינטרנט ונסה שוב':'לא ניתן לפתוח את ה-PDF')}

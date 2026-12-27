@@ -152,7 +152,7 @@ async function webCap(mode){const md=navigator.mediaDevices;if(!md||!md.getDispl
  /* stay in SnapDraft: do not jump to the window that was captured */
  if(cc)for(const b of['focus-capturing-application','no-focus-change'])try{cc.setFocusBehavior(b);break}catch(_){}
  try{const v=document.createElement('video');v.muted=true;v.srcObject=st;await v.play();await new Promise(r=>setTimeout(r,250));const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-  st.getTracks().forEach(t=>t.stop());const r=mode==='region'?await pickRegion(c):c;if(!r)return;await addImage(r.toDataURL('image/png'));fit();setTool('select')}finally{st.getTracks().forEach(t=>t.stop())}}
+  st.getTracks().forEach(t=>t.stop());const r=mode==='region'?await pickRegion(c):c;if(!r)return;await addImage(r.toDataURL('image/png'));fit();setTool('select')}catch(_){toast(RT('הצילום נכשל. נסה שוב'))}finally{st.getTracks().forEach(t=>t.stop())}}
 function ribBtn(b){const [ic,n,a]=b;return `<button class="rbb" data-a="${a}"${a.startsWith('t:')?` data-tl="${a.slice(2)}"`:''}${ic==='lang'?' data-nt':''}>${icn(ic)}<span>${RT(n)}</span></button>`}
 function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
  $('#ribTabs').innerHTML=RIB.map(t=>`<button class="rt${t[0]===ribTab?' on':''}" data-tab="${t[0]}" role="tab" aria-selected="${t[0]===ribTab}">${icn(t[2])}${RT(t[1])}</button>`).join('');

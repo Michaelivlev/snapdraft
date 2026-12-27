@@ -14,7 +14,7 @@ async function tabGo(i){const t=TABS[i];if(!t||PDF.busy)return false;if(PDF.on&&
  if(t.v){[hist,fut,last]=t.h;view=t.v;applyView()}drawTabs();return true}
 const isPdfN=f=>isPdf(f),natural=(a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,'he',{numeric:true});
 async function openPdfs(fs){const l=[...fs].filter(isPdfN).sort(natural);if(!l.length)return toast('לא נמצאו קובצי PDF');if(PDF.busy)return;let first=-1;
- for(const f of l){let i=TABS.findIndex(t=>t.n===f.name&&t.z===f.size&&(!t.d||t.d===f.lastModified));if(i<0){TABS.push({n:f.name||'document.pdf',z:f.size,d:f.lastModified,f});i=TABS.length-1}if(first<0)first=i}
+ for(const f of l){let i=TABS.findIndex(t=>t.n===f.name&&t.z===f.size&&t.d===f.lastModified);if(i<0){TABS.push({n:f.name||'document.pdf',z:f.size,d:f.lastModified,f});i=TABS.length-1}if(first<0)first=i}
  const k=TABS[first];await tabGo(first);for(let g=0;!PDF.on&&TABS.length&&g<l.length;g++)await tabGo(0);if(PDF.on&&l.length>1&&TABS.includes(k))toast(`נפתחו ${l.length} קובצי PDF. עוברים ביניהם בלשוניות למעלה`)}
 openPdf=async function(f){await openPdfs([f])};
 async function tabClose(i){if(PDF.busy)return;if(i!==tabI){TABS.splice(i,1);if(i<tabI)tabI--;drawTabs();return}await tabStash();if(TABS.length===1){TABS.length=0;tabI=-1;await pdfExit();return}const n=i?i-1:i+1;if(await tabGo(n)){TABS.splice(i,1);if(i<tabI)tabI--;drawTabs()}}
