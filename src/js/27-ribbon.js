@@ -2,30 +2,31 @@
    side tool rail, properties card, recent drawings strip, status bar.
    The old menu bar and tool bar stay in the page (hidden): buttons here click them or call setTool,
    so every action keeps its single handler. ---------- */
-/* icons: 24-unit grid, navy line art (2px), solid parts in navy, red only where the reference sheet has red */
+/* icons: 24-unit grid, navy line art (2px), solid parts in navy, red only where the reference sheet has red.
+   g = light grey fill, g2 = darker grey, wf = white fill, yf = yellow (colors in css/v11.css) */
 const IC={
-cap:'<path d="M3 8.5a2 2 0 0 1 2-2h2.2l1.6-2.3h6.4l1.6 2.3H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/><circle class="nf" cx="17.8" cy="9.3" r=".9"/>',
+cap:'<path d="M2 6.500V4a2 2 0 0 1 2-2h2.500M17.5 2H20a2 2 0 0 1 2 2v2.500M22 17.500V20a2 2 0 0 1-2 2h-2.500M6.5 22H4a2 2 0 0 1-2-2v-2.5" stroke-width="1.7"/><circle class="g" cx="12" cy="12" r="7" stroke-width="1.6"/><path d="M9.7 8L16.3 8M14.3 8l3.3 5.700M16.6 12l-3.3 5.700M14.3 16H7.700M9.7 16L6.4 10.300M7.4 12l3.3-5.7" stroke-width="1.3"/>',
 region:'<rect x="1.8" y="2.8" width="20.4" height="18.4" rx="2" stroke-width="1.7" stroke-dasharray="3.2 2.1"/><path class="nf" fill-rule="evenodd" d="M7 8.6h1.7l1.2-1.7h4.2l1.2 1.7H17a1.3 1.3 0 0 1 1.3 1.3v6A1.3 1.3 0 0 1 17 17.2H7a1.3 1.3 0 0 1-1.3-1.3v-6A1.3 1.3 0 0 1 7 8.6zM12 10.1a2.7 2.7 0 1 0 .01 0z"/>',
 ocr:'<path d="M3 7.5V3h4.5M16.500 3H21v4.5M21 16.500V21h-4.500M7.500 21H3v-4.500"/><path d="M7.500 8h9M12 8v8.500"/>',
 lv0:'<path d="M2 18.500h20"/><path class="a" d="M12 18.500L7.500 12h9z"/><path d="M12 2.500v5M9.500 5h5"/>',
 folder:'<path d="M3 19.500V5h6l2 2.500h10v12z"/><path d="M7 12h10M7 15.500h6" stroke-width="1.6"/>',
 win:'<rect x="2.5" y="4" width="19" height="16" rx="1.8"/><path d="M2.5 8.5h19"/><circle class="nf" cx="5.6" cy="6.3" r=".9"/><circle class="nf" cx="8.4" cy="6.3" r=".9"/>',
 full:'<path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path d="M3.5 3.5l5 5M20.5 3.5l-5 5M20.5 20.5l-5-5M3.5 20.5l5-5"/>',
-crop:'<path d="M6 2v14.5a1.5 1.5 0 0 0 1.5 1.5H22"/><path d="M2 6h14.5A1.5 1.5 0 0 1 18 7.5V22"/>',
-select:'<path class="nf" d="M5.5 2.8l13 7.9-5.8 1.4 3.6 6.4-2.6 1.5-3.6-6.4-4.4 4z"/>',
+crop:'<path class="g" d="M5.5 2h3v13.500H22v3H5.500z" stroke-width="1.5"/><path class="g" d="M2 5.500h16.500V22h-3V8.500H2z" stroke-width="1.5"/><path class="a" d="M4 20.500L20.5 3.5" stroke-width="1.7"/>',
+select:'<path d="M9 17H3.500V3.500H17V8" stroke-width="1.6" stroke-dasharray="2.6 2"/><path class="g2" d="M9.5 8.500l12.3 4.8-4.8 2 4.5 4.7-1.8 1.8-4.6-4.6-2.1 4.700z" stroke-width="1.5"/>',
 box:'<rect x="3" y="4" width="18" height="16" rx="1.5" stroke-dasharray="3 2.2"/>',
 hand:'<path d="M8 12.5V5.3a1.4 1.4 0 0 1 2.8 0v6"/><path d="M10.8 11V3.8a1.4 1.4 0 0 1 2.8 0V11"/><path d="M13.6 11V5a1.4 1.4 0 0 1 2.8 0v6.5"/><path d="M16.4 9.5a1.4 1.4 0 0 1 2.8 0v5c0 4-2.6 7-6.6 7h-.8c-2.4 0-3.9-1-5.2-3l-3-4.6a1.4 1.4 0 0 1 2.2-1.7L8 14.5"/>',
 zplain:'<circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21.5 21.5" stroke-width="2.6"/>',
 zin:'<circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21.5 21.5" stroke-width="2.6"/><path d="M10.5 7.3v6.4M7.3 10.5h6.4"/>',
 zout:'<circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21.5 21.5" stroke-width="2.6"/><path d="M7.3 10.5h6.4"/>',
 zfit:'<circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21.5 21.5" stroke-width="2.6"/><path d="M7.5 9V7.5H9M12 7.5h1.5V9M13.5 12v1.5H12M9 13.5H7.5V12"/>',
-pen:'<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/><path class="nf" d="M4 20l1-4.5 3.5 3.5z"/>',
+pen:'<path class="g" d="M9.5 20.500l1-4.300L19 6.300l3 2.6-8.6 9.900z" stroke-width="1.6"/><path class="af" d="M18.3 7L20 5a1.3 1.3 0 0 1 1.9-.1l1 .9a1.3 1.3 0 0 1 .1 1.900l-1.7 2z"/><path class="nf" d="M9.2 21l.8-3.3 2.2 2z"/><path d="M2 11.500c2-4.5 6.5-6 6-2.800C7.6 11.8 3 15.5 3.8 18.500c.5 1.7 2.3 1.3 3.2.3" stroke-width="1.7"/>',
 line:'<path d="M4 20L20 4"/>',
-rect:'<rect x="3.5" y="5.5" width="17" height="13" rx=".8"/>',
+rect:'<rect class="g" x="4" y="7" width="16" height="12.5" stroke-width="1.7"/><g class="wf" stroke-width="1.4"><path d="M2.3 5.300h3.400v3.400H2.300zM18.3 5.300h3.400v3.400h-3.400zM2.3 17.800h3.400v3.400H2.300zM18.3 17.800h3.400v3.400h-3.400z"/></g><path class="a" d="M8.5 3h7M8.5 1.500v3M15.5 1.500v3" stroke-width="1.3"/>',
 circle:'<circle cx="12" cy="12" r="8.5"/>',
 arc:'<path d="M4 20A16 16 0 0 1 20 4"/>',
 poly:'<path d="M12 3l8.5 6.2-3.2 10.3H6.7L3.5 9.2z"/>',
-text:'<path class="nf" d="M4 3.5h16v5.2h-1.6c-.3-1.9-1-3-2.6-3H13.6v13.4c0 .9.5 1.3 1.7 1.3h.6v1.6H8.1v-1.6h.6c1.2 0 1.7-.4 1.7-1.3V5.7H8.2c-1.6 0-2.3 1.1-2.6 3H4z"/>',
+text:'<path class="g2" d="M1.8 3.500h14.400v5h-1.700c-.2-1.6-.9-2.4-2.2-2.400h-1.500v11.800c0 .8.4 1.1 1.4 1.100h.6v1.700H5.200v-1.700h.600c1 0 1.4-.3 1.4-1.100V6.100H5.700c-1.3 0-2 .8-2.2 2.400H1.800z" stroke-width="1.4"/><path d="M20.5 3.500v17.200M18.8 3.500h3.400M18.8 20.700h3.4" stroke-width="1.5"/>',
 textA:'<path d="M4.5 21L12 3l7.5 18M7.3 14.5h9.4"/>',
 cloud:'<path d="M7 18.5a3.6 3.6 0 0 1-1.4-6.9A3.7 3.7 0 0 1 9.4 6.7a4.3 4.3 0 0 1 7.6 1.2 3.9 3.9 0 0 1 2.3 6.4 3 3 0 0 1-2.8 4.2z"/>',
 zig:'<path d="M2 15l3.3-7 4.5 9 4.5-9 4.5 9 3-6"/>',
@@ -33,21 +34,21 @@ brk:'<path d="M1.5 12H8l2.5-7.5 3.5 15 2.5-7.5h6"/>',
 stir:'<rect x="3.5" y="3" width="17" height="18" rx="3.4"/><path d="M9 3l3.600 3.600M3.500 8.500l3.600 3.600" stroke-width="1.7"/><circle class="nf" cx="16.800" cy="6.700" r="1.500"/><circle class="nf" cx="7.200" cy="17.300" r="1.500"/><circle class="nf" cx="16.800" cy="17.300" r="1.500"/>',
 tie:'<path d="M16.5 9L12 4H7.5v16H12l4.5-5"/>',
 print:'<path d="M7 8V3h10v5M7 17H4.5A1.5 1.5 0 0 1 3 15.5V9.5A1.5 1.5 0 0 1 4.5 8h15A1.5 1.5 0 0 1 21 9.5v6a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v7H7z"/>',
-arrow:'<path d="M4 20L19.5 4.5"/><path d="M11.5 4h8.5v8.5"/>',
-hl:'<path class="y" d="M3 21.5h12"/><path d="M8.5 18.5l-2-2 9-11 4 4z"/><path d="M15.5 5.5l2-2.5 4 4-2.5 2"/><path d="M6.5 16.5L5 20h4l-.5-1.5"/>',
-dimh:'<path d="M3 5v14M21 5v14M4 12h16"/><path class="nf" d="M4 12l4-3v6zM20 12l-4-3v6z"/>',
-ang:'<path d="M3.5 20.5h17M3.5 20.5L14 4"/><path d="M13 20.5A9.5 9.5 0 0 0 8.7 12.6"/>',
-dia:'<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/><path class="nf" d="M18 6l-1 4-3-3zM6 18l1-4 3 3z"/>',
-rad:'<circle cx="12" cy="12" r="8.5"/><path d="M12 12l6-6"/><path class="nf" d="M18 6l-1 4-3-3z"/><circle class="nf" cx="12" cy="12" r="1.4"/>',
+arrow:'<path class="af" d="M11.5 3.300h10v6.400h-10L8.8 6.500z"/><path d="M11.5 3.300h10v6.400h-10L8.8 6.500z" stroke-width="1.5"/><path d="M8.8 6.500H7.500L5.7 13" stroke-width="1.7" transform="translate(-.5)"/><path class="af" d="M2.5 21l1-8.3 5 2.400z"/><path d="M2.5 21l1-8.3 5 2.400z" stroke-width="1.4"/>',
+hl:'<path class="y" d="M3 20.500h13"/><path class="yf" d="M9 12.700L17.3 3l4.2 3.6-8.3 9.700z" stroke-width="1.6"/><path class="g2" d="M9 12.700l4.2 3.6-2.2 2-4.3-.5.5-2.800z" stroke-width="1.5"/><path class="nf" d="M6.8 17.200l3 1.6-1.5 1.700H4z"/>',
+dimh:'<path d="M2.5 4.500v15M21.5 4.500v15" stroke-width="1.9"/><path class="a" d="M4 12h16M7.5 8.800L4.2 12l3.3 3.200M16.5 8.800l3.3 3.2-3.3 3.2" stroke-width="1.7"/>',
+ang:'<path d="M21 20.500H2.500L16 3.5" stroke-width="1.9"/><path d="M7.5 20.300a5.5 5.5 0 0 0-1.7-3.9" stroke-width="1.5"/><path class="a" d="M16.3 18.300a13.5 13.5 0 0 0-3.3-7.400M13.8 16.300l2.5 2.2 1.7-2.800M12.8 13.900l.1-3.2 3.2.3" stroke-width="1.5"/>',
+dia:'<circle class="g" cx="11" cy="13" r="8.7" stroke-width="1.7"/><path class="a" d="M5.5 18.500l11-11M5.3 14.700v4h4M12.7 7.300h4v4" stroke-width="1.6"/><circle cx="20.5" cy="4" r="2.1" stroke-width="1.3"/><path d="M18.3 6.300l4.4-4.6" stroke-width="1.3"/>',
+rad:'<circle class="g" cx="11" cy="13" r="8.7" stroke-width="1.7"/><path class="a" d="M11 13l5.3-5.300M12.5 7.500h4v4" stroke-width="1.6"/><circle class="nf" cx="11" cy="13" r="1.6"/><path class="a" d="M19 7V1.500h1.700a1.5 1.5 0 0 1 0 3H19M20.7 4.500L22.5 7" stroke-width="1.3"/>',
 note:'<path d="M3.5 4.5h17v11.5h-9.5L6 20.5v-4.5H3.5z"/><path d="M7 8.5h10M7 12h7"/>',
-lvl:'<path d="M2 18h20"/><path class="nf" d="M9 18L5 12h8z"/><path d="M13 12h8"/>',
-cal:'<path d="M2.5 15.5h19v5h-19z"/><path d="M6 15.5v2.5M9.5 15.5v3.2M13 15.5v2.5M16.5 15.5v3.2"/><path d="M3 11.5h18"/><path class="nf" d="M3 11.5l3.5-2.6v5.2zM21 11.5l-3.5-2.6v5.2z"/>',
-area:'<path d="M3 21V10h6.5V3H21v11h-7v7z"/><path d="M3 15.5L8.5 10M3 21L14 10M8 21l6-6M9.5 9l5.5-5.5M14 13l7-7" stroke-width="1.3"/>',
+lvl:'<path d="M1.5 12.500h21" stroke-width="1.9"/><path class="g" d="M15 12.300l-2.8-4h5.600z" stroke-width="1.4"/><path d="M15 8.300V3.500h6.5" stroke-width="1.4"/><path d="M6.5 13L3 18h7z" stroke-width="1.4" transform="matrix(1 0 0 -1 0 31)"/><path class="af" d="M6.5 13.200h3.300L6.5 18z"/><path d="M2.5 18.300h8.500M6.5 18v3" stroke-width="1.4"/>',
+cal:'<circle class="g" cx="9.5" cy="10" r="5.3" stroke-width="1.6"/><path d="M9.5 2v16M1.5 10h16" stroke-width="1.6"/><circle class="af" cx="9.5" cy="10" r="2.7"/><path d="M19 2.500h3v15h-3M20 6.200h2M20 10h2M20 13.700h2M2 20v2.500h15V20M5.8 21v1.500M9.5 21v1.500M13.2 21v1.5" stroke-width="1.3"/>',
+area:'<path class="g" d="M2.5 21V9H9V3h12.500v11.500H15V21z" stroke-width="1.7"/><path d="M2.8 14.500L8.3 9M3 20L18.5 4.500M9 20.500L21 8.500M9.3 7.500L13.5 3.3" stroke-width="1.150"/>',
 bar:'<path d="M5.8 21.2L2.8 18.2 18.2 2.8l3 3z"/><path d="M6.5 14.5l3 3M9.5 11.5l3 3M12.5 8.5l3 3M15.5 5.5l3 3" stroke-width="1.5"/>',
-mesh:'<path d="M3 7.5h18M3 12h18M3 16.5h18M7.5 3v18M12 3v18M16.5 3v18"/>',
+mesh:'<rect class="g" x="2.5" y="2.5" width="19" height="19" rx="3.2" stroke-width="1.6"/><rect class="a" x="5.5" y="5.5" width="13" height="13" rx="1.8" stroke-width="1.5"/><path class="a" d="M7 5.700l4 4M5.7 7l4 4" stroke-width="1.3"/><g class="nf"><circle cx="7.3" cy="7.3" r="1.250"/><circle cx="12" cy="7.3" r="1.250"/><circle cx="16.7" cy="7.3" r="1.250"/><circle cx="16.7" cy="12" r="1.250"/><circle cx="7.3" cy="12" r="1.250"/><circle cx="7.3" cy="16.7" r="1.250"/><circle cx="12" cy="16.7" r="1.250"/><circle cx="16.7" cy="16.7" r="1.250"/></g>',
 dots:'<circle cx="6" cy="8" r="2.4"/><circle cx="12" cy="8" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle class="nf" cx="6" cy="16" r="2.4"/><circle class="nf" cx="12" cy="16" r="2.4"/><circle class="nf" cx="18" cy="16" r="2.4"/>',
 rlab:'<circle cx="17" cy="7" r="4.2"/><path d="M12.8 7H9.5L3.5 19"/><circle class="nf" cx="3.5" cy="19" r="1.7"/>',
-steel:'<path d="M4 3h16v3.6h-6.1v10.8H20V21H4v-3.6h6.1V6.6H4z"/>',
+steel:'<g stroke-width="1.4"><path class="g" d="M4.5 8.500L14 3h7.500L12 8.500z"/><path class="g2" d="M12 8.500L21.5 3v2.400L12 11zM9.5 17L19 11.400h2.500L12 17.200z"/><path class="g2" d="M12 17.200l9.5-5.700v2.400L12 19.700z"/><path class="g" d="M4.5 8.500H12V11H9.500v6.200H12v2.500H4.500v-2.500H7V11H4.500z"/></g><path class="a" d="M1.3 8.700v10.800M.3 8.700h2M.3 19.500h2M14.5 21.700l7.5-4.4" stroke-width="1.3"/>',
 prof:'<path class="nf" d="M4 3h16v3.6h-6.1v10.8H20V21H4v-3.6h6.1V6.6H4z"/>',
 rhs:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><rect x="7" y="7" width="10" height="10" rx="1"/>',
 upn:'<path class="nf" d="M5 3h14v4.5h-9.2v9H19V21H5z"/>',
@@ -58,13 +59,13 @@ redo:'<path d="M15.5 14l5-5-5-5"/><path d="M20.5 9H10a6 6 0 0 0 0 12h3"/>',
 del:'<path class="a" d="M3.5 6h17M9 6V3.5h6V6M5.8 6l1 15h10.4l1-15M10 10v7M14 10v7"/>',
 dup:'<rect x="8.5" y="8.5" width="12" height="12" rx="1.6"/><path d="M15.5 8.5V5.1A1.6 1.6 0 0 0 13.9 3.5H5.1a1.6 1.6 0 0 0-1.6 1.6v8.8a1.6 1.6 0 0 0 1.6 1.6h3.4"/>',
 all:'<rect x="3" y="3" width="18" height="18" rx="1.5" stroke-dasharray="3 2.4"/><path d="M7.5 12.5l3 3 6-7"/>',
-move:'<path d="M12 2.5v19M2.5 12h19"/><path d="M9 5.5l3-3 3 3M9 18.5l3 3 3-3M5.5 9l-3 3 3 3M18.5 9l3 3-3 3"/>',
-copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="1.6"/><path d="M15.5 8.5V5.1A1.6 1.6 0 0 0 13.9 3.5H5.1a1.6 1.6 0 0 0-1.6 1.6v8.8a1.6 1.6 0 0 0 1.6 1.6h3.4"/><path d="M11 17.5l2.6-3 2 2 1.4-1.5 2 2.5" stroke-width="1.5"/>',
+move:'<path class="g" d="M12 1.500l3.7 4H13.300v4h-2.600v-4H8.300zM12 22.500l3.7-4H13.300v-4h-2.600v4H8.300zM1.5 12l4-3.700v2.400h4v2.600h-4v2.400zM22.5 12l-4-3.700v2.400h-4v2.600h4v2.400z" stroke-width="1.4"/>',
+copy:'<path d="M5.5 16.500H4A1.7 1.7 0 0 1 2.3 14.800V4.500A1.7 1.7 0 0 1 4 2.800h12a1.7 1.7 0 0 1 1.7 1.700V6" stroke-width="1.6"/><rect class="g" x="5.7" y="6" width="16" height="14.5" rx="1.7" stroke-width="1.6"/><path class="g2" d="M5.9 17.500l4.3-4.7 3.5 3.5 2.7-2.5 5.1 4.300v1.200a1 1 0 0 1-1 1H7a1 1 0 0 1-1.1-1z" stroke-width="1.3"/><circle class="af" cx="17.7" cy="10" r="1.8"/>',
 pdf:'<path class="fr" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">PDF</text>',
 png:'<path class="fn" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">PNG</text>',
 dxf:'<path class="fn" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">DXF</text>',
 svg:'<path class="fn" d="M4.2 1.5h10.3l5.8 5.8v13.7a1.7 1.7 0 0 1-1.7 1.7H4.2a1.7 1.7 0 0 1-1.7-1.7V3.2a1.7 1.7 0 0 1 1.7-1.7z"/><path class="fd" d="M14.5 1.5v4.3a1.5 1.5 0 0 0 1.5 1.5h4.3z"/><text x="11.4" y="16.8" text-anchor="middle">SVG</text>',
-table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9.3h18M3 14.7h18M9 4v16M15 4v16"/>',
+table:'<rect class="g" x="2.5" y="3.5" width="19" height="17" rx="1.3" stroke-width="1.6"/><path class="af" d="M3.3 4.300h17.400v4H3.300z"/><path d="M2.5 8.800h19M2.5 12.700h19M2.5 16.600h19M8.3 8.800v11.700M14.9 8.800v11.7" stroke-width="1.4"/>',
 new:'<path d="M5 2.5h10l4.5 4.5v14.5H5z"/><path d="M15 2.5V7h4.5"/><path class="a" d="M12 10.5v7M8.5 14h7"/>',
 open:'<path d="M3 19V5h6l2 2.5h9V10"/><path d="M3 19l3-8.5h16L19 19z"/>',
 save:'<path d="M4 3h13l3 3v15H4z"/><path d="M8 3v5h8V3"/><rect x="7.5" y="13" width="9" height="8"/>',
@@ -101,8 +102,8 @@ const RT=s=>I18N?(RIB_EN[s]||tr(s)):s;
 /* action: t:tool | c:element id to click | m:capture menu mode | f:steel family | g:rebar grade | z:in/out | snap | pg | panel */
 const DSK=!!window.desktop,WIN_URL='https://github.com/Michaelivlev/snapdraft/releases/latest',QC_URL='https://quakecore.netlify.app/';
 const RIB=[['home','בית','home',[
-  ['צילום',[['cap','מסך','w:full'],['region','אזור','w:region'],['win','חלון','w:window'],['scroll','גלילה','m:scroll','dsk']]],
-  ['ניווט',[['select','בחירה','t:select'],['hand','הזזה','t:pan'],['zplain','זום','z:in']]],
+  ['צילום',[['cap','מסך','w:full'],['region','אזור','w:region'],['win','חלון','w:window'],['scroll','גלילה',window.desktop?'m:scroll':'w:scroll']]],
+  ['ניווט',[['select','בחירה','t:select'],['move','הזזה','t:pan'],['zplain','זום','z:in']]],
   ['שרטוט',[['line','קו','t:line'],['rect','מלבן','t:rect'],['arrow','חץ','t:arrow'],['text','טקסט','t:text']]],
   ['הנדסה',[['dimh','מידה','t:dim'],['mesh','ברזל','t:bar'],['steel','פלדה','t:prof']]],
   ['',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]],
@@ -112,13 +113,13 @@ const RIB=[['home','בית','home',[
   ['מידות והערות',[['dimh','מידה','t:dim'],['ang','זווית','t:ang'],['dia','קוטר','t:dia'],['rad','רדיוס','t:rad'],['lvl','מפלס','t:lvl'],['lv0','נקודת 0.00','t:lv0'],['area','שטח','t:area'],['cal','כיול','t:cal']]],
   ['עריכה ושינוי',[['dup','שכפול','c:mDup'],['all','בחירת הכל','c:mAll'],['crop','חיתוך','c:bCrop'],['ocr','זיהוי טקסט','t:ocr'],['open','פתיחה','c:bOpen']]]]],
  ['eng','הנדסה','eng',[
-  ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['tie','קלמרה','t:tie'],['mesh','רשת זיון','g:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
+  ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['tie','קלמרה','t:tie'],['eng','רשת זיון','g:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
   ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
   ['ענן וזיגזג',[['cloud','ענן','t:cloud'],['poly','ענן חופשי','t:cloudp'],['zig','זיגזג','t:zig'],['brk','קו שבר','t:brk']]],
   ['תבניות',[['tpl','שרטוטים מוכנים','c:mTpl']]]]],
  ['pdf','PDF','doc',[]],
  ['view','תצוגה','view',[
-  ['ניווט ושליטה',[['zin','הגדלה','z:in'],['zout','הקטנה','z:out'],['zfit','התאמה','c:bFit'],['hand','תזוזה ידנית','t:pan']]],
+  ['ניווט ושליטה',[['zin','הגדלה','z:in'],['zout','הקטנה','z:out'],['zfit','התאמה','c:bFit'],['move','תזוזה ידנית','t:pan']]],
   ['תצוגה והגדרות',[['grid','רשת','c:mGrid'],['snap','הצמדה','snap'],['page','דף וקנ"מ','pg'],['panel','מאפיינים','panel'],['recent','אחרונים','c:bRecent']]]]],
  ['export','ייצוא','export',[
   ['ייצוא והפקה',[['print','הדפסה','c:bPrint'],['pdf','PDF','c:bPdf'],['png','PNG','c:bPng'],['dxf','DXF','c:bDxf'],['svg','SVG','c:bSvg'],['table','טבלה','c:bSched'],['copy','העתק תמונה','c:bCopy']]],
@@ -129,14 +130,14 @@ const RIB=[['home','בית','home',[
   ['תמיכה',[['mail','משוב','c:mFb'],['doc','תנאי שימוש','c:mEula']]],
   ['כלים נוספים',[['quake','QuakeCore','qc']]]]]];
 const RAIL=[['select','בחירה','select'],['box','בחירת אזור','select','',1],['pen','יד חופשית','pen'],['arc','קשת','arc'],['circle','עיגול','circle'],['textA','טקסט','text'],['dimh','מידה','dim','dim'],['mesh','ברזל זיון','bar','rebar'],['layers','צורות','rect','shape']];
-const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'mesh','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'mail','כלים נוספים':'eng'};
+const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'bar','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'mail','כלים נוספים':'eng'};
 let ribTab='home';
 function profAct(k){if(!PR[k])return;defs.fam=k;const ks=Object.keys(PR[k].d);defs.sz=ks[Math.floor(ks.length/3)];const tl=tkList(defs);if(tl.length)defs.tk=tl[Math.min(2,tl.length-1)];setTool('prof')}
 function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
  if(k==='t')return setTool(v);
  if(k==='c'){const el=$('#'+v);if(el)el.click();return}
  if(k==='m'){const b=document.querySelector(`#capMenu [data-m="${v}"]:not([data-d])`);if(b)b.click();return}
- if(k==='w')return DSK?ribAct('m:'+v):webCap(v);
+ if(k==='w')return DSK?ribAct('m:'+v):v==='scroll'?scrollDlg():webCap(v);
  if(k==='f')return profAct(v);
  if(k==='g'){defs.g=v;setTool('bar');return}
  if(k==='pf')return pdfAct(v);

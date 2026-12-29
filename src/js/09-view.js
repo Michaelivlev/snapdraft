@@ -16,7 +16,7 @@ function drawOv(){if(window.rbTotal)rbTotal();let s='';for(const id of sel){cons
  if(sel.size===1){const a=anH(byId([...sel][0]));if(a){const q=toS(a);s+=`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="#d97706" stroke="#fff" stroke-width="2"><title>${esc(tr('גרור כדי להזיז את נקודת החיבור לאורך המוט'))}</title></circle>`}}s+=ptOv()+barOv();if(drag?.mode==='crop'&&tool==='crop'&&CROP.sh==='ell'){const a=toS(drag.w0),c=toS(drag.w1);s+=`<ellipse cx="${(a[0]+c[0])/2}" cy="${(a[1]+c[1])/2}" rx="${Math.abs(c[0]-a[0])/2}" ry="${Math.abs(c[1]-a[1])/2}" fill="#2563eb14" stroke="#2563eb" stroke-dasharray="5 3"/>`}else if(drag?.mode==='box'||drag?.mode==='crop'){const a=toS(drag.w0),c=toS(drag.w1);s+=`<rect x="${Math.min(a[0],c[0])}" y="${Math.min(a[1],c[1])}" width="${Math.abs(c[0]-a[0])}" height="${Math.abs(c[1]-a[1])}" fill="#2563eb14" stroke="#2563eb"/>`}
  if(snapMk&&tool!=='pan'){const q=toS(snapMk);s+=`<rect x="${q[0]-6}" y="${q[1]-6}" width="12" height="12" fill="none" stroke="#d97706" stroke-width="2"/>`}
  ov.innerHTML=s}
-function handles(o){if(o.t==='bar'&&!o.hk&&o.p.length>12)return o.lab&&!o.lp?[o.lab,...(o.to||[])]:[...(o.to||[])];if(o.t==='pen'||(o.t==='img'&&o.lock))return[];const p=o.hk?[]:o.p;return o.lab?[...p,...(o.t==='bar'&&o.lp?[]:[o.lab]),...(o.to||[])]:p}
+function handles(o){if(o.t==='bar'&&!o.hk&&o.p.length>12)return labOn(o)&&!o.lp?[o.lab,...(o.to||[])]:[...(o.to||[])];if(o.t==='pen'||(o.t==='img'&&o.lock))return[];const p=o.hk?[]:o.p;return labOn(o)?[...p,...(o.t==='bar'&&o.lp?[]:[o.lab]),...(o.to||[])]:p}
 /* the label's attachment point on a bar: a round handle that slides along the bar */
-const anH=o=>o&&o.t==='bar'&&o.lab&&(o.lp||!o.nl)?anchorOf(o):null;
+const anH=o=>o&&o.t==='bar'&&labOn(o)&&(o.lp||!o.nl)?anchorOf(o):null;
 

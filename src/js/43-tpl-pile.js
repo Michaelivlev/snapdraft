@@ -77,6 +77,9 @@ function pileDet(v){const g=gv(v),D=Math.max(300,g('D',80)*10),L=Math.max(3,g('L
  if(sp){for(const y of wy)for(const s of[-1,1])wheel(o,s*(R-c),y,Math.max(20,c-4));lead(300,-R+c/2,tr('שומר מרחק'),`${tr("מקס' כל")} ${num(sw)} ${tr(" מ'").trim()}`)}
  const lc=L*1000-nz;o.push(rl(q1,[X1,1150],1,ds,s1,1,{Lc:helix(rs,ld*1000,s1)}),rl(q2,[X1,2750],1,ds,s2,1,{Lc:helix(rs,Math.max(0,lc-ld*1000),s2)}),rl([rb,-450],[X1,-450],n,db,0,2,{Lc:Math.round((lc+up)/10)}));
  if(cfa){for(const y of wy)o.push(bar([[-rs,y],[rs,y]],16,300,'',null,{ns:1}));o.push(rl([rs*.97,300],[X1,350],Math.floor(lc/3000)+1,16,300,3,{Lc:Math.round(2*Math.PI*(R-c)/10+30)}))}
+ /* CFA: diagonal bar that stiffens the cage, a zigzag along its whole length (item 6 in Michael's detail) */
+ if(cfa){const H=3*rb,zx=y=>{const t=((y-60)/H)%2;return-rb+2*rb*(t<1?t:2-t)},run=(a,b)=>{const p=[[zx(a),a]];for(let i=Math.floor((a-60)/H)+1;60+i*H<b;i++)p.push([i%2?rb:-rb,60+i*H]);p.push([zx(b),b]);o.push(bar(p,16,0,'',null,{ns:1,col:C,dw:.35}))},fixY=(f,y)=>{for(let i=0;i<12;i++)y=f(zx(y));return y};
+  run(60,fixY(ya,u));run(fixY(yb,w),yN);o.push(rl([zx(1950),1950],[X1,1950],1,16,0,4,{Lc:Math.round((lc-60)*Math.hypot(1,2*rb/H)/10)}));lead(3000,zx(3000),tr('מוט אלכסוני'),tr('לחיזוק הכלוב'))}
  if(nt)lead(2050,tx[0],tr('צינור סוני'),`${nt} ${tr("יח'")}, \u2066Ø2.5"\u2069`);
  o.push(dm([R,0],[R,H1],[K,H1/2],{tx:String(num(ld*100))}),dm([-R,0],[-R,yE],[-R-560,yE/2],{tx:String(num(L*100))}),dm([-R,yE],[R,yE],[0,yE+250]),dm([-rb,0],[-rb,-up],[-R-720,-up/2]),lv([-R-370,0],'-2.00'),tt([0,-1350],`${tr('פרט כלונס')} \u2066Ø${num(D/10)}\u2069 · \u2066L=${num(L)}\u2069 ${tr(" מ'").trim()}`,5,C));
  if(nz)o.push(dm([R,yN],[R,yE],[K,(yN+yE)/2],{tx:String(num(nz/10))}),tt([R+1150,(yN+yE)/2+45],tr('בטון בלבד, ללא ברזל'),2.5,C));

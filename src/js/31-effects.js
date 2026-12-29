@@ -63,4 +63,4 @@ const turnP=(q,c,deg)=>{const a=deg*Math.PI/180,v=sub(q,c),x=Math.cos(a),y=Math.
 const tieC=o=>{const q=o.p.slice(o.hk,-o.hk),x=q.map(a=>a[0]),y=q.map(a=>a[1]);return[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2]};
 function newTie(t,c,mk){const o={id:nid(),t:'bar',col:'#b3261e',p:[],hk:2,d:defs.d,g:defs.g,dw:defs.dw||0,n:defs.n,s:defs.s,mk:mk||String(nextMk())};
  if(t==='stir'){o.stB=+defs.stB||20;o.stH=+defs.stH||50}else{o.tiL=+defs.tiL||50;o.tiD=defs.tiD||'v';if(defs.ef2)o.ef=true}
- setTie(o,c);const xs=o.p.map(q=>q[0]);o.lab=[Math.max(...xs)+P(12),c[1]];return o}
+ setTie(o,c);const xs=o.p.map(q=>q[0]);o.lab=[Math.max(...xs)+P(12),c[1]];return barOpt(o)}

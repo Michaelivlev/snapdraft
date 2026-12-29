@@ -75,6 +75,11 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/42-ocr.js` | text recognition of a marked area (heb+eng, on the computer) | `ocrArea ocrWorker` |
 | `js/43-tpl-pile.js` | pile section, pile detail, pile cap and stair templates | `pileSec pileDet pileCap stairTpl` |
 | `css/v10.css` | styles of files 37-43 | |
+| `js/44-pdf-heavy.js` | very heavy PDF pages (hundreds of thousands of lines): draws only what is in view, smaller page pictures on screen only | `cullMap cullOps pdfRender pdfMeasure` |
+| `js/45-web-scroll.js` | web only: scrolling capture by hand (shared window, frames joined in a worker; the worker source is a string on purpose) | `scrollDlg webScroll wsEnd WSJ` |
+| `css/v11.css` | 0.11.0: fill colours, sketch-PDF switch, scrolling capture, icon fills | |
+
+Object flags added in 0.11.0: `fc` fill colour (shapes, areas, text background), `nt` no label on a bar, `ns` not counted in the bar schedule. A recent drawing keeps its place in field `o` (`ordOf`).
 
 PDF mode needs `pdf-libs.js` next to `index.html` (deploy both). It is loaded when the first PDF is opened.
 Text recognition needs `ocr-libs.js` (6.7 MB) next to `index.html` too; it is loaded on the first use.

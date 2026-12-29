@@ -47,7 +47,7 @@ const dotAt=w=>{let b=null,bd=12/view.z;for(const o of doc.objs)if(o.t==='dot'){
 const stirAt=w=>doc.objs.find(o=>{if(tieKind(o)!=='s')return false;const g=stirG(o),r=sub(w,g.A),x=dot(r,g.u),y=dot(r,g.v);return x>0&&y>0&&x<g.W&&y<g.H});
 function tieBetween(a,b,da,db,st){const d=st?+st.d:+defs.d||8,bd=Math.max(da,db),of=(bd+d)/2,u=nrm(sub(b,a)),sd=defs.ef2?-1:1,n=mul(perp(u),sd),A=add(a,add(mul(n,-of),mul(u,-of))),B=add(b,add(mul(n,-of),mul(u,of)));
  const ra=num(((degOf(u)-90)%360+360)%360),o={id:nid(),t:'bar',col:'#b3261e',p:tieP(A,B,sd,d,bd),hk:2,d,g:st?st.g:defs.g,dw:defs.dw||0,n:st?st.n:defs.n,s:st?st.s:defs.s,mk:String(nextMk()),bd,tiL:num(dist(A,B)/10),tiD:'v',...(ra?{ra}:{}),...(sd<0?{ef:true}:{})};
- const x=Math.max(...(st?st.p:o.p).map(q=>q[0])),m=mul(add(a,b),.5);o.lab=[x+P(14),m[1]+P(6)];return o}
+ const x=Math.max(...(st?st.p:o.p).map(q=>q[0])),m=mul(add(a,b),.5);o.lab=[x+P(14),m[1]+P(6)];return barOpt(o)}
 const tieDots=(a,b)=>tieBetween(a.p[0],b.p[0],a.d,b.d,stirAt(mul(add(a.p[0],b.p[0]),.5)));
 function tiePrev(){const b=dotAt(mouse),q=b&&b!==tieA?b.p[0]:mouse;return dist(q,tieA.p[0])<1?newTie('tie',mouse):{...tieBetween(tieA.p[0],q,tieA.d,b?b.d:tieA.d,stirAt(tieA.p[0])),lab:null}}
 /* true when the click was used here */

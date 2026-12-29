@@ -21,3 +21,4 @@
 .pnt{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;padding:7px;border:1px solid var(--ln2);border-radius:7px;resize:vertical}
 .pdh{margin:0;align-self:center;white-space:normal;max-width:560px;color:var(--mut);direction:rtl}html[lang=en] .pdh{direction:ltr}
 @media(max-width:760px){.pdfm #pdfBar{bottom:8px;padding:0 5px;gap:0}#pdfBar hr{margin:0 2px}#pdfBar [data-p=fit]{display:none}}
+.ppx::after{content:attr(data-ld);display:none;position:absolute;inset-block-start:12px;inset-inline-start:50%;transform:translateX(50%);background:#1B2838;color:#fff;border-radius:14px;padding:4px 14px;font-size:14px;white-space:nowrap}.ppx.ldg::after{display:block;animation:ldg 1s .5s both}@keyframes ldg{from{opacity:0}30%,to{opacity:1}}

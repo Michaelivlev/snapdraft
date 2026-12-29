@@ -5,7 +5,7 @@ $('#pdfFile').multiple=true;
 document.body.insertAdjacentHTML('beforeend','<input type="file" id="pdfDir" webkitdirectory multiple hidden>');
 wrap.insertAdjacentHTML('beforebegin','<div id="pdfTabs" role="tablist"></div>');
 const tabEl=$('#pdfTabs');
-function drawTabs(){tabEl.innerHTML=TABS.map((t,i)=>`<div class="ptb${i===tabI?' on':''}"><button role="tab" aria-selected="${i===tabI}" data-ti="${i}" title="${esc(t.n)}" data-nt>${esc(t.n.replace(/\.pdf$/i,''))}</button><button class="x" data-tx="${i}" aria-label="${esc(tr('סגירת הגיליון'))}">×</button></div>`).join('')+`<button class="ptp" data-tn title="${esc(tr('פתיחת קובצי PDF נוספים'))}">+</button>`;const o=tabEl.querySelector('.on');if(o)o.scrollIntoView({block:'nearest',inline:'nearest'})}
+function drawTabs(){const b=tabEl.dataset.n!==String(TABS.length);tabEl.dataset.n=TABS.length;if(b)setTimeout(buildRibbon,0);tabEl.innerHTML=TABS.map((t,i)=>`<div class="ptb${i===tabI?' on':''}"><button role="tab" aria-selected="${i===tabI}" data-ti="${i}" title="${esc(t.n)}" data-nt>${esc(t.n.replace(/\.pdf$/i,''))}</button><button class="x" data-tx="${i}" aria-label="${esc(tr('סגירת הגיליון'))}">×</button></div>`).join('')+`<button class="ptp" data-tn title="${esc(tr('פתיחת קובצי PDF נוספים'))}">+</button>`;const o=tabEl.querySelector('.on');if(o)o.scrollIntoView({block:'nearest',inline:'nearest'})}
 /* keep the state of the open sheet before leaving it */
 async function tabStash(){const t=TABS[tabI];if(!t||!PDF.on||t.key!==PDF.key)return;t.m=JSON.parse(JSON.stringify(pdfMarks()));t.v={...view};t.h=[hist,fut,last];await pdfKeep()}
 async function tabGo(i){const t=TABS[i];if(!t||PDF.busy)return false;if(PDF.on&&i===tabI)return true;await tabStash();
@@ -33,3 +33,8 @@ async function dropFiles(dt){const es=[...dt.items||[]].map(i=>i.webkitGetAsEntr
  const walk=async x=>{if(x.isFile)out.push(await new Promise((r,j)=>x.file(r,j)));else{const rd=x.createReader();for(;;){const b=await new Promise((r,j)=>rd.readEntries(r,j));if(!b.length)break;for(const y of b)await walk(y)}}};
  try{for(const x of es)await walk(x)}catch(e){}openPdfs(out)}
 drawTabs();
+/* sketch <-> PDF switch at the end of the tab row. It is there whenever a PDF is open (or was open last time); nothing is closed */
+function modeSw(){const n=TABS[tabI]?TABS[tabI].n:PDF.on?PDF.name:PDF.last;if(!n)return;$('#ribTabs').insertAdjacentHTML('beforeend',`<div class="msw" role="group" aria-label="${esc(tr('מעבר בין שרטוט ל-PDF'))}"><button data-ms="d" aria-pressed="${!PDF.on}" title="${esc(tr('לשרטוט. קובצי ה-PDF נשארים פתוחים'))}">${icn('pen')}${esc(tr('שרטוט'))}</button><button data-ms="p" aria-pressed="${PDF.on}" title="${esc(tr('חזרה ל-PDF, לאותו מקום')+': '+n)}">${icn('doc')}PDF${TABS.length>1?` (${TABS.length})`:''}</button></div>`)}
+{const _br=buildRibbon;buildRibbon=function(){_br();modeSw()}}
+$('#ribTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(!b||PDF.busy)return;if(b.dataset.ms==='d'){if(PDF.on)pdfExit()}else if(!PDF.on)pdfResume()});
+buildRibbon();

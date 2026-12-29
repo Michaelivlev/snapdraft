@@ -1,0 +1,16 @@
+/* 0.11.0: fill colours, sketch-PDF switch, scrolling capture on the web */
+.fsw button.nof{background:#fff linear-gradient(to top right,transparent 46%,var(--rd) 47% 53%,transparent 54%)}
+.fsw input[type=color]{width:32px;height:28px;border:0;padding:0;background:none}
+.msw{display:flex;align-self:center;margin-inline-start:auto;flex:none;border:1.5px solid var(--rd);border-radius:9px;overflow:hidden;background:#fff}
+.msw button{display:flex;align-items:center;gap:7px;height:28px;padding:0 15px;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;unicode-bidi:plaintext}
+.msw button+button{border-inline-start:1.5px solid var(--rd)}.msw .ic{width:17px;height:17px}
+.msw button:hover{background:var(--rdl)}.msw button[aria-pressed=true]{background:var(--bar);color:#fff}
+#wsDlg{border:1px solid var(--ln);border-radius:12px;background:var(--pan);color:var(--ink);width:min(520px,94vw);padding:18px 22px}#wsDlg::backdrop{background:#0006}#wsDlg h3{margin:0 0 8px}#wsDlg ol{margin:0;padding-inline-start:22px;line-height:1.7}
+#wsBar{position:fixed;z-index:60;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:12px;background:#1B2838;color:#fff;box-shadow:0 6px 24px #0006;font-size:15px}#wsBar[hidden]{display:none}#wsBar.bad{background:#8f2114}
+#wsBar span{font-size:13px;opacity:.85;direction:ltr;min-width:56px}#wsBar button{height:32px;padding:0 16px;border:1px solid #fff7;border-radius:7px;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer}#wsBar button[data-ws=end]{background:#fff;color:#1B2838}
+
+/* icons after Michael's icon sheet: navy lines, grey bodies, red accents */
+.ic .g{fill:#DDE2EA}.ic .g2{fill:#B9C2CE}.ic .wf{fill:#fff}.ic .yf{fill:#F6D155}
+.rbb .ic{width:23px;height:23px}.cat .rbb .ic{width:22px;height:22px}
+.cat .rgn .ic :is(.g,.g2,.wf,.yf),.rt.on .ic :is(.g,.g2,.wf,.yf){fill:none}.rt.on .ic .af{fill:#fff}
+@media(max-width:760px){.msw{order:-1;margin-inline:0 8px;flex:none}.msw button{padding:0 9px}}
