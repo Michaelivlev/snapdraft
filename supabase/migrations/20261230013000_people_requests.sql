@@ -50,3 +50,7 @@ begin
     'invites', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'email', email, 'session', session_id, 'edit', can_edit, 'expires', expires_at) order by created_at)
                 from public.invites where used_at is null and expires_at > now() and kind = 'join' and role = 'member'), '[]'::jsonb));
 end $$;
+
+-- requests are erased after 60 days also when nobody sends a new one
+create extension if not exists pg_cron;
+select cron.schedule('erase-old-requests', '17 2 * * *', $$delete from public.requests where created_at < now() - interval '60 days'$$);
