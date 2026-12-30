@@ -93,4 +93,10 @@ if(args.includes('--obf')){
   const html=out.replace(re,()=>'<script>'+code+'</script>');
   fs.writeFileSync(path.join(ROOT,'index.html'),html);
   console.log('wrote index.html (obfuscated, '+html.length+' chars)');
+  /* security headers of the web site. The only inline script that may run is this exact build, by its hash,
+     so _headers must always be deployed together with the index.html it was built with */
+  const sha=require('crypto').createHash('sha256').update(code,'utf8').digest('base64');
+  const csp=["default-src 'none'","script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-"+sha+"'","worker-src blob:","style-src 'unsafe-inline'","img-src 'self' data: blob:","font-src data: blob:","connect-src 'self' data: blob:","frame-src 'self'","base-uri 'none'","form-action 'none'","object-src 'none'","frame-ancestors 'none'"].join('; ');
+  fs.writeFileSync(path.join(ROOT,'_headers'),['/*','  Content-Security-Policy: '+csp,'  X-Frame-Options: DENY','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',''].join('\n'));
+  console.log('wrote _headers (site security headers for this build)');
 }

@@ -39,7 +39,7 @@ async function showPdf(bytes,name,m0){if(PDF.busy)return;PDF.busy=true;toast('פ
  const N=Math.round(Math.max(1,Math.min(3,pages.map(p=>Math.max(p.w,p.h)).sort((a,b)=>a-b)[pages.length>>1]/297))*10)/10;
  curId=null;doc.set={...DSET,u:PREF.du,pr:PRD[PREF.du]??0,N,page:'auto',gridOn:false,snap:true,cal:1};doc.objs=[];doc.assets={};
  Object.assign(defs,{col:'#c8371e',w:.5,fill:'none',sh:'',th:4});
- if(m){Object.assign(doc.set,m.p.set);doc.objs=m.p.objs.filter(o=>o&&o.t&&Array.isArray(o.p)).map(cleanObj);doc.assets=m.p.assets||{};for(const k in doc.assets)mkBlob(k);pages.forEach((p,i)=>{p.cal=+m.cals[i]||null})}
+ if(m){doc.set=cleanSet({...doc.set,...m.p.set});doc.objs=m.p.objs.filter(o=>o&&o.t&&Array.isArray(o.p)).map(cleanObj);doc.assets=cleanAssets(m.p.assets);for(const k in doc.assets)mkBlob(k);pages.forEach((p,i)=>{p.cal=+m.cals[i]||null})}
  sel.clear();pts=[];hist=[];fut=[];last=JSON.stringify(doc.objs);doc.set.cal=pages[0].cal||1;
  schedEl.classList.remove('open');document.body.classList.add('pdfm');buildPdfLayer();ribTab='pdf';pdfRib();setTool('select');renderObjs();
  svg.clientWidth;fitFirst();PDF.busy=false;toast(m&&doc.objs.length?'ה-PDF נפתח עם הסימונים שנשמרו':`נפתח: ${name}`);PDF.last=name;await pdfKeep();pdfTrim()}

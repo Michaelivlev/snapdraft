@@ -13,7 +13,7 @@ cd tools && npm install        # once, for the obfuscator and the PDF libraries
 node tools/build.js --libs     # pack pdf.js + pdf-lib into pdf-libs.js (only when their version changes)
 node tools/build.js --ocr      # pack Tesseract + heb/eng data into ocr-libs.js (only when its version changes)
 node tools/build.js --single F # index.html + pdf-libs.js in one file, for sending a preview
-node tools/build.js --obf      # also writes index.html (obfuscated, this is what ships)
+node tools/build.js --obf      # also writes index.html (obfuscated, this is what ships) and _headers (site security headers)
 ```
 
 `src/index.html` is the page skeleton; each `<!--@include path-->` line is replaced by that file.
@@ -80,6 +80,8 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `css/v11.css` | 0.11.0: fill colours, sketch-PDF switch, scrolling capture, icon fills | |
 
 Object flags added in 0.11.0: `fc` fill colour (shapes, areas, text background), `nt` no label on a bar, `ns` not counted in the bar schedule. A recent drawing keeps its place in field `o` (`ordOf`).
+
+`_headers` allows only the inline script of the build it was made with: always deploy it together with the same `index.html`, or the site will not start.
 
 PDF mode needs `pdf-libs.js` next to `index.html` (deploy both). It is loaded when the first PDF is opened.
 Text recognition needs `ocr-libs.js` (6.7 MB) next to `index.html` too; it is loaded on the first use.
