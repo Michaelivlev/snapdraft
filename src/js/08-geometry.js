@@ -15,7 +15,7 @@ function geom(o){const p=o.p;switch(o.t){
  case'rad':case'dia':{const r=dist(p[0],p[1]),u=nrm(sub(p[1],p[0]));return{s:[[o.t==='dia'?sub(p[0],mul(u,r)):p[0],p[1]]]}}
  case'ang':{const g=angG(o);return{s:chain(circPts(g.c,g.r,g.a1,g.sw,24))}}
  case'call':{const b=callBox(o),e=callEdge(o,b);return{s:e?[[e,p[0]]]:[],box:b}}
- case'text':{if(o.fc||isFmt(o)||SYR.test(o.s))return{s:[],box:txBox(o)};const h=P(o.th||3.5),ls=String(o.s).split('\n'),w=Math.max(...ls.map(l=>l.length))*h*.55;return{s:[],box:[p[0][0]-w/2,p[0][1]-h,p[0][0]+w/2,p[0][1]+(ls.length-1)*h*1.25+h*.25]}}
+ case'text':{if(o.fs||o.fc||isFmt(o)||SYR.test(o.s))return{s:[],box:txBox(o)};const h=P(o.th||3.5),ls=String(o.s).split('\n'),w=Math.max(...ls.map(l=>l.length))*h*.55;return{s:[],box:[p[0][0]-w/2,p[0][1]-h,p[0][0]+w/2,p[0][1]+(ls.length-1)*h*1.25+h*.25]}}
  case'lvl':{const h=P(2.5),q=p[0];return{s:[],box:[q[0]-h*1.4,q[1]-h*2.4,q[0]+h*4.5+String(o.v).length*h*.4,q[1]+h*.2]}}
  case'prof':{const S=profShape(o),segs=S.loops.flatMap(l=>chain([...l,l[0]])).concat(S.lines.map(([a,b])=>[a,b]));return{s:segs,box:o.fill&&o.fill!=='none'?loopsBox(S.loops):null}}
  case'note':return{s:[],box:[p[0][0]-P(3),p[0][1]-P(3),p[0][0]+P(3),p[0][1]+P(3)]};

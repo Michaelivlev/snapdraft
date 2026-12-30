@@ -18,7 +18,7 @@ function make(t,ps){const b={id:nid(),t,col:defs.col};const ann=()=>({...b,p:ps,
  case'dot':return{...b,col:'#1b1f24',p:ps,d:defs.d,g:defs.g};
  case'bar':{const o={...b,col:'#b3261e',p:ps,d:defs.d,g:defs.g,dw:defs.dw||0,n:defs.n,s:defs.s,mk:String(nextMk())};const a=anchorOf(o),i=ps.findIndex((q,k)=>k&&dist(mul(add(ps[k-1],q),.5),a)<1e-6),u=nrm(sub(ps[i]||ps[1],ps[(i||1)-1])),n=perp(u);o.lab=add(a,mul(n[1]>0?mul(n,-1):n,P(10)));if(hasSeg(o)&&defs.sd!==false&&!defs.nt)o.sd=true;return barOpt(o)}
  case'prof':return{...b,p:ps,fam:defs.fam,sz:defs.sz,tk:defs.tk,view:defs.view,Lm:defs.Lm,rot:defs.rot,mx:!!defs.mx,w:defs.w,lt:'solid',fill:'gray',sl:defs.sl!==false};
- case'call':return{...b,p:ps,s:'…',th:defs.th,w:defs.w,lt:defs.lt,fs:defs.fs};
+ case'call':return{...b,p:ps,s:'…',th:defs.th,w:defs.w,lt:defs.lt,fs:defs.fs,...(defs.fk?{fk:defs.fk}:{})};
  case'mesh':case'wtie':return{...b,...MD[t],t:'rl',p:[ps[0]],lab:ps[1],mk:String(nextMk())};
  case'rl':return{...b,col:'#b3261e',p:[ps[0]],lab:ps[1],d:defs.d,g:defs.g,n:defs.n,s:defs.s,mk:String(nextMk()),Lc:0};
 }return null}
@@ -36,7 +36,7 @@ function addPoint(w,raw){
  if(tool==='tie'&&tiePick(raw))return;
  if(tool==='ldr'){const o=byId(ldrId);setTool('select');if(!o)return;(o.to=o.to||[]).push(raw);sel.clear();sel.add(o.id);commit();return}
  if((tool==='rad'||tool==='dia')&&!pts.length){const h=pick(raw);if(h&&(h.t==='circle'||h.t==='arc')){const c=h.p[0],r=dist(c,h.p[1]),u=nrm(sub(raw,c));push(make(tool,[[...c],add(c,mul(u,r))]));return}}
- if(tool==='text'){askText(w,'',(s,f)=>{keepF(f);push({id:nid(),t:'text',p:[w],s,th:defs.th,col:f.col,...fmtOf(f),...(defs.tfc?{fc:defs.tfc}:{})})},{bar:1,rich:1,f:{...TF,col:defs.col}});return}
+ if(tool==='text'){askText(w,'',(s,f)=>{keepF(f);push({id:nid(),t:'text',p:[w],s,th:defs.th,col:f.col,...fmtOf(f),...(defs.tfc?{fc:defs.tfc}:{}),...(defs.tfs?{fs:defs.tfs,w:defs.w,lt:defs.lt,...(defs.fk?{fk:defs.fk}:{})}:{})})},{bar:1,rich:1,f:{...TF,col:defs.col}});return}
  if(tool==='note'){askText(raw,'',s=>push(newNote(raw,s)),{bar:1});return}
  if(tool==='lvl'){askText(w,'+0.00',v=>push({id:nid(),t:'lvl',p:[w],v,col:defs.col,th:2.5}));return}
  if(tool==='arc'&&+defs.arR>0&&pts.length>=1)w=add(pts[0],mul(nrm(sub(w,pts[0])),+defs.arR*UF()));

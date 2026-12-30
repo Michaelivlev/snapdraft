@@ -4,3 +4,11 @@
 .cx{flex-wrap:wrap}.cx:has(button:nth-child(9)) button{flex:0 0 36px}
 .cx:has(button:nth-child(9)){max-width:246px}
 @media(max-width:760px){#pdfBar #pdfLt{font-size:12.5px;padding:0 5px}}
+.fkr .sw{gap:3px;flex-wrap:nowrap}.fkr .sw button.nof{background:#fff linear-gradient(to top right,transparent 46%,var(--rd) 47% 53%,transparent 54%)}#panel .fkr .sw button,#panel .fkr .sw .cpl{width:19px;height:19px;flex:none}#panel .fsr .fsb{flex-wrap:wrap}#panel .fsr .fsb button{width:33px}#panel .fsr .fsb svg{width:25px}
+/* small windows (js/54-fit.js) */
+#ribBody .cat{flex:none}#rail{overflow-x:hidden;scrollbar-width:thin}
+#ribBody.f1{gap:7px;padding-inline:8px}#ribBody.f1 .rbb{min-width:0;padding-inline:5px;margin-inline:0;gap:2px}#ribBody.f1 .rgp:not(.cat){padding-inline:4px}#ribBody.f1 .rgb{gap:1px;padding-inline:3px}#ribBody.f1 .cat .rbb+.rbb::before{inset-inline-start:0}
+#ribBody.f2{gap:5px;padding-inline:5px}#ribBody.f2 .rbb{font-size:11.5px;padding-inline:3px;letter-spacing:-.1px}#ribBody.f2 .rgp:not(.cat){padding-inline:2px}
+#ribBody.f3 .rbb span{display:none}#ribBody.f3 .rbb{min-width:34px;min-height:32px;padding-inline:4px}#ribBody.f3 .rbb .ic{width:22px;height:22px}#ribBody.f3 .rgn{gap:4px}#ribBody.f3 .cat .rgn{padding:0 20px 0 7px;font-size:12px}
+#ribBody.f4{flex-wrap:wrap}
+#rail.f1{gap:1px;padding:3px 0}#rail.f1 .rb2{height:28px;min-height:0}#rail.f2{gap:0;padding:1px 0}#rail.f2 .rb2{height:23px}#rail.f2 .rb2 .ic{width:17px;height:17px}

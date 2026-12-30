@@ -38,10 +38,15 @@ const lineW=(l,h,o)=>SYR.test(l)?rich(l,o).w*h:txW(l,h,o);
 const FSS=[['rect','מלבן','M3 5h24v11H3z'],['round','מלבן מעוגל','M7 5h16a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z'],['cloud','ענן','M6 16a3 3 0 0 1 0-5.500a3 3 0 0 1 4-4a4 4 0 0 1 7-1a4 4 0 0 1 6 2a3.500 3.500 0 0 1 1 7a3 3 0 0 1-4 2a4 4 0 0 1-6 .5a4 4 0 0 1-8-1z']];
 function callBox(o){const h=P(o.th||3.5),l=String(o.s).split('\n'),m=h*(o.fs==='cloud'?.75:.55),w=Math.max(h,...l.map(x=>lineW(x,h,o)))/2+m,k=((l.length-1)*1.25+1)*h/2+m*.8,[x,y]=o.p[1];return[x-w,y-k,x+w,y+k]}
 function callEdge(o,b){const c=o.p[1],v=sub(o.p[0],c),w=(b[2]-b[0])/2,k=(b[3]-b[1])/2,t=Math.min(v[0]?w/Math.abs(v[0]):1e9,v[1]?k/Math.abs(v[1]):1e9);return t<1?add(c,mul(v,t)):null}
-function rCall(o){const b=callBox(o),e=callEdge(o,b),h=P(o.th||3.5),n=String(o.s).split('\n').length,[x0,y0,x1,y1]=b,q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],st=stroke(o);let s='';
- if(e){const d=nrm(sub(o.p[0],e)),L=dist(o.p[0],e),A=Math.min(P(headSz(o)),L*.9);s+=`<line x1="${num(e[0])}" y1="${num(e[1])}" x2="${num(o.p[0][0]-d[0]*A*.8)}" y2="${num(o.p[0][1]-d[1]*A*.8)}" ${st}/>`+head(o.p[0],d,o.col,A)}
+function rCall(o){const b=callBox(o),e=callEdge(o,b),h=P(o.th||3.5),n=String(o.s).split('\n').length,[x0,y0,x1,y1]=b,q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],st=stroke({...o,col:o.fk||o.col});let s='';
+ if(e){const d=nrm(sub(o.p[0],e)),L=dist(o.p[0],e),A=Math.min(P(headSz(o)),L*.9);s+=`<line x1="${num(e[0])}" y1="${num(e[1])}" x2="${num(o.p[0][0]-d[0]*A*.8)}" y2="${num(o.p[0][1]-d[1]*A*.8)}" ${st}/>`+head(o.p[0],d,o.fk||o.col,A)}
+ return s+frameSvg(o,b,o.fc||'#ffffff')+tLines(o,[o.p[1][0],o.p[1][1]-(n-1)*h*.625+h*.35],h)}
+/* the frame itself, of a note or of a plain text: o.fk = its colour (else the colour of the words), o.w / o.lt = its line */
+function frameSvg(o,b,fill){const h=P(o.th||3.5),[x0,y0,x1,y1]=b,q=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
  const r=Math.min(h*.9,(y1-y0)*.45),d=o.fs==='cloud'?effPath({sh:'cloud',er:Math.max(1.2,(+o.th||3.5)*.55)},{ps:q,closed:true}):o.fs==='round'?`M${pt([x0+r,y0])}L${pt([x1-r,y0])}A${num(r)},${num(r)} 0 0 1 ${pt([x1,y0+r])}L${pt([x1,y1-r])}A${num(r)},${num(r)} 0 0 1 ${pt([x1-r,y1])}L${pt([x0+r,y1])}A${num(r)},${num(r)} 0 0 1 ${pt([x0,y1-r])}L${pt([x0,y0+r])}A${num(r)},${num(r)} 0 0 1 ${pt([x0+r,y0])}Z`:`M${q.map(pt).join('L')}Z`;
- return s+`<path d="${d}" ${st.replace('fill="none"',`fill="${esc(o.fc||'#ffffff')}"`)}/>`+tLines(o,[o.p[1][0],o.p[1][1]-(n-1)*h*.625+h*.35],h)}
+ return`<path d="${d}" ${stroke({...o,col:o.fk||o.col}).replace('fill="none"',`fill="${esc(fill)}"`)}/>`}
+/* the frame box of a plain text: o.p[0] is the baseline of its first line */
+const txFrame=o=>callBox({...o,p:[0,[o.p[0][0],o.p[0][1]+(String(o.s).split('\n').length-1)*P(o.th||3.5)*.625-P(o.th||3.5)*.35]]});
 
 /* ---------- typing a text: the design bar above the field ---------- */
 const TSYM=['Ø','°','±','²','≤','≥','@'],TF={b:false,i:false,u:false,ff:''};
@@ -84,10 +89,14 @@ const hexOf=s=>{const m=String(s).match(/\d+(\.\d+)?/g);return m&&m.length>=3?'#
 /* ---------- panel: text rows ---------- */
 const txtFlds=(o,f)=>`<div class="f fmr"><label>${tr('עיצוב')}</label><div class="tfm">${fmBtns(f)}${ffSel(f.ff,'data-k="ff"')}</div></div>`;
 const symRow=()=>`<div class="syr">${symBtns(true)}</div>`;
-const fsRow=v=>`<div class="f fsr"><label>${tr('צורת המסגרת')}</label><div class="fsb">${FSS.map(([k,n,d])=>`<button type="button" data-fs="${k}" aria-pressed="${(v||'rect')===k}" title="${esc(tr(n))}" aria-label="${esc(tr(n))}"><svg viewBox="0 0 30 21"><path d="${d}"/></svg></button>`).join('')}</div></div>`;
+const FS0=['','בלי מסגרת (שקופה)','M3 8V5h3M9 5h3M15 5h3M21 5h3M27 5v3M27 11v5h-3M21 16h-3M15 16h-3M9 16H6M3 16v-5'];
+const fsRow=(v,none)=>`<div class="f fsr"><label>${tr('צורת המסגרת')}</label><div class="fsb">${(none?[FS0,...FSS]:FSS).map(([k,n,d])=>`<button type="button" data-fs="${k}" aria-pressed="${(v||(none?'':'rect'))===k}" title="${esc(tr(n))}" aria-label="${esc(tr(n))}"><svg viewBox="0 0 30 21"><path d="${d}"/></svg></button>`).join('')}</div></div>`;
+/* the frame: shape, and once there is one also its colour. Width and line type are the usual rows on top */
+function frFlds(os,s){const call=os.length?os.every(o=>o.t==='call'):tool==='call',v=os.length?s.fs:call?defs.fs:defs.tfs,k=os.length?s.fk:defs.fk,A=tr('כמו צבע הטקסט');return fsRow(v,!call)+(v||call?`<div class="f fkr"><label>${tr('צבע המסגרת')}</label><div class="sw"><button type="button" data-fk="" class="nof${k?'':' on'}" title="${esc(A)}" aria-label="${esc(A)}"></button>${COLS.slice(0,5).map(c=>`<button type="button" data-fk="${c}" style="background:${c}" class="${k===c?'on':''}" aria-label="${esc(tr('צבע המסגרת'))} ${c}"></button>`).join('')}<label class="cpl${k&&!COLS.slice(0,5).includes(k)?' on':''}" title="${esc(tr('צבע אחר'))}">+<input data-k="fk" type="color" value="${esc(k||s.col||'#000000')}" aria-label="${esc(tr('צבע אחר'))}"></label></div></div>`:'')}
 panelEl.addEventListener('pointerdown',e=>{if(e.target.closest('[data-sy]'))e.preventDefault()});
 panelEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,os=[...sel].map(byId).filter(Boolean);
  if(d.sy){const t=panelEl.querySelector('textarea[data-rich],input[data-rich]');if(t){insSym(t,d.sy);t.focus()}return}
  if(d.fm){const l=os.length?os.filter(o=>o.t==='text'||o.t==='call'):[TF],v=!l[0]?.[d.fm];l.forEach(o=>{if(v||o===TF)o[d.fm]=v;else delete o[d.fm]});os.length?commit():panel();return}
- if(d.fs){if(os.length){os.forEach(o=>{if(o.t==='call')o.fs=d.fs});commit()}else{defs.fs=d.fs;panel()}return}
+ if(d.fs!=null){const set=o=>{if(o.t==='call'){if(d.fs)o.fs=d.fs}else if(o.t==='text'){if(d.fs){o.fs=d.fs;o.w=+o.w||defs.w||.35;o.lt=o.lt||'solid'}else for(const k of['fs','fk','w','lt'])delete o[k]}};if(os.length){os.forEach(set);commit()}else{if(tool==='text')defs.tfs=d.fs;else defs.fs=d.fs;panel()}return}
+ if(d.fk!=null){const l=os.length?os.filter(o=>o.t==='text'||o.t==='call'):[defs];l.forEach(o=>{if(d.fk)o.fk=d.fk;else delete o.fk});os.length?commit():panel();return}
  if(d.eye){eyePick().then(c=>{const i=c&&panelEl.querySelector(`input[data-k="${d.eye}"]`);if(!i)return;i.value=c;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));panel()})}});

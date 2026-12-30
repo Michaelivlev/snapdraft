@@ -4,7 +4,7 @@ const fillOf=o=>o.fill==='gray'?'#e4e4e4':o.fill==='hatch'?'url(#hatch)':o.fill=
 /* o.fc = fill colour (empty: like the line), on a text it is the colour behind the words. o.nt = a bar without its label */
 const labOn=o=>!!o.lab&&!o.nt;
 const txW=(()=>{let g=null;return(s,h,o)=>{g=g||document.createElement('canvas').getContext('2d');g.font=isFmt(o)?`${o.i?'italic ':''}${o.b?'bold ':''}100px ${FFS[ffOf(o)][1]}`:'100px "Segoe UI",Arial,sans-serif';return g.measureText(s).width*h/100}})();
-function txBox(o){const h=P(o.th||3.5),l=String(o.s).split('\n'),w=Math.max(...l.map(x=>lineW(x,h,o)))/2+h*.35,[x,y]=o.p[0];return[x-w,y-h*1.08,x+w,y+(l.length-1)*h*1.25+h*.42]}
+function txBox(o){if(o.fs)return txFrame(o);const h=P(o.th||3.5),l=String(o.s).split('\n'),w=Math.max(...l.map(x=>lineW(x,h,o)))/2+h*.35,[x,y]=o.p[0];return[x-w,y-h*1.08,x+w,y+(l.length-1)*h*1.25+h*.42]}
 const RG=(o,ex)=>{const r=R(o,ex);if(o.t==='img')return r;const op=o.op!=null&&+o.op<1?` opacity="${+o.op}"`:'',bm=blOf(o),bl=bm?` style="mix-blend-mode:${bm}"`:'';return op||bl?`<g${op}${bl}>${r}</g>`:r};
 const ln=(a,b,c,w)=>`<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}" stroke="${esc(c)}" stroke-width="${w}" stroke-linecap="round"/>`;
 const headSz=o=>+o.hs||Math.max(3,(+o.w||.35)*5);
@@ -84,7 +84,7 @@ function R(o,ex){const p=o.p,c=o.col;if(o.sh&&(['rect','circle','arc'].includes(
  case'arc':{if(p.length<3)return '';const r=dist(p[0],p[1]),a1=angOf(sub(p[1],p[0])),a2=angOf(sub(p[2],p[0]));let sw=((a2-a1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const e=add(p[0],[r*Math.cos(a2),r*Math.sin(a2)]);return `<path d="M${pt(p[1])}A${num(r)},${num(r)} 0 ${sw>Math.PI?1:0} 1 ${pt(e)}" ${stroke(o)}/>`}
  case'pen':return o.hl?`<polyline points="${p.map(pt).join(' ')}" ${stroke(o)}/>`:rOpen(o);
  case'pline':return o.closed?`<polygon points="${p.map(pt).join(' ')}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`:rOpen(o);
- case'text':{const h=P(o.th||3.5),b=o.fc?txBox(o):null;return(b?`<rect data-bg="1" x="${num(b[0])}" y="${num(b[1])}" width="${num(b[2]-b[0])}" height="${num(b[3]-b[1])}" rx="${num(h*.18)}" fill="${esc(o.fc)}"/>`:'')+tLines(o,p[0],h)}
+ case'text':{const h=P(o.th||3.5);if(o.fs)return frameSvg(o,txFrame(o),o.fc||'none')+tLines(o,p[0],h);const b=o.fc?txBox(o):null;return(b?`<rect data-bg="1" x="${num(b[0])}" y="${num(b[1])}" width="${num(b[2]-b[0])}" height="${num(b[3]-b[1])}" rx="${num(h*.18)}" fill="${esc(o.fc)}"/>`:'')+tLines(o,p[0],h)}
  case'call':return rCall(o);
  case'dim':case'adim':return rDim(o);
  case'rad':case'dia':return rRad(o);
