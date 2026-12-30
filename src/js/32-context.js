@@ -1,7 +1,7 @@
 /* ---------- right-click menu, point editing, line conversion and splitting ---------- */
 const ctxEl=document.createElement('div');ctxEl.id='ctx';ctxEl.hidden=true;ctxEl.setAttribute('role','menu');document.body.append(ctxEl);
 let ctxAt=[0,0],ctxV=-1;
-const isLab=o=>(o.t==='bar'||o.t==='rl')&&!!o.lab;
+const isLab=o=>(o.t==='bar'||o.t==='rl')&&labOn(o);
 const canPts=o=>!o.hl&&!o.hk&&['line','arrow','rect','pline','area','bar'].includes(o.t),canSplit=o=>['line','arrow'].includes(o.t)||(['pline','pen'].includes(o.t)&&!o.closed&&!o.hl)||(o.t==='bar'&&!o.hk);
 const loopPts=o=>o.t==='area'||(o.t==='pline'&&o.closed);
 const near=(a,b,r=8)=>{const p=toS(a),q=toS(b);return Math.abs(p[0]-q[0])<r&&Math.abs(p[1]-q[1])<r};
@@ -37,10 +37,11 @@ function openCtx(e,raw){const ed=edOb();ctxAt=raw;ctxV=ed?ed.p.findIndex(v=>near
   if(o){if(tool!=='select')setTool('select');if(!sel.has(o.id)){sel.clear();sel.add(o.id)}panel();drawOv();const os=[...sel].map(byId).filter(Boolean),one=os.length===1?os[0]:null;
    if(one&&txtKey(one))h+=b('txt',one.t==='text'?'עריכת טקסט':'עריכת הערך');
    if(one&&isLab(one)){h+=b('ladd','הוסף חץ לתווית')+(one.to&&one.to.length?b('ldel','הסר חץ'):'')+(one.lp?'':b('lnl',one.nl?'הצג קו חיבור':'הסתר קו חיבור'))}
+   if(os.length&&os.every(x=>x.t==='bar'&&x.lab))h+=b('ntg',os[0].nt?'הצג תווית':'הסתר תווית')+b('nsg',os[0].ns?'ספור בטבלת הברזל':'אל תספור בטבלת הברזל');
    if(one&&hasSeg(one))h+=b('segd',one.sd?'הסתר מידות קטעים':'הצג מידות קטעים');
    if(one&&one.t==='img')h+=b('crect','גזור חלק: מלבן')+b('cfree','גזור חלק: יד חופשית')+b('lock',one.lock?'בטל נעילה':'נעל במקום');
    if(one&&canPts(one))h+=ptEd===one.id?b('vend','סיום עריכת נקודות','Esc'):b('vedit','עריכת נקודות');
-   if(one&&canPts(one))h+=b('vins','הוסף נקודה כאן');if(one&&canSplit(one))h+=b('split','חלק לשני קווים כאן');
+   if(one&&canPts(one))h+=b('vins','הוסף נקודה כאן');if(os.length===2&&os.every(x=>x.t==='dot'))h+=b('tie2','קלמרה בין שני המוטות');if(one&&one.t==='lvl')h+=one.dz?'':b('lvz','קבע כמפלס ייחוס');if(one&&canSplit(one))h+=b('split','חלק לשני קווים כאן');
    if(h)h+='<hr>';
    if(os.every(isLab)){if(os.every(x=>x.t==='bar'))h+=`<h5>${esc(tr('מיקום התווית'))}</h5>`+chips('lp',os[0].lp||'',LPS.map(([v,n])=>[v,n,LPI[v]]));h+=`<h5>${esc(tr('כיוון הטקסט'))}</h5>`+chips('la',os[0].la||'',LAS.filter(x=>x[0]!=='b'||os.every(q=>q.t==='bar')).map(([v,n])=>[v,n,LAI[v]]))}
    if(os.every(x=>EFT.includes(x.t)&&!x.hl))h+=`<h5>${esc(tr('צורת הקו'))}</h5>`+chips('sh',os[0].sh||'',SHP.map(([v,n])=>[v,n,`<svg viewBox="0 0 30 12"><path d="${CHIP[v]}"/></svg>`]));
@@ -58,7 +59,7 @@ document.addEventListener('keydown',e=>{if(!ctxEl.hidden&&e.key==='Escape'){clos
 addEventListener('blur',closeCtx);addEventListener('resize',closeCtx);svg.addEventListener('wheel',closeCtx,{passive:true});ctxEl.addEventListener('contextmenu',e=>e.preventDefault());
 /* label pictures: position against the bar, text direction */
 const LPI={'':'<svg viewBox="0 0 30 14"><path d="M1 12h28M8 12l6-7"/><path d="M15 4h12" stroke-width="3"/></svg>',on:'<svg viewBox="0 0 30 14"><path d="M1 7h6M23 7h6"/><path d="M9 7h12" stroke-width="3"/></svg>',up:'<svg viewBox="0 0 30 14"><path d="M1 11h28"/><path d="M9 5h12" stroke-width="3"/></svg>',dn:'<svg viewBox="0 0 30 14"><path d="M1 3h28"/><path d="M9 9h12" stroke-width="3"/></svg>'},LAI={'':'<svg viewBox="0 0 30 14"><path d="M7 7h16" stroke-width="3"/></svg>',v:'<svg viewBox="0 0 30 14"><path d="M15 1v12" stroke-width="3"/></svg>',b:'<svg viewBox="0 0 30 14"><path d="M3 13L25 5"/><path d="M9 6l10-3.7" stroke-width="3"/></svg>'};
-const XA={segd:o=>{if(o.sd)delete o.sd;else o.sd=true;commit()},lnl:o=>{if(o.nl)delete o.nl;else o.nl=true;commit()},vdel:()=>ptDel(ctxV),vadd:()=>ptAdd(ctxV),vend:()=>{ptEd=null;drawOv()},vedit:o=>ptMode(o),vins:o=>ptInsert(o,ctxAt),split:o=>splitAt(o,ctxAt),txt:o=>editTxt(o),
+const XA={tie2:()=>{const[a,b]=[...sel].map(byId);push(tieDots(a,b));setTool('select')},lvz:o=>setZero(o),ntg:o=>{const v=!o.nt;for(const id of sel){const x=byId(id);if(!x)continue;if(v){x.nt=true;delete x.sd}else delete x.nt}commit()},nsg:o=>{const v=!o.ns;for(const id of sel){const x=byId(id);if(!x)continue;if(v)x.ns=true;else delete x.ns}commit()},segd:o=>{if(o.sd)delete o.sd;else o.sd=true;commit()},lnl:o=>{if(o.nl)delete o.nl;else o.nl=true;commit()},vdel:()=>ptDel(ctxV),vadd:()=>ptAdd(ctxV),vend:()=>{ptEd=null;drawOv()},vedit:o=>ptMode(o),vins:o=>ptInsert(o,ctxAt),split:o=>splitAt(o,ctxAt),txt:o=>editTxt(o),
  ladd:o=>{const id=o.id;setTool('ldr');ldrId=id;toast(HINTS.ldr)},
  ldel:o=>{if(!o.to||!o.to.length)return;let k=0,b=1e18;o.to.forEach((q,i)=>{const d=segD(ctxAt,q,labG(o).L);if(d<b){b=d;k=i}});if(o.t==='rl'&&!o.nl&&segD(ctxAt,o.p[0],o.lab)<b)o.p=[o.to.shift()];else o.to.splice(k,1);if(!o.to.length)delete o.to;commit()},
  crect:o=>{CROP.sh='rect';startCrop(o.id,'cut')},cfree:o=>{CROP.sh='free';startCrop(o.id,'cut')},lock:o=>{o.lock=!o.lock;commit()},

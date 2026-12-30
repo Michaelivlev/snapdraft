@@ -1,6 +1,10 @@
 /* ---------- rendering ---------- */
 function stroke(o,w){const W=P(w??o.w??0.35);let da='';const DA={dash:[3,1.5],ldash:[8,2.5],dot:[.05,Math.max(1,(+(w??o.w)||.35)*2.6)],center:[8,1.5,1,1.5],dd:[8,1.5,1,1.5,1,1.5]}[o.lt];if(DA)da=` data-lt="${o.lt}" stroke-dasharray="${DA.map(v=>num(P(v))).join(' ')}"`;return `stroke="${esc(o.col)}" stroke-width="${W}" fill="none" stroke-linecap="round" stroke-linejoin="round"${da}`}
-const fillOf=o=>o.fill==='gray'?'#e4e4e4':o.fill==='hatch'?'url(#hatch)':o.fill==='tint'?esc(o.col)+'" fill-opacity="0.25':o.fill==='solid'?esc(o.col):'none';
+const fillOf=o=>o.fill==='gray'?'#e4e4e4':o.fill==='hatch'?'url(#hatch)':o.fill==='tint'?esc(o.fc||o.col)+'" fill-opacity="0.25':o.fill==='solid'?esc(o.fc||o.col):'none';
+/* o.fc = fill colour (empty: like the line), on a text it is the colour behind the words. o.nt = a bar without its label */
+const labOn=o=>!!o.lab&&!o.nt;
+const txW=(()=>{let g=null;return(s,h)=>{g=g||document.createElement('canvas').getContext('2d');g.font='100px "Segoe UI",Arial,sans-serif';return g.measureText(s).width*h/100}})();
+function txBox(o){const h=P(o.th||3.5),l=String(o.s).split('\n'),w=Math.max(...l.map(x=>txW(x,h)))/2+h*.35,[x,y]=o.p[0];return[x-w,y-h*1.08,x+w,y+(l.length-1)*h*1.25+h*.42]}
 const RG=(o,ex)=>{const r=R(o,ex);if(o.t==='img')return r;const op=o.op!=null&&+o.op<1?` opacity="${+o.op}"`:'',bl=o.hl?' style="mix-blend-mode:multiply"':'';return op||bl?`<g${op}${bl}>${r}</g>`:r};
 const ln=(a,b,c,w)=>`<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}" stroke="${esc(c)}" stroke-width="${w}" stroke-linecap="round"/>`;
 const headSz=o=>+o.hs||Math.max(3,(+o.w||.35)*5);
@@ -56,7 +60,7 @@ function labG(o){const a=anchorOf(o),att=o.t==='bar'&&!!o.lp,tk=(+o.th||2.5)/2.5
 /* length of every side of a bent bar (o.sd): written along the side, on the outer face of the bend.
    It moves to the inner face when the bar label is already there. Hooks are left out; a stirrup shows each size once */
 const hasSeg=o=>o.t==='bar'&&o.p.length-2*(o.hk||0)>2;
-function segDims(o){if(!o.sd||!hasSeg(o))return[];const k=o.hk||0,n=o.p.length-k,g=o.lab?labG(o):null,gi=g?anSeg(o)[0]:-1,h=P(+o.th||2.5),seen=[],out=[];
+function segDims(o){if(!o.sd||!hasSeg(o))return[];const k=o.hk||0,n=o.p.length-k,g=labOn(o)?labG(o):null,gi=g?anSeg(o)[0]:-1,h=P(+o.th||2.5),seen=[],out=[];
  for(let i=1+k;i<n;i++){const a=o.p[i-1],b=o.p[i],L=dist(a,b),s=String(Math.round(L/10));if(L<5||(k&&seen.includes(s)))continue;seen.push(s);
   const u=nrm(sub(b,a)),m=mul(add(a,b),.5);let v=perp(u),q=0;if(i-2>=k)q+=dot(sub(o.p[i-2],a),v);if(i+1<n)q+=dot(sub(o.p[i+1],b),v);
   if(q>1e-6||(Math.abs(q)<=1e-6&&(v[1]>1e-6||(Math.abs(v[1])<=1e-6&&v[0]>0))))v=mul(v,-1);
@@ -74,19 +78,19 @@ function rLab(o){const g=labG(o),c=o.col;let s='',b='';
  return s+(g.ang?`<g transform="rotate(${num(g.ang)} ${num(g.L[0])} ${num(g.L[1])})" data-rot="${num(g.ang)},${num(g.L[0])},${num(g.L[1])}">${b}</g>`:b)}
 function R(o,ex){const p=o.p,c=o.col;if(o.sh&&(['rect','circle','arc'].includes(o.t)||(o.t==='pline'&&o.closed))&&(o.t!=='arc'||p.length>2)){const g=outline(o);return `<path d="${effPath(o,g)}" ${g.closed?stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`):stroke(o)}/>`}switch(o.t){
  case'line':case'arrow':return rOpen(o);
- case'area':{const A=shoe(p),cc=centroid(p),h=P(o.th||2.5);return `<polygon points="${p.map(pt).join(' ')}" fill="${esc(o.col)}" fill-opacity="${o.fo??.2}" ${stroke(o).replace(' fill="none"','')}/>`+(o.sl!==false?tx(cc,o.tx||areaTxt(A,o),h,0,o.col,'middle',' dominant-baseline="central" direction="ltr" font-weight="600"'):'')}
+ case'area':{const A=shoe(p),cc=centroid(p),h=P(o.th||2.5);return `<polygon points="${p.map(pt).join(' ')}" fill="${esc(o.fc||o.col)}" fill-opacity="${o.fo??.2}" ${stroke(o).replace(' fill="none"','')}/>`+(o.sl!==false?tx(cc,o.tx||areaTxt(A,o),h,0,o.col,'middle',' dominant-baseline="central" direction="ltr" font-weight="600"'):'')}
  case'rect':{const x=Math.min(p[0][0],p[1][0]),y=Math.min(p[0][1],p[1][1]);return `<rect x="${num(x)}" y="${num(y)}" width="${num(Math.abs(p[1][0]-p[0][0]))}" height="${num(Math.abs(p[1][1]-p[0][1]))}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`}
  case'circle':return `<circle cx="${num(p[0][0])}" cy="${num(p[0][1])}" r="${num(dist(p[0],p[1]))}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`;
  case'arc':{if(p.length<3)return '';const r=dist(p[0],p[1]),a1=angOf(sub(p[1],p[0])),a2=angOf(sub(p[2],p[0]));let sw=((a2-a1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const e=add(p[0],[r*Math.cos(a2),r*Math.sin(a2)]);return `<path d="M${pt(p[1])}A${num(r)},${num(r)} 0 ${sw>Math.PI?1:0} 1 ${pt(e)}" ${stroke(o)}/>`}
  case'pen':return o.hl?`<polyline points="${p.map(pt).join(' ')}" ${stroke(o)}/>`:rOpen(o);
  case'pline':return o.closed?`<polygon points="${p.map(pt).join(' ')}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`:rOpen(o);
- case'text':{const h=P(o.th||3.5);return String(o.s).split('\n').map((l,i)=>tx([p[0][0],p[0][1]+i*h*1.25],l,h,0,c)).join('')}
+ case'text':{const h=P(o.th||3.5),b=o.fc?txBox(o):null;return(b?`<rect data-bg="1" x="${num(b[0])}" y="${num(b[1])}" width="${num(b[2]-b[0])}" height="${num(b[3]-b[1])}" rx="${num(h*.18)}" fill="${esc(o.fc)}"/>`:'')+String(o.s).split('\n').map((l,i)=>tx([p[0][0],p[0][1]+i*h*1.25],l,h,0,c)).join('')}
  case'dim':case'adim':return rDim(o);
  case'rad':case'dia':return rRad(o);
  case'ang':return rAng(o);
  case'lvl':return rLvl(o);
  case'dot':return `<circle cx="${num(p[0][0])}" cy="${num(p[0][1])}" r="${o.d/2}" fill="${esc(c)}"/>`;
- case'bar':return `<polyline points="${p.map(pt).join(' ')}" stroke="${esc(c)}" stroke-width="${o.dw?P(o.dw):o.d}" fill="none" stroke-linejoin="round" stroke-linecap="round"${(/ data-lt.*$/.exec(stroke(o))||[''])[0]}/>`+rSeg(o)+(o.lab?rLab(o):'');
+ case'bar':return `<polyline points="${p.map(pt).join(' ')}" stroke="${esc(c)}" stroke-width="${o.dw?P(o.dw):o.d}" fill="none" stroke-linejoin="round" stroke-linecap="round"${(/ data-lt.*$/.exec(stroke(o))||[''])[0]}/>`+rSeg(o)+(labOn(o)?rLab(o):'');
  case'rl':return rLab(o);
  case'prof':return rProf(o);
  case'note':return `<circle cx="${num(p[0][0])}" cy="${num(p[0][1])}" r="${P(3)}" fill="${esc(c)}" stroke="#fff" stroke-width="${P(.35)}"/>`+tx(p[0],String(o.mk||''),P(3.2),0,'#ffffff','middle',' dominant-baseline="central" font-weight="700"');

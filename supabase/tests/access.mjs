@@ -99,5 +99,23 @@ ok('a reset code sets a new password', (await join({ code, password: PW + '2' })
 /* somebody took the invited address first with a direct sign-up */
 await anon.auth.signUp({ email: em('late'), password: 'Attacker-1' }); const li = await inv('late', S, true)
 ok('an address taken before the invite still belongs to the invited', (await join({ code: li.code, name: 'late', password: PW })).s === 200 && !(await login('late')).err && (await login('late', 'Attacker-1')).err)
+/* requests for access: only a line in the admin's list */
+sql('delete from requests'); const ask = (x, m = {}) => join({ ask: true, email: em(x), name: 'Req ' + x, note: 'why', ...m })
+ok('a request is taken', (await ask('req1')).ok); ok('the same answer for a known email', JSON.stringify(await ask('ann')) === JSON.stringify(await ask('req1')))
+ok('a robot is ignored', (await ask('bot', { site: 'x' })).ok && sql(`select count(*) from requests where email='${em('bot')}'`) === '0')
+ok('a request needs a name and an email', (await ask('n', { name: ' ' })).error === 'name' && (await join({ ask: true, email: 'nope', name: 'x' })).error === 'email')
+ok('a request opens nothing', !(await login('req1')).uid)
+await ask('req2'); ok('too many from one place are stopped', (await ask('req3')).error === 'many')
+sql(`insert into requests(email,name,src) select 'f'||g||'@example.com','x','s'||g from generate_series(1,17) g`); ok('too many in an hour are stopped', sql(`select request_add('zz@example.com','z','','other')`) === 'many')
+sql(`update requests set created_at=now()-interval '2 hours'`); ok('and later taken again', sql(`select request_add('zz@example.com','z','','other')`) === 'ok')
+sql(`update requests set created_at=now()-interval '61 days' where email='zz@example.com'`); sql(`select request_add('zy@example.com','z','','other2')`); ok('old requests are erased', sql(`select count(*) from requests where email='zz@example.com'`) === '0')
+for (const [who, c] of [['anonymous', anon], ['stranger', spy], ['editor', await login('ann', PW + '2')]]) {
+  ok(`${who} cannot read requests`, denied(await c.from('requests').select())); ok(`${who} cannot write requests directly`, denied(await c.from('requests').insert({ email: 'a@b.cc', name: 'x', src: 'x' }).select()))
+  ok(`${who} cannot call the request functions`, (await c.rpc('request_add', { p_email: 'a@b.cc', p_name: 'x', p_note: '', p_src: 'q' })).error && (await c.rpc('admin_request_done', { p_id: randomUUID() })).error)
+}
+ok('the admin cannot read the table directly either', denied(await boss.from('requests').select()))
+const ppl = (await boss.rpc('admin_people')).data, q1 = ppl.requests.find(q => q.email === em('req1'))
+ok('the admin gets requests, sessions, members', q1?.note === 'why' && !('src' in q1) && ppl.sessions.some(s => s.id === S) && ppl.members.some(m => m.user === A.uid && m.session === S && m.edit), JSON.stringify(q1))
+ok('the admin dismisses a request', !(await boss.rpc('admin_request_done', { p_id: q1.id })).error && sql(`select count(*) from requests where email='${em('req1')}'`) === '0'); sql('delete from requests')
 await boss.from('sessions').delete().eq('id', S); ok('deleting a session deletes its comments', sql(`select count(*) from marks where session_id='${S}'`) === '0')
 console.log(`${n - bad}/${n} passed`); process.exit(bad ? 1 : 0)

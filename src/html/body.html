@@ -18,10 +18,10 @@
    <div class="mn"><button class="mt" aria-haspopup="true">טבלאות</button><div class="dd" role="menu">
     <button id="mSched">טבלת ברזל ורשימת פלדה</button></div></div>
    <div class="mn"><button class="mt" aria-haspopup="true">תמיכה</button><div class="dd" role="menu">
-    <button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mDon">תמיכה בפרויקט ♥</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
+    <button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
   </nav>
   <span style="flex:1"></span><button class="hb" id="bLang" title="Language / שפה" data-nt>English</button>
-  <input type="file" id="file" accept=".json,.pdf,application/pdf,image/*" hidden>
+  <input type="file" id="file" accept=".json,.pdf,application/pdf,image/*" multiple hidden>
 </header>
 <div id="tbar" role="toolbar" aria-label="כלים">
   <button class="gb" id="bCap" hidden title="צילום מסך"><span class="cap"></span>צילום <span class="dn">▾</span></button>
@@ -51,17 +51,13 @@
 <footer><span id="xy">X 0 · Y 0</span><span>קנ"מ <b id="scl">1:10</b></span><span>זום <b id="zm">100%</b></span><button class="hb" id="rbt" title="טבלת ברזל וכיפוף" style="height:24px;padding:0 6px"></button><span id="hint" class="hide"></span></footer>
 <div id="toast" role="status"></div>
 <div id="pgPop" hidden role="dialog" aria-label="דף וקנה מידה"><h4>דף וקנה מידה</h4><label>גודל דף<select id="ppPage"><option value="A4">A4</option><option value="A3">A3</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option><option value="custom">מידה חופשית</option><option value="auto">אוטומטי לפי השרטוט</option></select></label><div class="two" id="ppCust"><label>רוחב (מ"מ)<input id="ppW" type="number" min="50"></label><label>גובה (מ"מ)<input id="ppH" type="number" min="50"></label></div><label id="ppOr">כיוון<select id="ppOrient"><option value="land">לרוחב</option><option value="port">לאורך</option></select></label><label>קנה מידה<span class="sc"><select id="ppN"></select><input id="ppNc" type="number" min="1" step="any" dir="ltr" title="קנה מידה אחר: הקלד את המספר שאחרי 1:"></span></label></div>
-<dialog id="supDlg"><form method="dialog" id="fbForm"><h3>תמיכה ומשוב</h3>
-<h4>שליחת משוב</h4>
+<dialog id="supDlg"><form method="dialog" id="fbForm"><h3>שליחת משוב</h3>
 <div class="fbt" role="radiogroup" aria-label="סוג"><label><input type="radio" name="fbType" value="bug" checked>באג</label><label><input type="radio" name="fbType" value="idea">רעיון</label><label><input type="radio" name="fbType" value="question">שאלה</label></div>
 <textarea id="fbText" rows="5" placeholder="מה קרה, או מה היית רוצה שיהיה בתוכנה?" dir="auto"></textarea>
 <div class="f"><label for="fbMail">מייל לתשובה</label><input id="fbMail" type="email" dir="ltr" placeholder="לא חובה"></div>
 <label class="chk"><input id="fbImg" type="checkbox" checked> להעתיק את השרטוט הנוכחי כתמונה (מדביקים במייל עם Ctrl+V)</label>
 <div class="acts"><button type="button" id="fbSend" class="pri">שלח במייל</button><button type="button" id="fbGmail">שלח דרך Gmail</button><button type="button" id="fbCopy">העתק טקסט</button></div>
 <p class="note">המשוב נשלח אל <span dir="ltr" id="fbTo"></span>. "שלח במייל" פותח את תוכנת המייל במחשב, "שלח דרך Gmail" פותח את Gmail בדפדפן.</p>
-<h4>תמיכה בפרויקט</h4>
-<p class="note" style="margin-top:0">SnapDraft חינמית. אם היא חוסכת לך זמן, אפשר לתמוך בפיתוח שלה.</p>
-<div class="acts"><button type="button" id="donBtn" class="don">♥ תרומה ב-PayPal</button></div>
 <div class="acts" style="justify-content:space-between;align-items:center;margin-top:18px"><span class="note" style="margin:0">גרסה <span class="ver"></span></span><button value="x">סגור</button></div>
 </form></dialog>
 <div id="capMenu" hidden><button data-m="region">צילום אזור <kbd data-kb="hkRegion">Ctrl+Alt+A</kbd></button><button data-m="window">צילום חלון <kbd data-kb="hkWindow">Ctrl+Alt+W</kbd></button><button data-m="full">מסך מלא <kbd data-kb="hkFull">Ctrl+Alt+F</kbd></button><button data-m="scroll">צילום גלילה <kbd data-kb="hkScroll">Ctrl+Alt+S</kbd></button><button data-m="region" data-d="3">אזור בעוד 3 שניות</button><button data-m="region" data-d="5">אזור בעוד 5 שניות</button><hr><button data-m="set">הגדרות צילום…</button></div>

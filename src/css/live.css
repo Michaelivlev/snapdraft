@@ -12,3 +12,13 @@
 .lvr .tx{flex:1;min-width:0}.lvr .tx b{display:block;font-weight:600;overflow-wrap:anywhere}.lvr .tx small{display:block;font-size:13px;color:var(--mut);overflow-wrap:anywhere}.lvr button,.lvr select{flex:none}#lvDlg button.hb{border:1px solid var(--ln);border-radius:7px;background:var(--bg);min-height:32px;padding:0 11px;color:var(--ink);cursor:pointer}#lvDlg button.dng{color:var(--rd)}#lvDlg .lvr select{height:32px;padding:0 6px}
 .lvad{display:flex;flex-wrap:wrap;gap:8px}.lvad input{flex:1 1 190px;min-width:0}
 .lvk{margin:10px 0;padding:11px 12px;border:1px solid var(--ln2);border-radius:8px;background:var(--pan)}.lvk p{margin:0 0 8px}.lvk div{display:flex;gap:8px}.lvk input{flex:1;min-width:0;direction:ltr}
+#lvF .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}#lvDlg a.hb,#lvAdm a.hb{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+/* people tab, only for the admin (js/51-people.js): takes the place of the sheet */
+#lvAdm{grid-column:1/-1;grid-row:1;z-index:5;margin:6px;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:9px;color:var(--ink)}#lvAdm[hidden]{display:none}
+.ppw{max-width:1080px;margin:0 auto;padding:18px 22px 40px}.ppw h3{margin:26px 0 10px;font-size:17px}.ppw h3:first-child{margin-top:4px}
+#lvAdm .hb{min-height:32px;padding:0 11px;border:1px solid var(--ln);border-radius:7px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}#lvAdm .hb:hover{border-color:var(--ln2);background:var(--hov)}#lvAdm .hb.pri{background:var(--rd);border-color:var(--rd);color:#fff;font-weight:600}#lvAdm .hb.pri:hover{background:var(--rdh)}#lvAdm .hb.dng,#lvAdm .bl{color:var(--rd)}
+#lvAdm select,#lvAdm input{box-sizing:border-box;height:34px;max-width:230px;padding:0 8px;border:1px solid var(--ln2);border-radius:7px;background:#fff;color:var(--ink);font:inherit}#lvAdm .lvad input{max-width:none}#lvAdm .lvk{background:#fff}#lvAdm .lvk input{max-width:none}
+#lvAdm .er{padding:8px 11px;border-radius:7px;background:var(--rdl);color:#8c1f10}#lvAdm .lvr{flex-wrap:wrap;padding:8px 0}#lvAdm .lvr .tx{flex:1 1 210px}.lvr .nt{display:block;margin-top:3px;overflow-wrap:anywhere}
+.ppr{align-items:flex-start!important}.pps{flex:2 1 380px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.pps>div{display:flex;gap:8px;align-items:center;width:100%}.pps>div>span{flex:1;min-width:0;overflow-wrap:anywhere}.ppb{display:flex;gap:8px}
+@media(max-width:760px){.ppw{padding:12px 12px 30px}.lvk div{flex-wrap:wrap}}
+html:not([lang=en]) #lvAdm{direction:rtl}body.ppo #ribBody{justify-content:flex-start}body.ppo #ribBody .rgp{flex:none}

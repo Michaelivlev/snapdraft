@@ -23,10 +23,12 @@ function dressPanel(){const os=[...sel].map(byId).filter(Boolean),T=os.length===
  if(c){const s=c.querySelector('.sw'),d=el(`<details class="cdd"><summary aria-label="${esc(tr('צבע'))}"><i style="background:${esc(src.col||'#000')}"></i></summary></details>`);s.replaceWith(d);d.append(s);top.append(c)}
  if(w)top.append(w);
  if(l){const s=l.querySelector('select'),d=el('<div class="lsw"></div>');s.replaceWith(d);d.append(s);d.insertAdjacentHTML('beforeend',LSVG(src.lt||'solid'));top.append(l)}
+ /* fill: always on top, next to the line colour */
+ for(const q of['[data-k="fill"]','.fsw'])if(row(q))top.append(row(q));
  /* rebar */
  if(shp||rb){let d=row('[data-k="d"]'),s=row('[data-k="s"]');
   if(shp){d=el(fld(tr('קוטר'),sl('d',src.d,DIAS.map(x=>[x,'Ø'+x]))));s=el(fld(tr('פסיעה (ס"מ)'),inp('s',src.s||'','number',`min="0" step="1" placeholder="${esc(tr('ללא'))}"`)))}
-  const b=document.createElement('section');b.className='qrb';if(shp)b.append(el(`<h4>${icn('mesh')}${esc(RT('ברזל זיון'))}<span class="asv">${asTxt(src.d,src.s)}</span></h4>`));for(const k of['stB','stH','tiL','tiD'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));if(d)b.append(d);if(s){b.append(s);b.insertAdjacentHTML('beforeend',barStrip(src.d,src.s))}for(const k of['sd','lp','la','nl'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));top.append(b)}
+  const b=document.createElement('section');b.className='qrb';if(shp)b.append(el(`<h4>${icn('mesh')}${esc(RT('ברזל זיון'))}<span class="asv">${asTxt(src.d,src.s)}</span></h4>`));for(const k of['stB','stH','tiL','tiD'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));if(d)b.append(d);if(s){b.append(s);b.insertAdjacentHTML('beforeend',barStrip(src.d,src.s))}for(const k of['nt','ns','sd','lp','la','nl'])if(row(`[data-k="${k}"]`))b.append(row(`[data-k="${k}"]`));top.append(b)}
  const rest=[...panelEl.childNodes];adv.open=shp?advOpen:true;adv.innerHTML=`<summary>${esc(RT('אפשרויות מתקדמות'))}</summary>`;adv.append(...rest);
  if(shp)adv.addEventListener('toggle',()=>{advOpen=adv.open});
  panelEl.replaceChildren(top);if(adv.childNodes.length>1)panelEl.append(adv);if(I18N)trTree(panelEl)}
@@ -34,6 +36,7 @@ function dressPanel(){const os=[...sel].map(byId).filter(Boolean),T=os.length===
 panelEl.addEventListener('click',e=>{if(e.target.closest('[data-qm]')){moreSh=!moreSh;panel()}});
 panelEl.addEventListener('input',e=>{const k=e.target.dataset.k,o=[...sel].map(byId).find(Boolean)||defs;
  if(k==='lt'){const v=panelEl.querySelector('.lsv');if(v)v.outerHTML=LSVG(e.target.value)}
+ if(k==='fc'){const f=panelEl.querySelector('[data-k="fill"]');if(f&&o.fill)f.value=o.fill}
  if(k==='col'){const i=panelEl.querySelector('.cdd i');if(i)i.style.background=e.target.value}
  if(k==='d'||k==='s'){const q=panelEl.querySelector('.qrb');if(q){const b=q.querySelector('.bst');if(b)b.remove();q.insertAdjacentHTML('beforeend',barStrip(o.d,o.s));const a=q.querySelector('.asv');if(a)a.innerHTML=asTxt(o.d,o.s)}}});
 document.addEventListener('pointerdown',e=>{const d=panelEl.querySelector('.cdd[open]');if(d&&!d.contains(e.target))d.open=false});

@@ -13,13 +13,13 @@ document.addEventListener('keydown',e=>{const k=keyOf(e),c=e.ctrlKey||e.metaKey,
  if(c&&k==='d'){e.preventDefault();dup();return}
  if(c)return;
  if(e.key===' '){space=true;svg.classList.add('pan');e.preventDefault();return}
- if(e.key==='Escape'){if(ptEd){ptEd=null;drawOv();return}if((tool==='crop'||tool==='cropshape')&&!pts.length){cropId=null;setTool('select');return}if(pts.length){pts=[];drawTmp()}else{sel.clear();setTool('select')}panel();drawOv();return}
+ if(e.key==='Escape'){tieA=null;if(ptEd){ptEd=null;drawOv();return}if((tool==='crop'||tool==='cropshape')&&!pts.length){cropId=null;setTool('select');return}if(pts.length){pts=[];drawTmp()}else{sel.clear();setTool('select')}panel();drawOv();return}
  if(e.key==='Enter'&&MULTI[tool]){finishBar();return}
  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();if(!ptDel())delSel();return}
  if(k==='f'){fit();return}if(k==='g'){doc.set.gridOn=!doc.set.gridOn;applyView();panel();return}
  if(KEYS[k])setTool(KEYS[k])});
 document.addEventListener('keyup',e=>{if(e.key===' '){space=false;svg.classList.toggle('pan',tool==='pan')}});
-document.addEventListener('paste',e=>{if(typing(e.target)||document.querySelector('dialog[open]'))return;const own=e.clipboardData?.getData(CLIPT);if(own){e.preventDefault();pasteObjs(own);return}const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();readFile(it.getAsFile());return}if(clip){e.preventDefault();pasteObjs(clip)}});
+document.addEventListener('paste',e=>{if(typing(e.target)||document.querySelector('dialog[open]'))return;const own=e.clipboardData?.getData(CLIPT);if(own){e.preventDefault();pasteObjs(own);return}const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();readFile(it.getAsFile());clipSeen();return}if(clip){e.preventDefault();pasteObjs(clip)}});
 /* copy / cut: our own clipboard type, so objects can also move to another SnapDraft tab, with their images */
 const CLIPT='application/x-snapdraft';
 const packSel=()=>{const os=[...sel].map(byId).filter(Boolean),as={};os.forEach(o=>{if(o.a&&doc.assets[o.a])as[o.a]=doc.assets[o.a]});return JSON.stringify({os,as})};
@@ -29,5 +29,5 @@ document.addEventListener('copy',e=>onCopy(e));document.addEventListener('cut',e
 function copySel(cut){if(!sel.size)return;getSelection().removeAllRanges();const own=packSel(),n=doc.objs.length;clip=null;try{document.execCommand(cut?'cut':'copy')}catch(_){}if(clip===null){clip=own;if(cut&&doc.objs.length===n)delSel();toast(cut?'נגזר':'הועתק')}}
 function pasteObjs(json,keep){let D;try{D=JSON.parse(json)}catch(_){return}const os=D.os||[],off=P(5);for(const k in D.as||{})if(!doc.assets[k]&&/^data:image\//.test(D.as[k])){doc.assets[k]=D.as[k];mkBlob(k)}sel.clear();for(const o of os){if(!o||!o.t||!Array.isArray(o.p))continue;cleanObj(o);o.id=nid();mapPts(o,q=>add(q,[off,off]));if(o.mk&&o.t!=='dot')o.mk=String(nextMk());doc.objs.push(o);sel.add(o.id)}if(!keep)clip=JSON.stringify({os,as:D.as});commit()}
 function dup(){if(sel.size)pasteObjs(packSel(),true)}
-wrap.addEventListener('dragover',e=>e.preventDefault());wrap.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)readFile(f)});
+wrap.addEventListener('dragover',e=>e.preventDefault());wrap.addEventListener('drop',e=>{e.preventDefault();dropFiles(e.dataTransfer)});
 

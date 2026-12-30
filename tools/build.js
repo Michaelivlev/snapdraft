@@ -6,6 +6,7 @@
    node tools/build.js --preview FILE   design preview with demo drawings and separate storage (not shipped)
    node tools/build.js --libs    pack pdf.js + pdf-lib into pdf-libs.js (needed next to index.html for PDF mode)
                                  and supabase-js into live-libs.js (live sessions)
+   node tools/build.js --ocr     pack Tesseract + heb/eng data into ocr-libs.js (needed next to index.html for text recognition)
    node tools/build.js --single FILE   index.html with pdf-libs.js and live-libs.js inside it, one file to send for review
    Each "<!--@include path-->" line in src/index.html is replaced by that file (path relative to src/). */
 const fs=require('fs'),path=require('path');
@@ -49,6 +50,19 @@ if(args.includes('--libs')){
   console.log('wrote live-libs.js ('+lv.length+' chars)');
   process.exit(0);
 }
+/* text recognition: Tesseract + Hebrew and English data, loaded only on the first use (js/42-ocr.js) */
+if(args.includes('--ocr')){
+  const nm=p=>path.join(__dirname,'node_modules',p),z=p=>require('zlib').gzipSync(fs.readFileSync(nm(p)),{level:9}).toString('base64'),b=p=>fs.readFileSync(nm(p)).toString('base64');
+  const v=p=>JSON.parse(fs.readFileSync(nm(p+'/package.json'))).version;
+  /* tesseract.js 7.0.0: when languages are given as {code,data}, the engine is started with the data instead of the code */
+  const bad='"string"==typeof t?t:t.data})).join("+")',src=fs.readFileSync(nm('tesseract.js/dist/worker.min.js'),'utf8');
+  if(src.split(bad).length!==2)throw new Error('tesseract.js worker changed: check the language code fix in tools/build.js');
+  const worker=src.replace(bad,bad.replace('t.data','t.code')),pack=x=>require('zlib').gzipSync(x,{level:9}).toString('base64');
+  const js='/* tesseract.js '+v('tesseract.js')+', tesseract.js-core '+v('tesseract.js-core')+' and Tesseract language data heb, eng (Apache-2.0), packed by tools/build.js --ocr */\nwindow.SDOCR='+JSON.stringify({main:z('tesseract.js/dist/tesseract.min.js'),worker:pack(worker),core:z('tesseract.js-core/tesseract-core-simd-lstm.wasm.js'),heb:b('@tesseract.js-data/heb/4.0.0_best_int/heb.traineddata.gz'),eng:b('@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz')})+';\n';
+  fs.writeFileSync(path.join(ROOT,'ocr-libs.js'),js);
+  console.log('wrote ocr-libs.js ('+js.length+' chars)');
+  process.exit(0);
+}
 const si=args.indexOf('--single');
 if(si>=0){
   const f=args[si+1];
@@ -84,4 +98,11 @@ if(args.includes('--obf')){
   const html=out.replace(re,()=>'<script>'+code+'</script>');
   fs.writeFileSync(path.join(ROOT,'index.html'),html);
   console.log('wrote index.html (obfuscated, '+html.length+' chars)');
+  /* security headers of the web site. The only inline script that may run is this exact build, by its hash,
+     so _headers must always be deployed together with the index.html it was built with */
+  const sha=require('crypto').createHash('sha256').update(code,'utf8').digest('base64');
+  const LIVE=/LV_URL='https:\/\/([a-z0-9.-]+)'/.exec(out)[1]; // the server of the live sessions
+  const csp=["default-src 'none'","script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-"+sha+"'","worker-src blob:","style-src 'unsafe-inline'","img-src 'self' data: blob:","font-src data: blob:","connect-src 'self' data: blob: https://"+LIVE+" wss://"+LIVE,"frame-src 'self'","base-uri 'none'","form-action 'none'","object-src 'none'","frame-ancestors 'none'"].join('; ');
+  fs.writeFileSync(path.join(ROOT,'_headers'),['/*','  Content-Security-Policy: '+csp,'  X-Frame-Options: DENY','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',''].join('\n'));
+  console.log('wrote _headers (site security headers for this build)');
 }
