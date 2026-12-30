@@ -11,7 +11,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 
 // clipMode: 'open' = take copied images only while the SnapDraft window is open on screen (default),
 // 'always' = every copied image anywhere, 'off' = never (Ctrl+V inside the app still works)
-const DEF = { hkRegion: 'Ctrl+Alt+A', hkFull: 'Ctrl+Alt+F', hkWindow: 'Ctrl+Alt+W', hkScroll: 'Ctrl+Alt+S', clipMode: 'open', closeQuits: false, autostart: true, newDoc: true, hkv: 2, lang: 'he' };
+const DEF = { hkRegion: 'Ctrl+Alt+A', hkFull: 'Ctrl+Alt+F', hkWindow: 'Ctrl+Alt+W', hkScroll: 'Ctrl+Alt+S', clipMode: 'open', askScreen: true, closeQuits: false, autostart: true, newDoc: true, hkv: 2, lang: 'he' };
 const EN = { 'צילום אזור': 'Region capture', 'צילום חלון': 'Window capture', 'צילום מסך מלא': 'Full screen capture', 'צילום גלילה': 'Scrolling capture', 'צילום אזור בעוד 5 שניות': 'Region in 5 seconds', 'פתח את SnapDraft': 'Open SnapDraft', 'הגדרות צילום': 'Capture settings', 'יציאה': 'Quit' };
 const T = s => S.lang === 'en' ? EN[s] || s : s;
 const OLD_HK = { hkRegion: 'PrintScreen', hkFull: 'Shift+PrintScreen', hkWindow: 'Ctrl+PrintScreen', hkScroll: 'Ctrl+Shift+PrintScreen' };
@@ -83,6 +83,22 @@ async function grabDisplay(d) {
   return s.thumbnail;
 }
 
+// several screens: show them all first and let the user choose one (Enter = the screen with the mouse, digits = by number)
+async function pickScreen() {
+  const all = screen.getAllDisplays(), cur = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+  if (all.length < 2 || !S.askScreen) return cur;
+  const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 900, height: 600 } }), main = screen.getPrimaryDisplay().id;
+  const ds = [...all].sort((a, b) => a.bounds.x - b.bounds.x || a.bounds.y - b.bounds.y);
+  const list = ds.map((d, i) => {
+    const s = srcs.find(x => String(x.display_id) === String(d.id)) || (srcs.length === all.length ? srcs[all.indexOf(d)] : null);
+    return { n: i + 1, size: Math.round(d.size.width * d.scaleFactor) + ' × ' + Math.round(d.size.height * d.scaleFactor), main: d.id === main, cur: d.id === cur.id, img: s && !s.thumbnail.isEmpty() ? s.thumbnail.toDataURL() : '' };
+  });
+  const i = await overlay(cur, { mode: 'screens', list });
+  if (!Number.isInteger(i) || !ds[i]) return null;
+  await wait(200);
+  return ds[i];
+}
+
 function overlay(d, data) {
   return new Promise(res => {
     let settled = false;
@@ -109,8 +125,10 @@ async function capture(mode = 'region', delay = 0) {
   const wasShown = win && win.isVisible();
   try {
     if (wasShown) win.hide();
-    await wait(delay * 1000 + 250);
-    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    await wait(250);
+    const d = mode === 'window' ? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()) : await pickScreen();
+    if (!d) { if (wasShown) showWin(); return; }
+    if (delay) await wait(delay * 1000);
     let r = null;
     if (mode === 'window') {
       const srcs = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 2560, height: 1600 } });
@@ -160,14 +178,50 @@ async function grabRect(d, rect) {
   for (let r = 0; r < h; r++) bmp.copy(out, r * w * 4, ((y + r) * sz.width + x) * 4, ((y + r) * sz.width + x + w) * 4);
   return { w, h, buf: out };
 }
+// one live video of the screen in a hidden window; the frames are joined there in a worker (grab.html).
+// Before 0.14.0 every frame was a new full picture of all the screens, joined in the main process: slow, and the buttons got stuck.
+async function startGrab(d, rect, onSt) {
+  const srcs = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+  const src = srcs.find(x => String(x.display_id) === String(d.id)) || (srcs.length === 1 ? srcs[0] : null);
+  if (!src) return null;
+  // its own session: only this window may take a screen, and only the one that was chosen
+  const ses = session.fromPartition('grab');
+  const w = new BrowserWindow({ show: false, width: 300, height: 200, skipTaskbar: true, webPreferences: { session: ses, preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+  const mine = wc => !!wc && !w.isDestroyed() && wc === w.webContents, okP = p => p === 'display-capture' || p === 'media';
+  ses.webRequest.onBeforeRequest((q, cb) => cb({ cancel: /^(https?|wss?|ftp):/i.test(q.url) || (/^file:/i.test(q.url) && !ownFile(q.url)) }));
+  ses.setPermissionRequestHandler((wc, p, cb) => cb(mine(wc) && okP(p)));
+  ses.setPermissionCheckHandler((wc, p) => mine(wc) && okP(p));
+  ses.setDisplayMediaRequestHandler((q, cb) => cb({ video: src }));
+  let first, last;
+  const started = new Promise(r => { first = r; }), result = new Promise(r => { last = r; });
+  const h = (e, m) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || !m) return;
+    if (m.t === 'st') { first(true); onSt(m); } else if (m.t === 'res') last(m); else if (m.t === 'err') { first(false); last(null); onSt({ err: true }); }
+  };
+  ipcMain.on('ov:done', h);
+  w.on('closed', () => { ipcMain.removeListener('ov:done', h); first(false); last(null); });
+  const g = {
+    close: () => { if (!w.isDestroyed()) w.destroy(); },
+    end: () => { if (w.isDestroyed()) return null; w.webContents.executeJavaScript('end()').catch(() => last(null)); return Promise.race([result, wait(60000).then(() => null)]); }
+  };
+  try {
+    await w.loadFile(path.join(__dirname, 'grab.html'));
+    // "true" counts as a user click, which taking a screen needs
+    w.webContents.executeJavaScript(`go(${JSON.stringify({ x: +rect.x, y: +rect.y, w: +rect.w, h: +rect.h, W: d.bounds.width })})`, true).catch(() => first(false));
+    if (await Promise.race([started, wait(6000).then(() => false)])) return g;
+  } catch (e) {}
+  g.close(); return null;
+}
 async function scrollCapture(delay = 0) {
   if (busy) return; busy = true;
   const wasShown = win && win.isVisible();
-  let bar = null, border = null;
+  let bar = null, border = null, gr = null;
   try {
     if (wasShown) win.hide();
-    await wait(delay * 1000 + 250);
-    const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    await wait(250);
+    const d = await pickScreen();
+    if (!d) { if (wasShown) showWin(); return; }
+    if (delay) await wait(delay * 1000);
     const shot = await grabDisplay(d);
     const rect = await overlay(d, { mode: 'region', pick: true, img: shot.toDataURL(), tip: 'צילום גלילה: סמן את האזור שנגלל · Esc לביטול' });
     if (!rect || rect.w < 20 || rect.h < 20) { if (wasShown) showWin(); return; }
@@ -189,28 +243,49 @@ async function scrollCapture(delay = 0) {
     bar = helperWin({ x: Math.round(Math.min(Math.max(abs.x, B.x), B.x + B.width - bw)), y: Math.round(below ? abs.y + abs.h + 10 : Math.max(B.y, abs.y - bh - 10)), width: bw, height: bh },
       { mode: 'bar', canAuto: !!ps, protect: true }, c => { if (c === 'auto') st.auto = !st.auto; else if (c === 'done') st.stop = true; else if (c === 'cancel') { st.stop = true; st.cancel = true; } });
     await wait(600);
-    const first = await grabRect(d, rect), S = new Stitcher(first.w, first.h);
-    S.add(first.buf);
     const center = { x: abs.x + abs.w / 2, y: abs.y + abs.h / 2 }, notches = Math.max(1, Math.min(5, Math.round(rect.h / 250)));
-    let still = 0;
     const status = t => { if (bar && !bar.isDestroyed()) bar.webContents.send('status', t); };
-    status({ frames: 1, height: first.h, auto: st.auto });
-    while (!st.stop) {
-      if (st.auto) { wheel(center, notches); await wait(500); } else await wait(250);
-      if (st.stop) break;
-      const f = await grabRect(d, rect), r = S.add(f.buf);
-      if (st.auto) { if (r.dy === 0) { if (++still >= 3) { st.stop = true; } } else still = 0; }
-      status({ frames: S.frames, height: S.height(), auto: st.auto, miss: r.dy === null });
-      if (S.height() >= S.maxH) st.stop = true;
+    let url, size;
+    const now = { h: 0, n: 1, lost: false, full: false, err: false };
+    gr = await startGrab(d, rect, m => { if (m.err) { now.err = true; return; } if (m.h > now.h && now.h) now.n++; now.h = Math.max(now.h, m.h || 0); now.lost = !!m.lost; now.full = !!m.full; status({ frames: now.n, height: now.h, auto: st.auto, miss: now.lost }); });
+    if (gr) {
+      let still = 0, was = now.h;
+      status({ frames: 1, height: now.h, auto: st.auto });
+      while (!st.stop && !now.full && !now.err) {
+        if (st.auto !== st.shown) { st.shown = st.auto; still = 0; status({ frames: now.n, height: now.h, auto: st.auto, miss: now.lost }); }
+        if (!st.auto) { await wait(120); continue; }
+        wheel(center, notches); await wait(450);
+        if (now.h > was || now.lost) still = 0; else if (++still >= 3) st.stop = true;
+        was = now.h;
+      }
+      if (!st.cancel) {
+        const res = await gr.end();
+        if (!res) throw new Error(T('הצילום נכשל. נסה שוב'));
+        url = 'data:image/png;base64,' + Buffer.from(res.b).toString('base64'); size = { width: res.w, height: res.h };
+      }
+      gr.close(); gr = null;
+    } else {
+      // the screen video did not start on this computer: the old way, picture by picture
+      const first = await grabRect(d, rect), J = new Stitcher(first.w, first.h);
+      J.add(first.buf);
+      let still = 0;
+      status({ frames: 1, height: first.h, auto: st.auto });
+      while (!st.stop) {
+        if (st.auto) { wheel(center, notches); await wait(500); } else await wait(250);
+        if (st.stop) break;
+        const f = await grabRect(d, rect), r = J.add(f.buf);
+        if (st.auto) { if (r.dy === 0) { if (++still >= 3) { st.stop = true; } } else still = 0; }
+        status({ frames: J.frames, height: J.height(), auto: st.auto, miss: r.dy === null });
+        if (J.height() >= J.maxH) st.stop = true;
+      }
+      if (!st.cancel) { size = J.result(); url = nativeImage.createFromBitmap(size.data, { width: size.width, height: size.height }).toDataURL(); }
     }
     for (const w of [bar, ...(border || [])]) if (w && !w.isDestroyed()) w.destroy();
     bar = border = null;
     if (st.cancel) { if (wasShown) showWin(); return; }
-    const res = S.result();
-    const url = nativeImage.createFromBitmap(res.data, { width: res.width, height: res.height }).toDataURL();
     const ok = await new Promise(resolve => {
       const wa = screen.getPrimaryDisplay().workArea;
-      const pv = helperWin({ x: wa.x + Math.round(wa.width * .15), y: wa.y + Math.round(wa.height * .05), width: Math.round(wa.width * .7), height: Math.round(wa.height * .9), alwaysOnTop: true }, { mode: 'preview', img: url, w: res.width, h: res.height }, c => { resolve(c === 'paste'); if (!pv.isDestroyed()) pv.destroy(); });
+      const pv = helperWin({ x: wa.x + Math.round(wa.width * .15), y: wa.y + Math.round(wa.height * .05), width: Math.round(wa.width * .7), height: Math.round(wa.height * .9), alwaysOnTop: true }, { mode: 'preview', img: url, w: size.width, h: size.height }, c => { resolve(c === 'paste'); if (!pv.isDestroyed()) pv.destroy(); });
       pv.on('closed', () => resolve(false));
     });
     if (ok) { lastClip = await clipSig(); deliver(url); } else if (wasShown) showWin();
@@ -218,6 +293,7 @@ async function scrollCapture(delay = 0) {
     dialog.showErrorBox('SnapDraft', 'צילום הגלילה נכשל: ' + (e && e.message || e));
     if (wasShown) showWin();
   } finally {
+    if (gr) gr.close();
     for (const w of [bar, ...(border || [])]) if (w && !w.isDestroyed()) w.destroy();
     busy = false;
   }

@@ -5,7 +5,7 @@ const fillOf=o=>o.fill==='gray'?'#e4e4e4':o.fill==='hatch'?'url(#hatch)':o.fill=
 const labOn=o=>!!o.lab&&!o.nt;
 const txW=(()=>{let g=null;return(s,h,o)=>{g=g||document.createElement('canvas').getContext('2d');g.font=isFmt(o)?`${o.i?'italic ':''}${o.b?'bold ':''}100px ${FFS[ffOf(o)][1]}`:'100px "Segoe UI",Arial,sans-serif';return g.measureText(s).width*h/100}})();
 function txBox(o){const h=P(o.th||3.5),l=String(o.s).split('\n'),w=Math.max(...l.map(x=>lineW(x,h,o)))/2+h*.35,[x,y]=o.p[0];return[x-w,y-h*1.08,x+w,y+(l.length-1)*h*1.25+h*.42]}
-const RG=(o,ex)=>{const r=R(o,ex);if(o.t==='img')return r;const op=o.op!=null&&+o.op<1?` opacity="${+o.op}"`:'',bl=o.hl?' style="mix-blend-mode:multiply"':'';return op||bl?`<g${op}${bl}>${r}</g>`:r};
+const RG=(o,ex)=>{const r=R(o,ex);if(o.t==='img')return r;const op=o.op!=null&&+o.op<1?` opacity="${+o.op}"`:'',bm=blOf(o),bl=bm?` style="mix-blend-mode:${bm}"`:'';return op||bl?`<g${op}${bl}>${r}</g>`:r};
 const ln=(a,b,c,w)=>`<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}" stroke="${esc(c)}" stroke-width="${w}" stroke-linecap="round"/>`;
 const headSz=o=>+o.hs||Math.max(3,(+o.w||.35)*5);
 const centroid=l=>{let a=0,x=0,y=0;l.forEach((q,i)=>{const r=l[(i+1)%l.length],c=q[0]*r[1]-r[0]*q[1];a+=c;x+=(q[0]+r[0])*c;y+=(q[1]+r[1])*c});if(Math.abs(a)<1e-9){const n=l.length||1;return[l.reduce((s,q)=>s+q[0],0)/n,l.reduce((s,q)=>s+q[1],0)/n]}return[x/(3*a),y/(3*a)]};
@@ -79,7 +79,7 @@ function rLab(o){const g=labG(o),c=o.col;let s='',b='';
 function R(o,ex){const p=o.p,c=o.col;if(o.sh&&(['rect','circle','arc'].includes(o.t)||(o.t==='pline'&&o.closed))&&(o.t!=='arc'||p.length>2)){const g=outline(o);return `<path d="${effPath(o,g)}" ${g.closed?stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`):stroke(o)}/>`}switch(o.t){
  case'line':case'arrow':return rOpen(o);
  case'area':{const A=shoe(p),cc=centroid(p),h=P(o.th||2.5);return `<polygon points="${p.map(pt).join(' ')}" fill="${esc(o.fc||o.col)}" fill-opacity="${o.fo??.2}" ${stroke(o).replace(' fill="none"','')}/>`+(o.sl!==false?tx(cc,o.tx||areaTxt(A,o),h,0,o.col,'middle',' dominant-baseline="central" direction="ltr" font-weight="600"'):'')}
- case'rect':{const x=Math.min(p[0][0],p[1][0]),y=Math.min(p[0][1],p[1][1]);return `<rect x="${num(x)}" y="${num(y)}" width="${num(Math.abs(p[1][0]-p[0][0]))}" height="${num(Math.abs(p[1][1]-p[0][1]))}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`}
+ case'rect':{const rr=rrPath(o);if(rr)return `<path d="${rr}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`;const x=Math.min(p[0][0],p[1][0]),y=Math.min(p[0][1],p[1][1]);return `<rect x="${num(x)}" y="${num(y)}" width="${num(Math.abs(p[1][0]-p[0][0]))}" height="${num(Math.abs(p[1][1]-p[0][1]))}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`}
  case'circle':return `<circle cx="${num(p[0][0])}" cy="${num(p[0][1])}" r="${num(dist(p[0],p[1]))}" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`;
  case'arc':{if(p.length<3)return '';const r=dist(p[0],p[1]),a1=angOf(sub(p[1],p[0])),a2=angOf(sub(p[2],p[0]));let sw=((a2-a1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const e=add(p[0],[r*Math.cos(a2),r*Math.sin(a2)]);return `<path d="M${pt(p[1])}A${num(r)},${num(r)} 0 ${sw>Math.PI?1:0} 1 ${pt(e)}" ${stroke(o)}/>`}
  case'pen':return o.hl?`<polyline points="${p.map(pt).join(' ')}" ${stroke(o)}/>`:rOpen(o);

@@ -3,7 +3,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !define APP "SnapDraft"
-!define VER "0.12.0"
+!define VER "0.14.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 Name "${APP} ${VER}"
 OutFile "SnapDraft-Setup-${VER}.exe"
@@ -56,7 +56,7 @@ Section "SnapDraft (חובה)" SecMain
   FileClose $0
   File "LICENSE-SnapDraft.txt"
   FileOpen $0 "$INSTDIR\eula-accepted" w
-  FileWrite $0 "1.0"
+  FileWrite $0 "1.1"
   FileClose $0
   WriteUninstaller "$INSTDIR\Uninstall SnapDraft.exe"
   CreateDirectory "$SMPROGRAMS\${APP}"

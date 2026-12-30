@@ -84,6 +84,9 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/47-rebar-more.js` | mesh and wall ties, torsion stirrup, free-shape stirrup, editing a label or a schedule row | `isMesh meshRows labText labEdit torP toFree` |
 | `js/48-shortcuts.js` | multi-select, group, lock, order, nudge, shortcuts list | `grpIds groupSel lockSel stepZ nudge KLIST keysDlg` |
 | `css/v12.css` | styles of files 46-48 and a tiny embedded font for the steel symbols in text fields | |
+| `js/52-line-more.js` | 0.14.0: rounded rectangle, regular polygon, more line ends with a size each, leader line, caption on a line, opacity, blend mode. Object fields: `rr` corner radius, `hs1 hs2` end sizes, `ll le lo` leader length / extension / offset, `cp ci` caption / inside the line, `op bm` | `rrPath regPoly endMore ldPts capG capSvg lineFlds opFlds setLn BMS` |
+| `js/53-pdf-light.js` | light view of a heavy PDF: a page is drawn once as a picture (small one + tiles). `PDF.lite`, screen only | `ltDraw ltTiles pdfLite` |
+| `css/v14.css` | styles of files 52-53 | |
 
 Object flags added in 0.11.0: `fc` fill colour (shapes, areas, text background), `nt` no label on a bar, `ns` not counted in the bar schedule. A recent drawing keeps its place in field `o` (`ordOf`).
 
@@ -97,6 +100,8 @@ Text recognition needs `ocr-libs.js` (6.7 MB) next to `index.html` too; it is lo
 
 Model: world units are real millimetres; `doc.set.N` is the scale; objects are `{t, p:[[x,y]..], ...}`;
 images in `doc.assets`.
+
+Scrolling capture (desktop, since 0.14.0): `desktop/grab.html` is a hidden window with one live video of the chosen screen; frames are joined in `grab-worker.js`, which `copy-app.js` makes from `WSJ` in `js/45-web-scroll.js`. `stitch.js` is only the fallback when the video does not start. With several screens `pickScreen()` in `main.js` asks which one first (setting `askScreen`).
 
 Desktop wrapper (Electron): `desktop/main.js` (tray, hotkeys, clipboard watch), `capture.html`,
 `stitch.js` (scrolling capture), `installer/` (NSIS).

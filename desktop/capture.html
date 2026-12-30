@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font:14px "Segoe 
 #win h2{margin:0 0 18px;font-weight:600}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .c{background:#2b2926;border:2px solid transparent;border-radius:10px;padding:8px;cursor:pointer;text-align:start;color:#fff}
+.g.scr{direction:ltr;display:flex;flex-wrap:wrap;justify-content:center}.g.scr .c{flex:1 1 320px;max-width:640px}.g.scr img{height:300px}.g.scr .c div{direction:rtl;text-align:center;font-size:17px}
 .c:hover,.c:focus{border-color:#ff5a36;outline:none}
 .c img{width:100%;height:160px;object-fit:contain;background:#111;border-radius:6px}
 .c div{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
@@ -42,6 +43,9 @@ cap.onInit(d=>{
   cap.onStatus(s=>{$('#bAuto').classList.toggle('on',!!s.auto);$('#bAuto').textContent=s.auto?'עצור גלילה':'גלילה אוטומטית';$('#bst').innerHTML='';const t=document.createElement('span');t.textContent=(s.frames>1?`נתפרו ${s.frames} צילומים · גובה `:'גלול בתוך האזור · גובה ');const b=document.createElement('b');b.textContent=s.height+'px';$('#bst').append(t,b);if(s.miss){const m=document.createElement('span');m.textContent=' · גלול לאט יותר';$('#bst').append(m)}});return}
  if(d.mode==='preview'){['bg','dim','hx','hy','shade','tip'].forEach(i=>$('#'+i).style.display='none');$('#pv').style.display='flex';$('#pvi').src=d.img;$('#pvt').textContent=`צילום גלילה · ${d.w}×${d.h} פיקסלים`;$('#pvOk').onclick=()=>cap.done('paste');$('#pvNo').onclick=()=>cap.done('cancel');addEventListener('keydown',e=>{if(e.key==='Enter')cap.done('paste')});$('#pvOk').focus();return}
  pick=!!d.pick;if(d.tip)$('#tip').textContent=d.tip;
+ if(d.mode==='screens'){$('#win').style.display='block';$('#tip').style.display='none';$('#shade').style.display='none';$('#win h2').textContent='איזה מסך לצלם? (Enter = המסך המסומן, או מספר · Esc לביטול)';
+  const g=$('#grid');g.classList.add('scr');let f=null;d.list.forEach((w,i)=>{const b=document.createElement('button');b.className='c';if(w.img){const im=document.createElement('img');im.src=w.img;im.alt='';b.append(im)}const t=document.createElement('div');t.textContent=`מסך ${w.n}${w.main?' (ראשי)':''} · `;const z=document.createElement('bdi');z.textContent=w.size;t.append(z);b.append(t);b.onclick=()=>cap.done(i);if(w.cur)f=b;g.append(b)});
+  addEventListener('keydown',e=>{const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(m&&d.list[m[1]-1])cap.done(m[1]-1)});if(f)f.focus();return}
  if(d.mode==='window'){$('#win').style.display='block';$('#tip').style.display='none';$('#shade').style.display='none';
   const g=$('#grid');d.list.forEach((w,i)=>{const b=document.createElement('button');b.className='c';const im=document.createElement('img');im.src=w.img;const t=document.createElement('div');t.textContent=w.name;b.append(im,t);b.onclick=()=>cap.done(w.img);g.append(b)});
   if(!d.list.length){g.textContent='לא נמצאו חלונות לצילום'}const f=g.querySelector('button');if(f)f.focus();return}

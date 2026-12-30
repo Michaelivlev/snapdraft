@@ -8,6 +8,8 @@ function make(t,ps){const b={id:nid(),t,col:defs.col};const ann=()=>({...b,p:ps,
  case'cloud':return{...b,t:'rect',p:ps,w:defs.w,lt:defs.lt,fill:defs.fill,...fcOf(),...effOf(t)};
  case'pline':case'poly':case'cloudp':return{...b,t:'pline',closed:t!=='pline',p:ps,w:defs.w,lt:defs.lt,hs:+defs.hs||0,fill:t==='pline'?'none':defs.fill,...(t==='pline'?{}:fcOf()),...effOf(t),...(t==='pline'?endsOf(t):{})};
  case'arc3':{const a=arc3(ps[0],ps[1],ps[2]);return a?{...b,t:'arc',p:a,w:defs.w,lt:defs.lt,...effOf('arc')}:{...b,t:'line',p:[ps[0],ps[1]],w:defs.w,lt:defs.lt}}
+ case'rrect':return{...b,t:'rect',p:ps,w:defs.w,lt:defs.lt,fill:defs.fill,...fcOf(),rr:+defs.rr||4};
+ case'penta':return{...b,t:'pline',closed:true,p:regPoly(ps[0],dist(ps[0],ps[1]),defs.ns_,defs.nr_),w:defs.w,lt:defs.lt,fill:defs.fill,...fcOf(),...effOf(t)};
  case'rect':case'circle':return{...b,p:ps,w:defs.w,lt:defs.lt,fill:defs.fill,...fcOf(),...effOf(t)};
  case'dim':case'adim':{const v=sub(ps[1],ps[0]),L=len(v)||1,ax=Math.min(Math.abs(v[0]),Math.abs(v[1]))/L;return{...b,t:t==='adim'||ax>.05?'adim':'dim',p:ps,th:2.5,...calK()}}
  case'rad':case'dia':return{...ann(),...calK()};

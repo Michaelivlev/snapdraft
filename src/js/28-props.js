@@ -1,8 +1,8 @@
 /* ---------- properties card (2026-12 design): shape row, colour, line width and style, rebar, advanced options.
    panel() still builds every field; here the fields are regrouped, and the common ones are always on top. ---------- */
-const QSH=[['rect','מלבן'],['circle','עיגול'],['arrow','חץ'],['line','קו']],SHTOOLS=['select','pan','pen','line','rect','circle','arrow','poly','pline','arc','arc3'];
+const QSH=[['rect','מלבן'],['circle','עיגול'],['arrow','חץ'],['line','קו']],SHTOOLS=['select','pan','pen','line','rect','rrect','penta','circle','arrow','poly','pline','arc','arc3'];
 let advOpen=false,moreSh=false;
-const ADVK=['fill','fc','sh','er','eh','ef','ef2','e1','e2','a1','a2','hs','op','fo','lp','la','nl','nt','ns','sd','sl','dw','rot','mx','tl','lt','mk'];
+const ADVK=['fill','fc','sh','er','eh','ef','ef2','e1','e2','a1','a2','hs','hs1','hs2','bm','ll','le','lo','cp','ci','op','fo','lp','la','nl','nt','ns','sd','sl','dw','rot','mx','tl','lt','mk'];
 const isAdv=n=>{if(n.nodeType!==1)return false;const f=n.querySelector('[data-k]');return f&&n.classList.contains('f')?ADVK.includes(f.dataset.k):!!n.querySelector('.fsw,[data-a=dup],#arN')||(n.classList.contains('f')&&!!n.querySelector('.fsw'))};
 Object.assign(RIB_EN,{"צורות נוספות":"More shapes","אפשרויות מתקדמות":"Advanced options","עוד אפשרויות":"More options","צבע":"Color","פסיעה":"Spacing","ס\"מ":"cm","ללא":"none"});
 const LSVG=lt=>`<svg class="lsv" viewBox="0 0 40 8" aria-hidden="true"><path d="M1 4h38" stroke-dasharray="${({dash:'7 4',ldash:'12 4',dot:'1.5 3',center:'11 3 2 3',dd:'11 3 2 3 2 3'})[lt]||''}"/></svg>`;
@@ -14,8 +14,8 @@ function dressPanel(){const os=[...sel].map(byId).filter(Boolean),T=os.length===
  const row=q=>{const e=panelEl.querySelector(q);return e?e.closest('.f'):null},el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
  const top=document.createElement('div'),adv=document.createElement('details');top.className='qp';adv.className='adv';
  const h3=panelEl.querySelector('h3'),stg=h3&&h3.nextElementSibling&&h3.nextElementSibling.classList.contains('stg')?h3.nextElementSibling:null;
- if(shp){h3.textContent=RT('צורה');top.append(h3,el(`<div class="qsh">${QSH.map(([t,n])=>`<button class="qb${t===tool?' on':''}" data-t="${t}" title="${esc(RT(n))}" aria-label="${esc(RT(n))}">${icn(t)}</button>`).join('')}<button class="qb${moreSh||['poly','pline','arc','arc3','pen'].includes(tool)?' on':''}" data-qm aria-expanded="${moreSh}" title="${esc(RT('צורות נוספות'))}" aria-label="${esc(RT('צורות נוספות'))}"><svg class="ic" viewBox="0 0 24 24"><circle class="nf" cx="5" cy="12" r="1.9"/><circle class="nf" cx="12" cy="12" r="1.9"/><circle class="nf" cx="19" cy="12" r="1.9"/></svg></button></div>`));
-  if(stg)stg.remove();if(moreSh)top.append(el(`<div class="stg">${['pen','poly','pline','arc','arc3'].map(t=>`<button class="st${t===tool?' on':''}" data-t="${t}">${ticon(t)}${esc(tr(SHORT[t]))}</button>`).join('')}</div>`))}
+ if(shp){h3.textContent=RT('צורה');top.append(h3,el(`<div class="qsh">${QSH.map(([t,n])=>`<button class="qb${t===tool?' on':''}" data-t="${t}" title="${esc(RT(n))}" aria-label="${esc(RT(n))}">${icn(t)}</button>`).join('')}<button class="qb${moreSh||['rrect','penta','poly','pline','arc','arc3','pen'].includes(tool)?' on':''}" data-qm aria-expanded="${moreSh}" title="${esc(RT('צורות נוספות'))}" aria-label="${esc(RT('צורות נוספות'))}"><svg class="ic" viewBox="0 0 24 24"><circle class="nf" cx="5" cy="12" r="1.9"/><circle class="nf" cx="12" cy="12" r="1.9"/><circle class="nf" cx="19" cy="12" r="1.9"/></svg></button></div>`));
+  if(stg)stg.remove();if(moreSh)top.append(el(`<div class="stg">${['rrect','penta','pen','poly','pline','arc','arc3'].map(t=>`<button class="st${t===tool?' on':''}" data-t="${t}">${ticon(t)}${esc(tr(SHORT[t]))}</button>`).join('')}</div>`))}
  else{if(h3)top.append(h3);if(stg)top.append(stg)}
  /* only what belongs to the item stays in front; the rest waits under "more options" (style chosen by Michael, 30.12.2026) */
  let c=row('.colr'),w=row('[data-k="w"]'),l=row('[data-k="lt"]');

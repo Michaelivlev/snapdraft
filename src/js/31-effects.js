@@ -3,7 +3,7 @@
    o.e1 / o.e2 = marker at the start / end of an open line ---------- */
 const LTS=[['solid','רציף'],['dash','מקווקו (נסתר)'],['ldash','מקווקו ארוך'],['dot','נקודות'],['center','ציר (קו-נקודה)'],['dd','קו, שתי נקודות']];
 const SHP=[['','רגיל'],['cloud','ענן'],['zig','זיגזג'],['brk','קו שבר (בטון)']];
-const ENDS=[['none','ללא'],['arrow','חץ מלא'],['open','חץ פתוח'],['dot','נקודה'],['ring','עיגול ריק'],['tick','קו אלכסוני']];
+const ENDS=[['none','ללא'],['arrow','חץ מלא'],['open','חץ פתוח'],['dot','נקודה'],['ring','עיגול ריק'],['tick','קו אלכסוני'],['tri','חץ סגור (ריק)'],['sq','ריבוע'],['dia','מעוין'],['butt','קו ניצב'],['ropen','חץ פתוח הפוך'],['rtri','חץ סגור הפוך']];
 /* rebar label: position against the bar, text direction */
 const LPS=[['','חופשי עם קו'],['on','על המוט'],['up','צמוד: מעל / משמאל'],['dn','צמוד: מתחת / מימין']],LAS=[['','אופקי'],['v','אנכי'],['b','לאורך המוט']];
 const TSH={cloud:'cloud',cloudp:'cloud',zig:'zig',brk:'brk'},EFT=['line','arrow','rect','circle','arc','pline','pen'];
@@ -38,15 +38,15 @@ function effPath(o,g){const{closed}=g,ps=g.ps.filter((q,i)=>!i||dist(q,g.ps[i-1]
 function endMark(k,p,dir,c,A,w){if(k==='arrow')return head(p,dir,c,A);if(k==='open'){const b=sub(p,mul(dir,A)),n=mul(perp(dir),A*.4);return ln(add(b,n),p,c,w)+ln(p,sub(b,n),c,w)}
  if(k==='dot')return `<circle cx="${num(p[0])}" cy="${num(p[1])}" r="${num(A*.28)}" fill="${esc(c)}"/>`;
  if(k==='ring')return `<circle cx="${num(p[0])}" cy="${num(p[1])}" r="${num(A*.3)}" fill="#fff" stroke="${esc(c)}" stroke-width="${w}"/>`;
- if(k==='tick'){const d=nrm(add(dir,perp(dir))),h=A*.5;return ln(sub(p,mul(d,h)),add(p,mul(d,h)),c,Math.max(w,P(.5)))}return''}
+ if(k==='tick'){const d=nrm(add(dir,perp(dir))),h=A*.5;return ln(sub(p,mul(d,h)),add(p,mul(d,h)),c,Math.max(w,P(.5)))}return endMore(k,p,dir,c,A,w)}
 /* line, arrow, open polyline and freehand: body (with effect) + end markers */
-function rOpen(o){const p=o.p,n=p.length;if(n<2)return'';const L1=dist(p[0],p[1]),L2=dist(p[n-2],p[n-1]),W=P(+o.w||.35),S=P(headSz(o)),ks=[endOf(o,1),endOf(o,2)];let ps=p,mk='';
- [[0,1,L1],[n-1,n-2,L2]].forEach(([i,j,L],e)=>{const k=ks[e];if(k==='none'||!(L>0))return;let u=nrm(sub(p[i],p[j]));if(o.t==='pen'){let q=j;const st=e?-1:1;while(p[q+st]&&dist(p[q],p[i])<S)q+=st;u=nrm(sub(p[i],p[q]))}
-  const A=k==='arrow'||k==='open'?Math.min(S,o.t==='pen'?S:L*.9):S;mk+=endMark(k,p[i],u,o.col,A,W);
-  const back=k==='arrow'?A*.8:0;if(back&&o.t!=='pen'){ps=ps===p?[...p]:ps;ps[i]=sub(p[i],mul(u,Math.min(back,L*.95)))}});
+function rOpen(o){const lead=ldSvg(o),p=ldPts(o),n=p.length;if(n<2)return'';const L1=dist(p[0],p[1]),L2=dist(p[n-2],p[n-1]),W=P(+o.w||.35),S2=[P(endSz(o,1)),P(endSz(o,2))],ks=[endOf(o,1),endOf(o,2)];let ps=p,mk='';
+ [[0,1,L1],[n-1,n-2,L2]].forEach(([i,j,L],e)=>{const k=ks[e],S=S2[e];if(k==='none'||!(L>0))return;let u=nrm(sub(p[i],p[j]));if(o.t==='pen'){let q=j;const st=e?-1:1;while(p[q+st]&&dist(p[q],p[i])<S)q+=st;u=nrm(sub(p[i],p[q]))}
+  const A=ARW.includes(k)?Math.min(S,o.t==='pen'?S:L*.9):S;mk+=endMark(k,p[i],u,o.col,A,W);
+  const back=k==='arrow'?A*.8:['tri','rtri','ropen'].includes(k)?A:0;if(back&&o.t!=='pen'){ps=ps===p?[...p]:ps;ps[i]=sub(p[i],mul(u,Math.min(back,L*.95)))}});
  const st=ks.includes('arrow')?stroke(o).replace('stroke-linecap="round"','stroke-linecap="butt"'):stroke(o);
  const body=o.sh?`<path d="${effPath(o,{ps,smooth:o.t==='pen'})}" ${st}/>`:ps.length===2?`<line x1="${num(ps[0][0])}" y1="${num(ps[0][1])}" x2="${num(ps[1][0])}" y2="${num(ps[1][1])}" ${st}/>`:`<polyline points="${ps.map(pt).join(' ')}" ${st}/>`;
- return body+mk}
+ return lead+capSvg(o,ps,body)+mk}
 /* every point of an object through f (points, label, extra arrows of a label) */
 function mapPts(o,f){o.p=o.p.map(f);if(o.lab)o.lab=f(o.lab);if(o.to)o.to=o.to.map(f);return o}
 

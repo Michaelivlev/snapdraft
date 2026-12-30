@@ -2,13 +2,13 @@
 function circPts(c,r,a0,sw,n){const o=[];for(let i=0;i<=n;i++){const a=a0+sw*i/n;o.push(add(c,[r*Math.cos(a),r*Math.sin(a)]))}return o}
 const chain=ps=>ps.slice(1).map((q,i)=>[ps[i],q]);
 function geom(o){const p=o.p;switch(o.t){
- case'line':case'arrow':return{s:[[p[0],p[1]]],pad:effPad(o)};
+ case'line':case'arrow':return{s:[...ldSegs(o),...capSegs(o)],pad:effPad(o)};
  case'rect':{const[a,b]=p,c=[a,[b[0],a[1]],b,[a[0],b[1]],a];return{s:chain(c),box:o.fill&&o.fill!=='none'?[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]:null}}
  case'circle':{const r=dist(p[0],p[1]);return{s:chain(circPts(p[0],r,0,2*Math.PI,48)),box:o.fill&&o.fill!=='none'?[p[0][0]-r,p[0][1]-r,p[0][0]+r,p[0][1]+r]:null}}
  case'arc':{const r=dist(p[0],p[1]),a1=angOf(sub(p[1],p[0])),sw=((angOf(sub(p[2],p[0]))-a1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);return{s:chain(circPts(p[0],r,a1,sw,32))}}
  case'pen':return{s:chain(p),pad:o.hl?P(o.w)/2:effPad(o)};
  case'area':return{s:chain([...p,p[0]]),box:loopsBox([p])};
- case'pline':{const b=loopsBox([p]);return{s:chain(o.closed?[...p,p[0]]:p),box:o.closed&&o.fill&&o.fill!=='none'?b:null,pad:effPad(o)}}
+ case'pline':{const b=loopsBox([p]);return{s:[...chain(o.closed?[...p,p[0]]:p),...capSegs(o)],box:o.closed&&o.fill&&o.fill!=='none'?b:null,pad:effPad(o)}}
  case'bar':{const g=labOn(o)?labG(o):null;return{s:chain(p).concat(g?[...(g.lead?[[g.a,g.L]]:[]),...(o.to||[]).map(q=>[q,g.L])]:[],...segDims(o).map(d=>chain([...d.q,d.q[0]]))),box:g?.box,pad:(o.dw?P(o.dw):o.d)/2}}
  case'rl':{const g=labG(o);return{s:[...(g.lead?[[g.a,g.L]]:[]),...(o.to||[]).map(q=>[q,g.L])],box:g.box}}
  case'dim':case'adim':{const g=dimG(o);return{s:[[g.a,g.p1],[g.b,g.p2],[g.p1,g.p2]]}}

@@ -1,5 +1,5 @@
 ﻿הסכם רישיון למשתמש קצה ותנאי שימוש – SnapDraft
-גרסה 1.0 · עדכון אחרון: 8 בדצמבר 2026
+גרסה 1.1 · עדכון אחרון: 30 בדצמבר 2026
 
 נא לקרוא בעיון. התקנה, העתקה או שימוש בתוכנה מהווים הסכמה לתנאים אלה. מי שאינו מסכים – אל יתקין ואל ישתמש בתוכנה.
 
@@ -43,11 +43,20 @@
 6.4 המשתמש ישפה את המפתח על כל תביעה שתוגש נגדו בשל שימוש של המשתמש בתוכנה או בתוצרים.
 
 7. פרטיות
-7.1 התוכנה פועלת במחשב של המשתמש ואינה דורשת חיבור לאינטרנט.
-7.2 התוכנה אינה אוספת, שומרת או שולחת מידע אישי, שרטוטים או צילומי מסך למפתח או לצד שלישי.
+7.1 התוכנה פועלת במחשב של המשתמש ואינה דורשת חיבור לאינטרנט, למעט Session משותף (סעיף 7.6).
+7.2 למעט כמפורט בסעיף 7.6, התוכנה אינה אוספת, שומרת או שולחת מידע אישי, שרטוטים או צילומי מסך למפתח או לצד שלישי.
 7.3 צילומי מסך ותמונות שהועתקו ללוח נקלטים בתוכנה ונשמרים במחשב בלבד, לפי ההגדרות שהמשתמש בוחר.
 7.4 משוב נשלח רק כשהמשתמש בוחר לשלוח אותו, דרך תוכנת המייל שלו, אל snapdraft.support@gmail.com. המפתח ישתמש בו רק כדי לענות ולשפר את התוכנה.
 7.5 אם בעתיד ייאסף מידע כלשהו (למשל ספירת שימוש אנונימית או בדיקת עדכונים), הדבר ייעשה רק לאחר עדכון תנאים אלה ומדיניות פרטיות, ועם אפשרות לבטל.
+7.6 Session משותף הוא רשות. הוא פועל רק אם המשתמש בחר להיכנס אליו או לבקש גישה אליו:
+(א) בשרת נשמרים: קובץ ה-PDF, הסימונים וההערות, השם, כתובת האימייל, וסיסמה בצורה מוצפנת שאינה ניתנת לקריאה.
+(ב) בבקשת גישה נשמרים השם, האימייל והטקסט שנכתב, עד שהמנהל מטפל בבקשה ולא יותר מ-60 יום. נשמר איתם גם קוד שנגזר מכתובת הרשת (IP), רק כדי למנוע הצפה של בקשות.
+(ג) השרת מופעל באמצעות חברת Supabase ונמצא באיחוד האירופי (פרנקפורט). יומני השרת כוללים מידע טכני, כגון כתובת IP ושעת חיבור.
+(ד) את הקובץ, ההערות והשמות רואים מנהל ה-Session ומי שקיבל ממנו גישה. האימייל גלוי למנהל בלבד. למפתח, כמפעיל השרת, יש גישה טכנית למידע, והוא ישתמש בה רק להפעלת השירות ולתחזוקתו.
+(ה) המידע נשמר עד שהמנהל מוחק את ה-Session. למחיקת חשבון יש לפנות אל snapdraft.support@gmail.com.
+(ו) מי שמעלה קובץ אחראי לכך שמותר לו להעלות ולשתף אותו, לרבות אישור מהלקוח או מהמעסיק.
+(ז) השירות ניתן ללא התחייבות לזמינות או לגיבוי. יש לשמור עותק של הקובץ במחשב.
+(ח) הגישה ל-Session מוגבלת, בין היתר בשל מגבלות ועלויות של השרת. המנהל רשאי, לפי שיקול דעתו, לאשר, לסרב או לבטל גישה.
 
 8. תרומות
 תרומה דרך PayPal היא רצונית לחלוטין. היא אינה רכישה, אינה מקנה זכויות נוספות, תמיכה או אחריות, ואינה ניתנת להחזר, אלא אם החוק מחייב אחרת.
@@ -82,7 +91,7 @@
 ============================================================
 
 End User License Agreement and Terms of Use – SnapDraft
-Version 1.0 · Last updated: December 8, 2026
+Version 1.1 · Last updated: December 30, 2026
 
 Please read carefully. By installing, copying or using the Software you agree to these terms. If you do not agree, do not install or use the Software.
 
@@ -126,11 +135,20 @@ The Software is provided "AS IS" and "AS AVAILABLE", without warranty of any kin
 6.4 The User will indemnify the Developer for any claim brought against the Developer arising from the User's use of the Software or its Output.
 
 7. Privacy
-7.1 The Software runs on the User's computer and does not need an internet connection.
-7.2 The Software does not collect, store or send personal data, drawings or screenshots to the Developer or to any third party.
+7.1 The Software runs on the User's computer and does not need an internet connection, except for a shared Session (section 7.6).
+7.2 Except as described in section 7.6, the Software does not collect, store or send personal data, drawings or screenshots to the Developer or to any third party.
 7.3 Screenshots and images copied to the clipboard are received by the Software and stored on the computer only, according to the settings the User chooses.
 7.4 Feedback is sent only when the User chooses to send it, through the User's own email program, to snapdraft.support@gmail.com. The Developer uses it only to reply and to improve the Software.
 7.5 If any data is collected in the future (for example an anonymous usage count or an update check), this will happen only after these terms and a privacy policy are updated, and with an option to opt out.
+7.6 A shared Session is optional. It works only if the User chooses to enter one or to request access:
+(a) Stored on the server: the PDF file, markups and comments, name, email address, and the password in a hashed form that cannot be read.
+(b) A request for access stores the name, email and text written in it until the admin handles the request, and no longer than 60 days. A code derived from the network (IP) address is stored with it, only to prevent floods of requests.
+(c) The server is run through Supabase and is located in the European Union (Frankfurt). Server logs include technical data such as IP address and connection time.
+(d) The file, comments and names are visible to the Session admin and to people the admin gave access to. The email address is visible to the admin only. The Developer, as operator of the server, has technical access to the data and will use it only to run and maintain the service.
+(e) The data is kept until the admin deletes the Session. To delete an account, write to snapdraft.support@gmail.com.
+(f) Whoever uploads a file is responsible for being allowed to upload and share it, including permission from the client or employer.
+(g) The service comes with no promise of availability or backup. Keep a copy of the file on your computer.
+(h) Access to a shared Session is limited, among other things due to server limits and costs. The admin may, at their discretion, grant, refuse or revoke access.
 
 8. Donations
 A donation through PayPal is entirely voluntary. It is not a purchase, grants no additional rights, support or warranty, and is non-refundable unless the law requires otherwise.

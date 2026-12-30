@@ -1,0 +1,6 @@
+/* 0.14.0: light view of a PDF, more line ends in the right-click menu */
+.ppx .lth{position:absolute;inset:0;pointer-events:none}.ppx .lth canvas{position:absolute;display:block;inset:auto}
+#pdfBar #pdfLt{font-size:14px;direction:rtl}#pdfBar #pdfLt[aria-pressed=true]{background:var(--rd)}
+.cx{flex-wrap:wrap}.cx:has(button:nth-child(9)) button{flex:0 0 36px}
+.cx:has(button:nth-child(9)){max-width:246px}
+@media(max-width:760px){#pdfBar #pdfLt{font-size:12.5px;padding:0 5px}}

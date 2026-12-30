@@ -12,7 +12,7 @@ function lvClient(){return lvLibP||(lvLibP=(async()=>{const el=$('#liveLibs');le
  LV.c=window.supabase.createClient(LV_URL,LV_KEY,{auth:{storageKey:'sd.live',detectSessionInUrl:false}});return LV.c})().catch(e=>{lvLibP=null;throw e}))}
 const lvCan=()=>LV.acc==='admin'||LV.acc==='edit',lvMine=id=>{const s=LV.srv.get(id);return !s||s.a===LV.me.id||LV.acc==='admin'};
 /* ----- what may enter the page from the server: known kinds, plain numbers and short plain words. Only the text fields hold free text ----- */
-const LVT={line:2,arrow:2,rect:2,circle:2,arc:3,pen:2,pline:2,area:3,text:1,dim:3,adim:3,rad:2,dia:2,ang:3,lvl:1,rl:1,note:1,call:2,img:2},LVF=['s','tx','v','mk','pre','au','sx'];
+const LVT={line:2,arrow:2,rect:2,circle:2,arc:3,pen:2,pline:2,area:3,text:1,dim:3,adim:3,rad:2,dia:2,ang:3,lvl:1,rl:1,note:1,call:2,img:2},LVF=['s','tx','v','mk','pre','au','sx','cp'];
 function lvClean(d,id){const n=Object.hasOwn(LVT,d&&d.t)?LVT[d.t]:0;if(!n||!Array.isArray(d.p)||d.p.length<n||d.p.length>50000)return null;const o={id,t:d.t};
  const nums=a=>Array.isArray(a)&&a.length<=50000&&a.every(x=>typeof x==='number'?Number.isFinite(x):nums(x));
  for(const k of Object.keys(d)){const v=d[k];if(k==='id'||k==='t'||k==='_img'||!/^[a-z]\w{0,11}$/i.test(k))continue;
@@ -119,7 +119,7 @@ const lvMailTo=(m,u)=>`mailto:${encodeURIComponent(m)}?subject=${encodeURICompon
 const lvCopyBox=(t,u,m)=>`<div class="lvk"><p>${t}</p><div><input readonly value="${esc(u)}" aria-label="קישור"><button type="button" class="hb" data-l="copy">העתק קישור</button>${m?`<a class="hb" href="${esc(lvMailTo(m,u))}">שליחה במייל</a>`:''}</div></div>`;
 async function lvCall(b){const r=await fetch(LV_URL+'/functions/v1/join',{method:'POST',headers:{'content-type':'application/json',apikey:LV_KEY},body:JSON.stringify(b)}),d=await r.json();if(!r.ok)throw new Error(d.error);return d}
 async function lvWho(){await lvClient();const s=(await LV.c.auth.getSession()).data.session;if(!s){LV.me=null;ppTab();return null}if(!LV.me||LV.me.id!==s.user.id){const p=await LV.c.from('profiles').select('id,name,role,active').eq('id',s.user.id).maybeSingle();if(p.error)throw p.error;if(!p.data||!p.data.active){await LV.c.auth.signOut();throw new Error('blocked')}LV.me=p.data;ppTab()}return LV.me}
-async function lvDlg(v,x={}){lvV={...x,v:v||(LV.ses?'ses':'home')};if(!lvD.open)lvD.showModal();await lvShow()}
+async function lvDlg(v,x={}){if(window.desktop){toast('Session משותף עובד כרגע רק בגרסת הדפדפן');return}lvV={...x,v:v||(LV.ses?'ses':'home')};if(!lvD.open)lvD.showModal();await lvShow()}
 const lvHead=t=>`<h3 id="lvT">${t}</h3>`,lvX='<button type="button" class="hb" data-l="x">סגור</button>';
 async function lvShow(){const V=lvV,er=V.er?`<p class="er" role="alert">${esc(V.er)}</p>`:'';V.er='';let h;
  try{
