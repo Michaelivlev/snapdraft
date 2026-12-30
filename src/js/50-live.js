@@ -12,7 +12,7 @@ function lvClient(){return lvLibP||(lvLibP=(async()=>{const el=$('#liveLibs');le
  LV.c=window.supabase.createClient(LV_URL,LV_KEY,{auth:{storageKey:'sd.live',detectSessionInUrl:false}});return LV.c})().catch(e=>{lvLibP=null;throw e}))}
 const lvCan=()=>LV.acc==='admin'||LV.acc==='edit',lvMine=id=>{const s=LV.srv.get(id);return !s||s.a===LV.me.id||LV.acc==='admin'};
 /* ----- what may enter the page from the server: known kinds, plain numbers and short plain words. Only the text fields hold free text ----- */
-const LVT={line:2,arrow:2,rect:2,circle:2,arc:3,pen:2,pline:2,area:3,text:1,dim:3,adim:3,rad:2,dia:2,ang:3,lvl:1,rl:1,note:1,img:2},LVF=['s','tx','v','mk','pre','au'];
+const LVT={line:2,arrow:2,rect:2,circle:2,arc:3,pen:2,pline:2,area:3,text:1,dim:3,adim:3,rad:2,dia:2,ang:3,lvl:1,rl:1,note:1,call:2,img:2},LVF=['s','tx','v','mk','pre','au','sx'];
 function lvClean(d,id){const n=Object.hasOwn(LVT,d&&d.t)?LVT[d.t]:0;if(!n||!Array.isArray(d.p)||d.p.length<n||d.p.length>50000)return null;const o={id,t:d.t};
  const nums=a=>Array.isArray(a)&&a.length<=50000&&a.every(x=>typeof x==='number'?Number.isFinite(x):nums(x));
  for(const k of Object.keys(d)){const v=d[k];if(k==='id'||k==='t'||k==='_img'||!/^[a-z]\w{0,11}$/i.test(k))continue;
@@ -156,7 +156,7 @@ const LVA={x:()=>lvD.close(),home:()=>{lvV={v:'home'}},again:()=>{},people:()=>{
  toask:()=>{lvV={v:'ask'}},ask:async()=>{const f=lvF.elements;await lvCall({ask:true,name:f.name.value,email:f.email.value,note:f.note.value,site:f.site.value});lvV.sent=1},
  login:async()=>{const r=await LV.c.auth.signInWithPassword({email:lvF.email.value.trim(),password:lvF.pw.value});if(r.error)throw r.error;LV.me=null;await lvWho();if(lvV.go){const g=lvV.go;lvV.go=null;await lvOpen(g);lvD.close()}},
  link:()=>{const p=lvParse(lvF.link.value);if(!p)throw new Error('code');if(p[0]==='s'){lvV.go=p[1];lvV.er='התחבר כדי להיכנס ל-Session'}else lvV={v:'join',code:p[1]}},
- join:async()=>{const pw=lvF.pw.value,d=await lvCall({code:lvV.code,name:(lvF.elements.name||{}).value,password:pw});await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
+ join:async()=>{const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
  out:async()=>{if(LV.ses)await lvDrop();if(LV.ses)return;await LV.c.auth.signOut();LV.me=null;ppTab();lvV={v:'home'}},
  open:async b=>{await lvOpen(b.dataset.id);lvD.close()},leave:async()=>{await pdfExit();if(!LV.ses)lvD.close()},
  new:async()=>{await lvNew(PDF.bytes,PDF.name,{objs:JSON.parse(JSON.stringify(doc.objs)),assets:{...doc.assets},cals:PDF.pages.map(p=>p.cal)})},
@@ -177,6 +177,6 @@ lvF.addEventListener('click',e=>{const b=e.target.closest('button[type=button][d
 lvF.addEventListener('change',e=>{if(e.target.matches('select[data-l]'))lvAct(e.target)});
 /* links: #live=<code> registers, #s=<session> opens. The code is taken off the address at once, so it does not stay in the history */
 function lvHash(){const p=lvParse(location.hash);if(!p)return;history.replaceState(null,'',location.pathname+location.search);
- const go=async()=>{if(document.querySelector('dialog[open]:not(#lvDlg)'))return setTimeout(go,300);if(p[0]==='live')return lvDlg('join',{code:p[1]});
+ const go=async()=>{if(document.querySelector('dialog[open]:not(#lvDlg)'))return setTimeout(go,300);/* the same link opened twice: the first one goes on */if(p[0]==='live')return p[1]===LV.used||(lvD.open&&lvV.v==='join'&&lvV.code===p[1])?0:lvDlg('join',{code:p[1]});
   await lvDlg('home');if(!LV.me){lvV.go=p[1];return}try{await lvOpen(p[1]);lvD.close()}catch(e){lvV.er=lvErr(e);lvShow()}};setTimeout(go,500)}
 addEventListener('hashchange',lvHash);lvHash();

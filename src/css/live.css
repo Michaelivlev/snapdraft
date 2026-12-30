@@ -1,4 +1,4 @@
-/* live PDF sessions (js/38-live.js) */
+/* live PDF sessions (js/50-live.js) */
 #lvBar{display:none}.pdfm.live #lvBar{position:absolute;top:10px;inset-inline-start:14px;z-index:3;display:flex;align-items:center;gap:8px;max-width:calc(100% - 50px);height:34px;padding:0 12px;border:0;border-radius:17px;background:#1B2838F2;color:#fff;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 3px 12px #0004}
 #lvBar:hover{background:#1B2838}#lvBar>i{width:9px;height:9px;border-radius:50%;background:#3fbf6b;flex:none}#lvBar.wait>i{background:#e0a52c}#lvBar.off>i{background:#ff6a55}
 #lvBar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#lvBar .lvs{white-space:nowrap;color:#d5dbe2}

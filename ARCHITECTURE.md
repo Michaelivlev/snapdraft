@@ -21,7 +21,7 @@ All JS files are pasted in order into **one** `<script>` block (one shared `{ }`
 opens it, `25-start.js` closes it), so a name defined in one file is visible in the later ones —
 no imports. Order matters only for top-level code that runs at load.
 
-Desktop release: copy the built `index.html`, `pdf-libs.js` and `ocr-libs.js` to `desktop/app/` and follow `desktop/README.md`.
+Desktop release: run `npm run copy` in `desktop/` (copies the built files to `desktop/app/` and adds the security policy to the page; do not copy by hand) and follow `desktop/README.md`.
 Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/installer/snapdraft.nsi`.
 
 ## Where things live (`src/`)
@@ -80,8 +80,15 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/50-live.js`, `css/live.css` | shared live session on a PDF: sign-in, request for access, invites, sending own changes, receiving others' | `LV lvFlush lvRow lvSame lvOpen lvLeave lvDlg lvGive` |
 | `js/51-people.js` | "people" ribbon tab, only for the admin: requests, invitations, who may enter which session | `PP ppTab ppDraw PPA` |
 | `css/v11.css` | 0.11.0: fill colours, sketch-PDF switch, scrolling capture, icon fills | |
+| `js/46-text-format.js` | text format (bold, italic, underline, font), steel symbols, framed note with arrow, text bar, eyedropper | `FFS rich tLines rCall callBox askText eyePick` |
+| `js/47-rebar-more.js` | mesh and wall ties, torsion stirrup, free-shape stirrup, editing a label or a schedule row | `isMesh meshRows labText labEdit torP toFree` |
+| `js/48-shortcuts.js` | multi-select, group, lock, order, nudge, shortcuts list | `grpIds groupSel lockSel stepZ nudge KLIST keysDlg` |
+| `css/v12.css` | styles of files 46-48 and a tiny embedded font for the steel symbols in text fields | |
 
 Object flags added in 0.11.0: `fc` fill colour (shapes, areas, text background), `nt` no label on a bar, `ns` not counted in the bar schedule. A recent drawing keeps its place in field `o` (`ordOf`).
+
+Added in 0.12.0. Text: `b i u ff`. Framed note: `t:'call'`, `p=[target, frame centre]`, `fs` rect/round/cloud. Bars: mesh `pre:'#'` with `s` / `s2` spacing along / across, `mB mH` size in cm, `mL` layers, `mt` wall ties with length `Lc`; `sx` added words, `tx` free label, `tor` torsion stirrup, `fr` free-shape stirrup. Any object: `gid` group, `lock`. Every new field must be cleaned in `cleanObj` (11-history.js).
+Steel symbols are private characters: U+E500 (500W), U+E400 (400W), U+E240 (240), U+E0ED (mesh). They are drawn as lines on the sheet and in exports; never write them out as plain text.
 
 `_headers` allows only the inline script of the build it was made with: always deploy it together with the same `index.html`, or the site will not start.
 

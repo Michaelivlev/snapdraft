@@ -4,7 +4,7 @@
    Every page has its own scale (page.cal, null = not set yet); doc.set.cal always follows the page under the pointer (PDF.act).
    Markups are kept per file in IndexedDB 'snapdraft-pdf'. The libraries (pdf.js, pdf-lib) load on the first PDF only. ---------- */
 const PDF={on:false,pages:[],act:0,cur:0,name:'',key:'',bytes:null,task:null,stash:null,all:false,dirty:false,last:null,busy:false,gen:0};
-const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','tie','dot','prof'];
+const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','stor','tie','dot','prof'];
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
 /* ----- libraries: packed (gzip + base64) inside the page as #pdfLibs, or in pdf-libs.js next to it ----- */
 let pdfLibP=null;
@@ -113,7 +113,7 @@ document.addEventListener('keydown',e=>{if(!PDF.on||typing(e.target)||document.q
  if(e.key==='Escape'&&!$('#pdfSc').hidden){stop();hidePsc();return}
  if(c&&k==='s'){stop();savePdf();return}if(c&&k==='o'){stop();$('#pdfFile').click();return}if(c&&e.shiftKey&&(k==='c'||k==='x')){stop();return}if(c&&(k==='='||k==='+'||k==='-')){stop();ribAct(k==='-'?'z:out':'z:in');return}
  if(c||e.altKey||e.target.tagName==='SELECT')return;const h=visMM()[1],mv={ArrowDown:h*.12,ArrowUp:-h*.12}[e.key];
- if(mv){stop();view.y+=mv;applyView()}else if(e.key==='PageDown'){stop();goPage(PDF.cur+1)}else if(e.key==='PageUp'){stop();goPage(PDF.cur-1)}else if(e.key==='Home'){stop();goPage(0)}else if(e.key==='End'){stop();goPage(PDF.pages.length-1)}},true);
+ if(mv&&!(sel.size&&tool==='select')){stop();view.y+=mv;applyView()}else if(e.key==='PageDown'){stop();goPage(PDF.cur+1)}else if(e.key==='PageUp'){stop();goPage(PDF.cur-1)}else if(e.key==='Home'){stop();goPage(0)}else if(e.key==='End'){stop();goPage(PDF.pages.length-1)}},true);
 /* ----- bottom bar and scroll bar ----- */
 $('#pdfBar').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;b.blur();if(k==='prev')goPage(PDF.cur-1);else if(k==='next')goPage(PDF.cur+1);else if(k==='in')ribAct('z:in');else if(k==='out')ribAct('z:out');else if(k==='fit')fit();else $('#pdfSc').hidden?showPsc():hidePsc()});
 $('#pdfNo').addEventListener('focus',e=>e.target.select());$('#pdfNo').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){const n=parseInt(e.target.value);e.target.blur();if(n)goPage(n-1);else syncLayer()}else if(e.key==='Escape'){e.target.blur();syncLayer()}});$('#pdfNo').addEventListener('blur',()=>PDF.on&&syncLayer());
@@ -140,7 +140,7 @@ panelEl.addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(!b
 panelEl.addEventListener('change',e=>{if(e.target.id==='pdfWho'){pdfWho=e.target.value.trim();try{localStorage.setItem('sd.pdfwho',pdfWho)}catch(_){}}});
 /* ----- ribbon tab ----- */
 function pdfRib(){const F=[['open',PDF.on?'פתיחה':'פתיחת PDF','pf:open'],['folder',PDF.on?'תיקייה':'פתיחת תיקייה','pf:dir']];RIB.find(t=>t[0]==='pdf')[3]=PDF.on?[['קובץ',[...F,['save','שמירה','pf:save'],['people','Session','pf:live'],['home','לשרטוט','pf:exit']]],
-  ['סימון',[['select','בחירה','t:select'],['move','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl'],['ocr','זיהוי טקסט','t:ocr']]],
+  ['סימון',[['select','בחירה','t:select'],['move','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['call','הערה עם חץ','t:call'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl'],['ocr','זיהוי טקסט','t:ocr']]],
   ['מדידה',[['page','קנה מידה','pf:scale'],['cal','כיול','t:cal'],['dimh','מידה','t:dim'],['area','שטח','t:area'],['ang','זווית','t:ang'],['lvl','מפלס','t:lvl']]],
   ['עריכה',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]]]
  :[['קובץ',[...F,...(PDF.last?[['recent','המשך PDF אחרון','pf:last']]:[])]],['משותף',[['people','Session משותף','pf:live']]]];
