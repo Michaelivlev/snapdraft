@@ -8,6 +8,15 @@
     "ship": "node build.js --obf"
   },
   "devDependencies": {
-    "javascript-obfuscator": "^4.1.1"
+    "@supabase/supabase-js": "^2.121.0",
+    "javascript-obfuscator": "^4.1.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/heb": "1.0.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
   }
 }

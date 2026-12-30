@@ -14,14 +14,14 @@
     <button id="mPanel">חלונית אפשרויות</button><button id="mRecent">פס אחרונים</button><hr><button id="mPref">הגדרות כלליות: שפה, יחידות, פרופילים…</button></div></div>
    <div class="mn"><button class="mt" aria-haspopup="true">ייצוא</button><div class="dd" role="menu">
     <button id="mCopy">העתקה כתמונה ללוח <kbd>Ctrl+Shift+C</kbd></button><hr>
-    <button id="bPng">תמונה PNG</button><button id="bPdf">PDF בגודל הדף</button><button id="bSvg">SVG וקטורי</button><button id="bDxf">DXF ל-AutoCAD</button></div></div>
+    <button id="bPrint">הדפסה… <kbd>Ctrl+P</kbd></button><button id="bPng">תמונה PNG</button><button id="bPdf">PDF בגודל הדף</button><button id="bSvg">SVG וקטורי</button><button id="bDxf">DXF ל-AutoCAD</button></div></div>
    <div class="mn"><button class="mt" aria-haspopup="true">טבלאות</button><div class="dd" role="menu">
     <button id="mSched">טבלת ברזל ורשימת פלדה</button></div></div>
    <div class="mn"><button class="mt" aria-haspopup="true">תמיכה</button><div class="dd" role="menu">
-    <button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mDon">תמיכה בפרויקט ♥</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
+    <button id="mKeys">קיצורי מקלדת… <kbd>?</kbd></button><button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
   </nav>
   <span style="flex:1"></span><button class="hb" id="bLang" title="Language / שפה" data-nt>English</button>
-  <input type="file" id="file" accept=".json,image/*" hidden>
+  <input type="file" id="file" accept=".json,.pdf,application/pdf,image/*" multiple hidden>
 </header>
 <div id="tbar" role="toolbar" aria-label="כלים">
   <button class="gb" id="bCap" hidden title="צילום מסך"><span class="cap"></span>צילום <span class="dn">▾</span></button>
@@ -44,24 +44,20 @@
     <textarea id="ti" rows="1" dir="auto" spellcheck="false"></textarea>
     <section id="sched" aria-label="טבלת ברזל"></section>
   </div>
-  <section id="recent" aria-label="אחרונים"><div class="rz" title="גרור לשינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ שרטוט חדש</button><button class="hb" data-r="toggle" id="rTog" aria-label="סגור או פתח">▼</button></div><div class="rb" id="rBody"></div></section>
+  <section id="recent" aria-label="אחרונים"><div class="rz" role="separator" aria-orientation="horizontal" tabindex="0" title="גרור לשינוי גובה. לחיצה כפולה: גובה רגיל" aria-label="שינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ שרטוט חדש</button><button class="hb rwb" data-r="toggle" id="rTog"></button><button class="hb rwb" data-r="max" id="rMax"></button></div><div class="rb" id="rBody"></div></section>
   </div>
   <aside id="panel"></aside>
 </main>
 <footer><span id="xy">X 0 · Y 0</span><span>קנ"מ <b id="scl">1:10</b></span><span>זום <b id="zm">100%</b></span><button class="hb" id="rbt" title="טבלת ברזל וכיפוף" style="height:24px;padding:0 6px"></button><span id="hint" class="hide"></span></footer>
 <div id="toast" role="status"></div>
 <div id="pgPop" hidden role="dialog" aria-label="דף וקנה מידה"><h4>דף וקנה מידה</h4><label>גודל דף<select id="ppPage"><option value="A4">A4</option><option value="A3">A3</option><option value="A2">A2</option><option value="A1">A1</option><option value="A0">A0</option><option value="custom">מידה חופשית</option><option value="auto">אוטומטי לפי השרטוט</option></select></label><div class="two" id="ppCust"><label>רוחב (מ"מ)<input id="ppW" type="number" min="50"></label><label>גובה (מ"מ)<input id="ppH" type="number" min="50"></label></div><label id="ppOr">כיוון<select id="ppOrient"><option value="land">לרוחב</option><option value="port">לאורך</option></select></label><label>קנה מידה<span class="sc"><select id="ppN"></select><input id="ppNc" type="number" min="1" step="any" dir="ltr" title="קנה מידה אחר: הקלד את המספר שאחרי 1:"></span></label></div>
-<dialog id="supDlg"><form method="dialog" id="fbForm"><h3>תמיכה ומשוב</h3>
-<h4>שליחת משוב</h4>
+<dialog id="supDlg"><form method="dialog" id="fbForm"><h3>שליחת משוב</h3>
 <div class="fbt" role="radiogroup" aria-label="סוג"><label><input type="radio" name="fbType" value="bug" checked>באג</label><label><input type="radio" name="fbType" value="idea">רעיון</label><label><input type="radio" name="fbType" value="question">שאלה</label></div>
 <textarea id="fbText" rows="5" placeholder="מה קרה, או מה היית רוצה שיהיה בתוכנה?" dir="auto"></textarea>
 <div class="f"><label for="fbMail">מייל לתשובה</label><input id="fbMail" type="email" dir="ltr" placeholder="לא חובה"></div>
 <label class="chk"><input id="fbImg" type="checkbox" checked> להעתיק את השרטוט הנוכחי כתמונה (מדביקים במייל עם Ctrl+V)</label>
 <div class="acts"><button type="button" id="fbSend" class="pri">שלח במייל</button><button type="button" id="fbGmail">שלח דרך Gmail</button><button type="button" id="fbCopy">העתק טקסט</button></div>
 <p class="note">המשוב נשלח אל <span dir="ltr" id="fbTo"></span>. "שלח במייל" פותח את תוכנת המייל במחשב, "שלח דרך Gmail" פותח את Gmail בדפדפן.</p>
-<h4>תמיכה בפרויקט</h4>
-<p class="note" style="margin-top:0">SnapDraft חינמית. אם היא חוסכת לך זמן, אפשר לתמוך בפיתוח שלה.</p>
-<div class="acts"><button type="button" id="donBtn" class="don">♥ תרומה ב-PayPal</button></div>
 <div class="acts" style="justify-content:space-between;align-items:center;margin-top:18px"><span class="note" style="margin:0">גרסה <span class="ver"></span></span><button value="x">סגור</button></div>
 </form></dialog>
 <div id="capMenu" hidden><button data-m="region">צילום אזור <kbd data-kb="hkRegion">Ctrl+Alt+A</kbd></button><button data-m="window">צילום חלון <kbd data-kb="hkWindow">Ctrl+Alt+W</kbd></button><button data-m="full">מסך מלא <kbd data-kb="hkFull">Ctrl+Alt+F</kbd></button><button data-m="scroll">צילום גלילה <kbd data-kb="hkScroll">Ctrl+Alt+S</kbd></button><button data-m="region" data-d="3">אזור בעוד 3 שניות</button><button data-m="region" data-d="5">אזור בעוד 5 שניות</button><hr><button data-m="set">הגדרות צילום…</button></div>
@@ -74,12 +70,24 @@
 <div class="f"><label for="pLang">שפה</label><select id="pLang"><option value="he">עברית</option><option value="en">English</option></select></div>
 <div class="f"><label for="pSys">מערכת יחידות</label><select id="pSys"><option value="met">מטרית (מ"מ, ס"מ, מטר)</option><option value="imp">אימפריאלית (אינץ', רגל)</option></select></div>
 <div class="f"><label for="pDu">יחידת מידות</label><select id="pDu"></select></div>
+<div class="f"><label for="pUi">גודל סרגלים ואיקונים</label><div class="usz"><input id="pUi" type="range" min="70" max="150" step="5" dir="ltr"><output id="pUiV"></output></div></div>
+<div class="acts"><button type="button" id="pKeys">רשימת קיצורי מקלדת</button></div>
 <h4>תקני פרופילי פלדה</h4>
 <label class="chk"><input type="checkbox" name="pStd" value="EU"> אירופאי: IPE, IPN, UPN, HEA, HEB, HEM, RHS, SHS, CHS</label>
 <label class="chk"><input type="checkbox" name="pStd" value="US"> אמריקאי: W, C, HSS, צינורות</label>
 <label class="chk"><input type="checkbox" name="pStd" value="UK"> בריטי: UB, UC, PFC, RHS, SHS, CHS</label>
 <p class="note">זוויתנים שווים ולא שווים, פלחים, T ופרופילים מכופפים בקר (C, Z) זמינים בכל התקנים. מידות הפרופילים לשרטוט; לתכנון יש לבדוק בטבלת היצרן.</p>
 <div class="acts"><button type="button" id="pSave" class="pri">שמור</button><button value="x">ביטול</button></div></form></dialog>
+<dialog id="keysDlg"><form method="dialog"><h3>קיצורי מקלדת</h3><div id="keysL"></div><div class="acts"><button class="pri">סגור</button></div></form></dialog>
+<dialog id="prnDlg"><form method="dialog"><h3>הדפסה</h3><div class="prw"><div>
+<div class="f"><label for="prSrc">מה להדפיס</label><select id="prSrc"><option value="page">הדף המוגדר</option><option value="all">כל השרטוט</option><option value="area">אזור שמסמנים</option></select></div>
+<div class="acts"><button type="button" id="prMark" hidden>סמן אזור מחדש</button></div>
+<div class="f"><label for="prPap">נייר</label><select id="prPap"><option>A4</option><option>A3</option><option>A2</option><option>A1</option><option>A0</option><option>Letter</option></select></div>
+<div class="f"><label for="prOr">כיוון</label><select id="prOr"><option value="land">לרוחב</option><option value="port">לאורך</option></select></div>
+<div class="f"><label for="prSc">גודל</label><select id="prSc"><option value="real">לפי קנה המידה של השרטוט</option><option value="fit">התאמה לדף</option></select></div>
+<label class="chk"><input type="checkbox" id="prBw"> שחור-לבן</label>
+<p class="note" id="prInfo"></p><p class="note">בחלון ההדפסה של הדפדפן השאר "קנה מידה" על 100% ושוליים על "ברירת מחדל".</p></div><div id="prView"></div></div>
+<div class="acts"><button type="button" id="prGo" class="pri">הדפס</button><button value="x">ביטול</button></div></form></dialog>
 <dialog id="tplDlg"><form method="dialog"><h3>שרטוטים מוכנים</h3><p class="note" style="margin:0">בוחרים שרטוט, והוא נפתח כשרטוט חדש שאפשר לערוך. הערכים הם דוגמה בלבד.</p><div id="tplList"></div><div class="acts"><button value="x">סגור</button></div></form></dialog>
 <dialog id="capDlg"><form><h3>הגדרות צילום</h3>
 <p class="note">לחץ בתוך שדה ואז על צירוף המקשים הרצוי. Delete מוחק.</p>

@@ -1,13 +1,13 @@
 {
   "name": "snapdraft",
   "productName": "SnapDraft",
-  "version": "0.7.6",
+  "version": "0.12.0",
   "description": "SnapDraft - engineering sketches and screen capture",
   "main": "main.js",
   "author": "SnapDraft",
   "license": "UNLICENSED",
   "scripts": {
-    "copy": "node -e \"require('fs').mkdirSync('app',{recursive:true});require('fs').copyFileSync('../index.html','app/index.html')\"",
+    "copy": "node copy-app.js",
     "start": "npm run copy && electron .",
     "dist": "npm run copy && electron-builder --win nsis --x64",
     "dist:zip": "npm run copy && electron-builder --win zip --x64"
@@ -38,10 +38,16 @@
       "createDesktopShortcut": true,
       "shortcutName": "SnapDraft",
       "artifactName": "SnapDraft-Setup-${version}.exe"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
     }
   },
   "devDependencies": {
-    "electron": "45.6.1",
+    "electron": "45.8.3",
     "electron-builder": "26.18.0"
   }
 }

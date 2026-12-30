@@ -1,6 +1,7 @@
 // SnapDraft desktop shell: tray, global hotkeys, screen capture, clipboard watch.
-const { app, BrowserWindow, Tray, Menu, globalShortcut, desktopCapturer, screen, clipboard, ipcMain, dialog, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, globalShortcut, desktopCapturer, screen, clipboard, ipcMain, dialog, nativeImage, shell, session } = require('electron');
 const path = require('path');
+const { pathToFileURL, fileURLToPath } = require('url');
 const fs = require('fs');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
@@ -28,6 +29,29 @@ if (saved && saved.hkv !== 2) {
   S.clipMode = 'open'; delete S.clip; S.hkv = 2; saveS();
 }
 
+/* ---------- the window shows only the app itself ---------- */
+const APP_FILE = path.join(__dirname, 'app', 'index.html'), APP_URL = pathToFileURL(APP_FILE).href;
+const openOut = url => { if (/^(https:\/\/|mailto:)/i.test(url)) shell.openExternal(url); };
+const isApp = url => String(url).split(/[?#]/)[0].toLowerCase() === APP_URL.toLowerCase();
+// a file of the app itself; any other file, network share or web address is not loaded
+const ownFile = url => { try { return (path.normalize(fileURLToPath(url)).toLowerCase() + path.sep).startsWith(path.normalize(__dirname).toLowerCase() + path.sep); } catch (e) { return false; } };
+function lockDown() {
+  const ses = session.defaultSession;
+  ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: /^(https?|wss?|ftp):/i.test(d.url) || (/^file:/i.test(d.url) && !ownFile(d.url)) }));
+  const ok = new Set(['clipboard-sanitized-write']);
+  ses.setPermissionRequestHandler((wc, perm, cb, d) => cb(ok.has(perm) || (perm === 'openExternal' && /^(https:\/\/|mailto:)/i.test(d.externalURL || ''))));
+  ses.setPermissionCheckHandler((wc, perm) => ok.has(perm));
+}
+app.on('web-contents-created', (e, wc) => {
+  wc.on('will-attach-webview', ev => ev.preventDefault());
+  wc.on('will-navigate', (ev, url) => { if (!isApp(url)) { ev.preventDefault(); openOut(url); } });
+  wc.on('will-redirect', ev => ev.preventDefault());
+  wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+});
+// requests are taken only from the app page in the main window
+const fromApp = e => !!(win && !win.isDestroyed() && e.sender === win.webContents && e.senderFrame && e.senderFrame === win.webContents.mainFrame && isApp(e.senderFrame.url));
+const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!fromApp(e)) throw new Error('blocked'); return fn(e, ...a); });
+
 let win = null, tray = null, ov = null, busy = false, lastClip = '', failed = [];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -35,17 +59,19 @@ function createWin(show) {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 800, minHeight: 500, show: false, title: 'SnapDraft',
     icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true, backgroundColor: '#e7e4df',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setMenuBarVisibility(false);
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.loadFile(APP_FILE);
   win.once('ready-to-show', () => { if (show) win.show(); });
   win.on('close', e => {
     if (app.isQuitting) return;
     if (S.closeQuits) { app.isQuitting = true; setImmediate(() => app.quit()); return; }
     e.preventDefault(); win.hide();
   });
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  // PDF mode holds the window for a moment to finish saving the markups; then the quit goes on
+  win.webContents.on('will-prevent-unload', () => { if (app.isQuitting) setTimeout(() => app.quit(), 600); });
+  win.webContents.setWindowOpenHandler(({ url }) => { openOut(url); return { action: 'deny' }; });
 }
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function deliver(dataUrl) { showWin(); win.webContents.send('image', dataUrl, { newDoc: S.newDoc }); }
@@ -64,7 +90,7 @@ function overlay(d, data) {
       x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
       frame: false, resizable: false, movable: false, skipTaskbar: true, alwaysOnTop: true, show: false,
       backgroundColor: '#000000', enableLargerThanScreen: true, hasShadow: false,
-      webPreferences: { preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false }
+      webPreferences: { preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
     });
     ov = w;
     w.setAlwaysOnTop(true, 'screen-saver');
@@ -117,7 +143,7 @@ function wheel(pt, notches) {
 }
 function helperWin(opts, data, onCmd) {
   const w = new BrowserWindow({ frame: false, resizable: false, skipTaskbar: true, alwaysOnTop: true, show: false, ...opts,
-    webPreferences: { preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false } });
+    webPreferences: { preload: path.join(__dirname, 'capture-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   w.setAlwaysOnTop(true, 'screen-saver');
   if (data && data.protect) try { w.setContentProtection(true); } catch (e) {}
   w.loadFile(path.join(__dirname, 'capture.html'));
@@ -261,24 +287,27 @@ function buildTray() {
   tray.on('click', showWin);
 }
 
-ipcMain.handle('capture', (e, mode, delay) => capture(mode, delay || 0));
+// a capture asked for by the page needs the user to be in the window (the hotkeys and the tray do not go through here)
+handle('capture', (e, mode, delay) => { if (!win.isFocused() || !['region', 'window', 'full', 'scroll'].includes(mode)) return; return capture(mode, Math.max(0, Math.min(30, +delay || 0))); });
 function eulaInstalled() { try { return fs.readFileSync(path.join(path.dirname(process.execPath), 'eula-accepted'), 'utf8').trim(); } catch (e) { return null; } }
-ipcMain.handle('settings:get', () => ({ ...S, failed, version: app.getVersion(), defaults: DEF, eulaInstalled: eulaInstalled() }));
-ipcMain.on('quit-app', () => { app.isQuitting = true; app.quit(); });
-ipcMain.handle('settings:set', (e, n) => {
-  for (const k of Object.keys(DEF)) if (k in n) S[k] = n[k];
+handle('settings:get', () => ({ ...S, failed, version: app.getVersion(), defaults: DEF, eulaInstalled: eulaInstalled() }));
+ipcMain.on('quit-app', e => { if (!fromApp(e)) return; app.isQuitting = true; app.quit(); });
+handle('settings:set', (e, n) => {
+  n = n && typeof n === 'object' ? n : {};
+  for (const k of Object.keys(DEF)) if (k in n && typeof n[k] === typeof DEF[k] && String(n[k]).length < 60 && (k !== 'clipMode' || ['open', 'always', 'off'].includes(n[k]))) S[k] = n[k];
   saveS(); applyAutostart();
   const f = regKeys(); if (tray) trayMenu();
   return { ...S, failed: f };
 });
-ipcMain.handle('copy-image', async (e, dataUrl) => {
+handle('copy-image', async (e, dataUrl) => {
   const { ClipboardItem } = require('electron');
   const buf = Buffer.from(String(dataUrl).split(',')[1] || '', 'base64');
   await clipboard.write([new ClipboardItem({ 'image/png': new Blob([buf], { type: 'image/png' }) })]);
   lastClip = await clipSig(); // our own copy must not reopen as a new capture
   return true;
 });
-ipcMain.handle('save', async (e, name, data) => {
+handle('save', async (e, name, data) => {
+  name = path.basename(String(name));
   const ext = path.extname(name).slice(1) || 'dat';
   const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
   if (r.canceled || !r.filePath) return false;
@@ -289,6 +318,7 @@ ipcMain.handle('save', async (e, name, data) => {
 app.on('second-instance', showWin);
 app.whenReady().then(() => {
   if (process.platform === 'win32') app.setAppUserModelId('com.snapdraft.app');
+  lockDown();
   createWin(!process.argv.includes('--hidden'));
   buildTray(); regKeys(); applyAutostart(); watchClipboard();
 });
