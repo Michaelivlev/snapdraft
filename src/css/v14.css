@@ -12,3 +12,4 @@
 #ribBody.f3 .rbb span{display:none}#ribBody.f3 .rbb{min-width:34px;min-height:32px;padding-inline:4px}#ribBody.f3 .rbb .ic{width:22px;height:22px}#ribBody.f3 .rgn{gap:4px}#ribBody.f3 .cat .rgn{padding:0 20px 0 7px;font-size:12px}
 #ribBody.f4{flex-wrap:wrap}
 #rail.f1{gap:1px;padding:3px 0}#rail.f1 .rb2{height:28px;min-height:0}#rail.f2{gap:0;padding:1px 0}#rail.f2 .rb2{height:23px}#rail.f2 .rb2 .ic{width:17px;height:17px}
+#panel .fam .st{min-height:58px}#panel .fam .st svg{flex:none}

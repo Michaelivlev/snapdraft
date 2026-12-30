@@ -91,7 +91,7 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 
 Object flags added in 0.11.0: `fc` fill colour (shapes, areas, text background), `nt` no label on a bar, `ns` not counted in the bar schedule. A recent drawing keeps its place in field `o` (`ordOf`).
 
-Added in 0.12.0. Text: `b i u ff`. Framed note: `t:'call'`, `p=[target, frame centre]`, `fs` rect/round/cloud. Bars: mesh `pre:'#'` with `s` / `s2` spacing along / across, `mB mH` size in cm, `mL` layers, `mt` wall ties with length `Lc`; `sx` added words, `tx` free label, `tor` torsion stirrup, `fr` free-shape stirrup. Any object: `gid` group, `lock`. Every new field must be cleaned in `cleanObj` (11-history.js).
+Added in 0.12.0. Text: `b i u ff`. Framed note: `t:'call'`, `p=[target, frame centre]`, `fs` rect/round/cloud. Bars: mesh `pre:'#'` with `s` / `s2` spacing along / across, `mB mH` size in cm, `mL` layers, `mt` wall ties with length `Lc` (old label, `t:rl`) or, since 0.14.2, a drawn tie (`t:bar`, `tiL`, tool `wtie`, reached by the "for a wall" box; `TIEFAM` = tools behind the one stirrup button); `sx` added words, `tx` free label, `tor` torsion stirrup, `fr` free-shape stirrup. Any object: `gid` group, `lock`. Every new field must be cleaned in `cleanObj` (11-history.js).
 Steel symbols are private characters: U+E500 (500W), U+E400 (400W), U+E240 (240), U+E0ED (mesh). They are drawn as lines on the sheet and in exports; never write them out as plain text.
 
 `_headers` allows only the inline script of the build it was made with: always deploy it together with the same `index.html`, or the site will not start.

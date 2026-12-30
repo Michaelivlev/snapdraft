@@ -61,6 +61,6 @@ function tieP(a,b,s,d,bd){const L=dist(a,b),u=nrm(sub(b,a)),n=mul(perp(u),s),o=M
 function setTie(o,c){const d=+o.d||8;if(o.stH){const w=o.stB*5,h=o.stH*5;o.p=(o.tor?torP:stirP)(c[0]-w,c[1]-h,c[0]+w,c[1]+h,d,o.bd)}else{const l=o.tiL*5,hz=o.tiD==='h';o.p=tieP(hz?[c[0]-l,c[1]]:[c[0],c[1]-l],hz?[c[0]+l,c[1]]:[c[0],c[1]+l],o.ef?-1:1,d,o.bd)}if(o.ra)o.p=o.p.map(q=>turnP(q,c,o.ra).map(num));return o}
 const turnP=(q,c,deg)=>{const a=deg*Math.PI/180,v=sub(q,c),x=Math.cos(a),y=Math.sin(a);return[c[0]+v[0]*x-v[1]*y,c[1]+v[0]*y+v[1]*x]};
 const tieC=o=>{const q=o.p.slice(o.hk,-o.hk),x=q.map(a=>a[0]),y=q.map(a=>a[1]);return[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2]};
-function newTie(t,c,mk){const o={id:nid(),t:'bar',col:'#b3261e',p:[],hk:2,d:defs.d,g:defs.g,dw:defs.dw||0,n:defs.n,s:defs.s,mk:mk||String(nextMk())};
- if(t==='stir'||t==='stor'){if(t==='stor')o.tor=true;o.stB=+defs.stB||20;o.stH=+defs.stH||50}else{o.tiL=+defs.tiL||50;o.tiD=defs.tiD||'v';if(defs.ef2)o.ef=true}
- setTie(o,c);const xs=o.p.map(q=>q[0]);o.lab=[Math.max(...xs)+P(12),c[1]];return barOpt(o)}
+function newTie(t,c,mk){const W=t==='wtie',D=W?MD.wtie:defs,o={id:nid(),t:'bar',col:D.col&&W?D.col:'#b3261e',p:[],hk:2,d:D.d,g:D.g,dw:D.dw||0,n:D.n,s:D.s,mk:mk||String(nextMk())};
+ if(t==='stir'||t==='stor'){if(t==='stor')o.tor=true;o.stB=+defs.stB||20;o.stH=+defs.stH||50}else{o.tiL=+D.tiL||50;o.tiD=D.tiD||'v';if(W?D.ef:D.ef2)o.ef=true;if(W){o.pre='#';o.mt=true;o.s2=D.s2;for(const k of['mB','mH'])if(+D[k]>0)o[k]=+D[k]}}
+ setTie(o,c);const xs=o.p.map(q=>q[0]);o.lab=[Math.max(...xs)+P(12),c[1]];return barOpt(o,D)}

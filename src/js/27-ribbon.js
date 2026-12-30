@@ -118,7 +118,7 @@ const RIB=[['home','בית','home',[
   ['מידות והערות',[['dimh','מידה','t:dim'],['ang','זווית','t:ang'],['dia','קוטר','t:dia'],['rad','רדיוס','t:rad'],['lvl','מפלס','t:lvl'],['lv0','נקודת 0.00','t:lv0'],['area','שטח','t:area'],['cal','כיול','t:cal'],['call','הערה עם חץ','t:call']]],
   ['עריכה ושינוי',[['dup','שכפול','c:mDup'],['all','בחירת הכל','c:mAll'],['crop','חיתוך','c:bCrop'],['ocr','זיהוי טקסט','t:ocr'],['open','פתיחה','c:bOpen']]]]],
  ['eng','הנדסה','eng',[
-  ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['stor','חישוק לפיתול','t:stor'],['tie','קלמרה','t:tie'],['mesh','רשת','t:mesh'],['wtie','קלמרות בקיר','t:wtie'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
+  ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['mesh','רשת','t:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
   ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
   ['ענן וזיגזג',[['cloud','ענן','t:cloud'],['poly','ענן חופשי','t:cloudp'],['zig','זיגזג','t:zig'],['brk','קו שבר','t:brk']]],
   ['תבניות',[['tpl','שרטוטים מוכנים','c:mTpl']]]]],
@@ -165,7 +165,7 @@ function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
  syncTl()}
 /* on-state for tool buttons and toggles */
 function syncTl(){const G=grpOf(tool);
- document.querySelectorAll('[data-tl]').forEach(b=>{const g=b.dataset.tg;b.classList.toggle('on',g?!!G&&G.g===g:b.dataset.tl===tool)});
+ document.querySelectorAll('[data-tl]').forEach(b=>{const g=b.dataset.tg;b.classList.toggle('on',g?!!G&&G.g===g:b.dataset.tl===tool||(b.dataset.tl==='stir'&&TIEFAM.includes(tool)))});
  const on=(a,v)=>document.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.classList.toggle('on',v));
  on('c:mGrid',!!doc.set.gridOn);on('snap',!!doc.set.snap);on('c:bRecent',$('#bRecent').classList.contains('on'));on('c:bSched',schedEl.classList.contains('open'));on('panel',!$('main').classList.contains('nopan'))}
 function pgLabel(){const S=doc.set,el=$('#pgl');if(!el)return;el.textContent=S.page==='auto'?RT('אוטומטי'):S.page==='custom'?`${S.pw}×${S.ph}`:`${S.page} ${RT(S.orient==='port'?'לאורך':'לרוחב')}`}

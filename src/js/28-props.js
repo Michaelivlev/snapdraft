@@ -10,16 +10,17 @@ const LSVG=lt=>`<svg class="lsv" viewBox="0 0 40 8" aria-hidden="true"><path d="
 function barStrip(d,s){d=+d||12;s=+s||0;if(!(s>0))return'';let c='';const n=Math.min(40,Math.floor(100/s)),x0=(100-n*s)/2;for(let i=0;i<=n;i++)c+=`<circle cx="${(x0+i*s).toFixed(2)}" cy="6" r="${Math.max(.75,d/16).toFixed(2)}"/>`;
  return `<div class="bst"><svg viewBox="0 0 100 9" aria-hidden="true"><rect x=".3" y=".3" width="99.4" height="8.4" rx=".6"/><path d="M0 ${(6+Math.max(.75,d/16)+.35).toFixed(2)}H100"/>${c}</svg></div>`}
 const asTxt=(d,s)=>+s>0?`<bdi>As ${(barA(+d||12)*100/s).toFixed(2)}</bdi> ${I18N?'cm²/m':"סמ\"ר/מ'"}`:'';
-function dressPanel(){const os=[...sel].map(byId).filter(Boolean),T=os.length===1?os[0].t:null,free=!os.length,shp=free&&SHTOOLS.includes(tool),src=os[0]||defT(),rb=free?['bar','stir','tie','rl','dot'].includes(tool):['bar','rl','dot'].includes(T);
+function dressPanel(){const os=[...sel].map(byId).filter(Boolean),T=os.length===1?os[0].t:null,free=!os.length,shp=free&&SHTOOLS.includes(tool),src=os[0]||defT(),rb=free?['bar','rl','dot',...TIEFAM].includes(tool):['bar','rl','dot'].includes(T);
  const row=q=>{const e=panelEl.querySelector(q);return e?e.closest('.f'):null},el=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
  const top=document.createElement('div'),adv=document.createElement('details');top.className='qp';adv.className='adv';
  const h3=panelEl.querySelector('h3'),stg=h3&&h3.nextElementSibling&&h3.nextElementSibling.classList.contains('stg')?h3.nextElementSibling:null;
  if(shp){h3.textContent=RT('צורה');top.append(h3,el(`<div class="qsh">${QSH.map(([t,n])=>`<button class="qb${t===tool?' on':''}" data-t="${t}" title="${esc(RT(n))}" aria-label="${esc(RT(n))}">${icn(t)}</button>`).join('')}<button class="qb${moreSh||['rrect','penta','poly','pline','arc','arc3','pen'].includes(tool)?' on':''}" data-qm aria-expanded="${moreSh}" title="${esc(RT('צורות נוספות'))}" aria-label="${esc(RT('צורות נוספות'))}"><svg class="ic" viewBox="0 0 24 24"><circle class="nf" cx="5" cy="12" r="1.9"/><circle class="nf" cx="12" cy="12" r="1.9"/><circle class="nf" cx="19" cy="12" r="1.9"/></svg></button></div>`));
   if(stg)stg.remove();if(moreSh)top.append(el(`<div class="stg">${['rrect','penta','pen','poly','pline','arc','arc3'].map(t=>`<button class="st${t===tool?' on':''}" data-t="${t}">${ticon(t)}${esc(tr(SHORT[t]))}</button>`).join('')}</div>`))}
- else{if(h3)top.append(h3);if(stg)top.append(stg)}
+ else{if(h3)top.append(h3);if(stg){const f=stg.nextElementSibling;top.append(stg);if(f&&f.classList.contains('fam'))top.append(f)}}
  /* only what belongs to the item stays in front; the rest waits under "more options" (style chosen by Michael, 30.12.2026) */
  let c=row('.colr'),w=row('[data-k="w"]'),l=row('[data-k="lt"]');
  if(shp){if(!c)c=el(colRow(src));if(!w)w=el(fld(tr('עובי קו'),wInp(src.w)));if(!l)l=el(fld(tr('סוג קו'),sl('lt',src.lt,LTS)))}
+ if(rb&&row('[data-k="mt"]'))top.append(row('[data-k="mt"]'));
  if(c)top.append(c);if(w)top.append(w);if(l&&!rb)top.append(l);
  const page=free&&['select','pan'].includes(tool);let last=top,hold=[];adv.innerHTML=`<summary>${esc(RT('עוד אפשרויות'))}</summary>`;
  if(rb){const b=document.createElement('section'),g=panelEl.querySelector('.stg [data-gr]');b.className='qrb';if(g){const s=g.closest('.stg');if(s.previousElementSibling&&s.previousElementSibling.tagName==='H4')s.previousElementSibling.remove();b.append(s)}

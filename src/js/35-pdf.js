@@ -4,7 +4,7 @@
    Every page has its own scale (page.cal, null = not set yet); doc.set.cal always follows the page under the pointer (PDF.act).
    Markups are kept per file in IndexedDB 'snapdraft-pdf'. The libraries (pdf.js, pdf-lib) load on the first PDF only. ---------- */
 const PDF={on:false,pages:[],act:0,cur:0,name:'',key:'',bytes:null,task:null,stash:null,all:false,dirty:false,last:null,busy:false,gen:0};
-const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','stor','tie','dot','prof'];
+const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','stor','tie','wtie','dot','prof'];
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
 /* ----- libraries: packed (gzip + base64) inside the page as #pdfLibs, or in pdf-libs.js next to it ----- */
 let pdfLibP=null;

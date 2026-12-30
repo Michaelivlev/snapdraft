@@ -3,19 +3,25 @@
    o.mB x o.mH = size in cm, o.mL = layers. o.mt = ties through a wall (o.Lc = length of one tie).
    o.sx = words added after the label, o.tx = free words instead of the label. o.tor = torsion stirrup, o.fr = shape edited by hand ---------- */
 const isMesh=o=>o.pre==='#'&&+o.s>0;
-const MD={mesh:{col:'#b3261e',d:10,g:'500W',n:1,s:15,s2:15,pre:'#',mL:1,Lc:0},wtie:{col:'#b3261e',d:6,g:'240',n:1,s:60,s2:60,pre:'#',mt:true,Lc:0,sx:''}};
+/* hooks of a wall tie point down on the sheet; true = the other side of tieP */
+const WDN=false;
+const MD={mesh:{col:'#b3261e',d:10,g:'500W',n:1,s:15,s2:15,pre:'#',mL:1,Lc:0},wtie:{col:'#b3261e',d:6,g:'240',n:1,s:60,s2:60,pre:'#',mt:true,tiL:20,tiD:'h',ef:WDN}};
 const RBT=['bar','stir','stor','tie','dot','rl','mesh','wtie'],defT=()=>tool==='hl'?HL:MD[tool]||defs;
 /* quantities: [{dir, n, L}] with L in cm; null while the size is not known */
-function meshRows(o){if(!isMesh(o)||o.t!=='rl')return null;const B=+o.mB,H=+o.mH,s=+o.s,z=+o.s2||s;if(!(B>0&&H>0))return[];const k=Math.max(1,Math.round(+o.mL||1)),q=(L,x)=>Math.floor(L/x+1e-9)+1;
- return o.mt?(+o.Lc>0?[{dir:'',n:q(B,s)*q(H,z),L:+o.Lc+(o.d<=14?15:o.d<=18?20:25)}]:[]):[{dir:'↕',n:q(B,s)*k,L:H,s},{dir:'↔',n:q(H,z)*k,L:B,s:z}]}
+function meshRows(o){if(!isMesh(o)||(o.t!=='rl'&&!(o.mt&&o.t==='bar')))return null;const B=+o.mB,H=+o.mH,s=+o.s,z=+o.s2||s;if(!(B>0&&H>0))return[];const k=Math.max(1,Math.round(+o.mL||1)),q=(L,x)=>Math.floor(L/x+1e-9)+1;
+ const wl=o.t==='bar'?lenCm(o):+o.Lc;return o.mt?(wl>0?[{dir:'',n:q(B,s)*q(H,z),L:wl+(o.d<=14?15:o.d<=18?20:25)}]:[]):[{dir:'↕',n:q(B,s)*k,L:H,s},{dir:'↔',n:q(H,z)*k,L:B,s:z}]}
 const barKg=o=>{const r=meshRows(o);return r?r.reduce((t,x)=>t+x.n*x.L/100*.006165*o.d*o.d,0):lenCm(o)/100*(+o.n||0)*.006165*o.d*o.d};
 const asCm=(d,s)=>(barA(d)*100/s).toFixed(2);
 const asLine=o=>o.mt&&isMesh(o)?(barA(o.d)*1e4/(o.s*(+o.s2||+o.s))).toFixed(2)+' סמ"ר/מ"ר':isMesh(o)&&o.t==='rl'?`↕ ${asCm(o.d,o.s)} · ↔ ${asCm(o.d,+o.s2||+o.s)} סמ"ר/מ'`:+o.s>0?asCm(o.d,o.s)+' סמ"ר/מ\'':(barA(o.d)*(+o.n||1)).toFixed(2)+' סמ"ר';
+/* cross-tie "for a wall": horizontal, 6 mm, every 60/60. In the tool it switches between the two sets of defaults */
+function setWall(t,on){if(!t.p){setTool(on?'wtie':'tie');return}
+ if(on){const c=t.hk&&!t.fr?tieC(t):null,W=MD.wtie;setMesh(t,true);Object.assign(t,{mt:true,d:W.d,g:W.g,s:W.s,s2:W.s2,tiD:'h'});delete t.ra;delete t.bd;delete t.nq;delete t.ef;if(W.ef)t.ef=true;if(c)setTie(t,c)}
+ else{const c=tieC(t);setMesh(t,false);Object.assign(t,{d:defs.d,g:defs.g,n:defs.n,s:defs.s});setTie(t,c)}}
 function setMesh(t,on){if(on){t.pre='#';if(!(+t.s>0))t.s=15;if(!(+t.s2>0))t.s2=t.s}else for(const k of['pre','s2','mt','mB','mH','mL'])delete t[k]}
 /* rows of the panel: quantity and spacing */
-function qtyFlds(s,T){const M=isMesh(s),rl=T==='rl'||tool==='mesh'||tool==='wtie',nm='number',x='min="1" step="1"';
+function qtyFlds(s,T){const M=isMesh(s),rl=T==='rl'||tool==='mesh'||!!(M&&s.mt),nm='number',x='min="1" step="1"';
  return(s.hk||['stir','stor','tie','mesh','wtie'].includes(tool)&&!T?'':fld('רשת',`<input data-k="msh" type="checkbox"${M?' checked':''}>`))+
- (M?fld('פסיעה ↔ (ס"מ)',inp('s',s.s,nm,x))+fld('פסיעה ↕ (ס"מ)',inp('s2',s.s2||s.s,nm,x))+(rl?fld('רוחב (ס"מ)',inp('mB',s.mB||'',nm,'min="0" step="10" placeholder="לטבלה"'))+fld('גובה (ס"מ)',inp('mH',s.mH||'',nm,'min="0" step="10" placeholder="לטבלה"'))+(s.mt?fld('אורך קלמרה (ס"מ)',inp('Lc',s.Lc||'',nm,'min="0" step="1" placeholder="לטבלה"')):fld('שכבות',inp('mL',s.mL||1,nm,'min="1" max="4" step="1"')))+`<p class="note">${s.mt?'רוחב וגובה הם של הקיר. אורך הקלמרה: בין הווים. תוספת הווים מתווספת בטבלה.':'פסיעה ↔ היא המרחק בין המוטות האנכיים. בלי רוחב וגובה הרשת לא נספרת בטבלה.'}</p>`:`<p class="note">הטבלה סופרת רק את המוט המשורטט. לכמות של רשת שלמה השתמש בכלי "רשת".</p>`)
+ (M?fld('פסיעה ↔ (ס"מ)',inp('s',s.s,nm,x))+fld('פסיעה ↕ (ס"מ)',inp('s2',s.s2||s.s,nm,x))+(rl?fld('רוחב (ס"מ)',inp('mB',s.mB||'',nm,'min="0" step="10" placeholder="לטבלה"'))+fld('גובה (ס"מ)',inp('mH',s.mH||'',nm,'min="0" step="10" placeholder="לטבלה"'))+(s.mt&&s.tiL||s.mt&&s.hk?'':s.mt?fld('אורך קלמרה (ס"מ)',inp('Lc',s.Lc||'',nm,'min="0" step="1" placeholder="לטבלה"')):fld('שכבות',inp('mL',s.mL||1,nm,'min="1" max="4" step="1"')))+`<p class="note">${s.mt?'רוחב וגובה הם של הקיר, לספירה בטבלה. אורך הקלמרה: בין הווים. תוספת הווים מתווספת בטבלה.':'פסיעה ↔ היא המרחק בין המוטות האנכיים. בלי רוחב וגובה הרשת לא נספרת בטבלה.'}</p>`:`<p class="note">הטבלה סופרת רק את המוט המשורטט. לכמות של רשת שלמה השתמש בכלי "רשת".</p>`)
  :fld('כמות',inp('n',s.n,nm,x))+fld('פסיעה (ס"מ)',inp('s',s.s||'',nm,'min="0" step="1" placeholder="ללא"')))}
 
 /* ----- the words of a label ----- */
