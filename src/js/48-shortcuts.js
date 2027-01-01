@@ -18,7 +18,7 @@ function nudge(x,y){const l=selObs().filter(o=>!o.lock);if(!l.length)return;l.fo
 {const _u=undo,_r=redo,_s=setTool;undo=function(){ndEnd();_u()};redo=function(){ndEnd();_r()};setTool=function(t){ndEnd();_s(t)}}
 document.addEventListener('pointerdown',ndEnd,true);
 let pstT=0;const pstHere=()=>{const v=Date.now()-pstT<800;pstT=0;return v};
-document.addEventListener('keydown',e=>{if(typing(e.target)||e.altKey)return;const k=keyOf(e),c=e.ctrlKey||e.metaKey;
+document.addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyN'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!typing(e.target)&&!document.querySelector('dialog[open]')){e.preventDefault();if(!e.repeat)$('#bNew').click();return}if(typing(e.target)||e.altKey)return;const k=keyOf(e),c=e.ctrlKey||e.metaKey;
  if(!c&&e.key==='?'&&!document.querySelector('dialog[open]')){e.preventDefault();keysDlg();return}
  if(document.querySelector('dialog[open]'))return;const go=f=>{e.preventDefault();f()};
  if(c&&e.shiftKey&&k==='v'){pstT=Date.now();return}
@@ -32,7 +32,7 @@ document.addEventListener('keydown',e=>{if(typing(e.target)||e.altKey)return;con
 const KLIST=()=>[['בחירה והזזה',[['Ctrl / Shift + '+tr('לחיצה'),'הוספה או הורדה של פריט מהבחירה'],['Ctrl + '+tr('גרירה'),'העתקת הפריטים שנבחרו'],['← ↑ → ↓','הזזת הבחירה בצעד רשת אחד'],['Shift + ← ↑ → ↓','הזזה בצעד גדול, פי 10'],['Ctrl+A','בחירת הכל'],['Ctrl+G','קיבוץ'],['Ctrl+Shift+G','פירוק קבוצה'],['Ctrl+L','נעילה או שחרור'],['Ctrl+]','קדימה, מעל הפריט הבא'],['Ctrl+[','אחורה, מתחת לפריט הקודם'],['Delete','מחיקה'],['Esc','ביטול או סיום']]],
  ['עריכה',[['Ctrl+Z','ביטול פעולה'],['Ctrl+Y','חזרה'],['Ctrl+C','העתקה'],['Ctrl+X','גזירה'],['Ctrl+V','הדבקה'],['Ctrl+Shift+V','הדבקה באותו מקום'],['Ctrl+D','שכפול'],['Ctrl+Shift+C','העתקת השרטוט כתמונה'],['Ctrl+Shift+X','חיתוך תמונה']]],
  ['בזמן כתיבת טקסט',[['Ctrl+5','ברזל מצולע פ-500'],['Ctrl+4','ברזל מצולע פ-400'],['Ctrl+2','ברזל עגול פ-240'],['Alt+5 / 4 / 2','אותו דבר, אם הדפדפן תופס את Ctrl'],['Ctrl+B','מודגש'],['Ctrl+I','נטוי'],['Ctrl+U','קו תחתון'],['Enter','סיום'],['Shift+Enter','שורה חדשה']]],
- ['תצוגה וקובץ',[['F','התאמת תצוגה'],['G','רשת'],[tr('רווח')+' + '+tr('גרירה'),'הזזת תצוגה'],['Ctrl+S','שמירה'],['Ctrl+O','פתיחה'],['Ctrl+P','הדפסה'],['?','המסך הזה']]],
+ ['תצוגה וקובץ',[['F','התאמת תצוגה'],['G','רשת'],[tr('רווח')+' + '+tr('גרירה'),'הזזת תצוגה'],['Alt+N','דף חדש'],['Ctrl+S','שמירה'],['Ctrl+O','פתיחה'],['Ctrl+P','הדפסה'],['?','המסך הזה']]],
  ['כלים',TOOLS.filter(t=>Array.isArray(t)&&t[2]).map(t=>[t[2],SHORT[t[0]]||t[1]])]];
 function keysDlg(){const d=$('#keysDlg');$('#keysL').innerHTML=KLIST().map(([h,l])=>`<section><h4>${esc(tr(h))}</h4><dl>${l.map(([k,t])=>`<dt><kbd dir="ltr">${esc(k)}</kbd></dt><dd>${esc(tr(t))}</dd>`).join('')}</dl></section>`).join('');if(!d.open)d.showModal();d.scrollTop=0}
 $('#mKeys').onclick=keysDlg;$('#pKeys').onclick=()=>{$('#prefDlg').close();keysDlg()};

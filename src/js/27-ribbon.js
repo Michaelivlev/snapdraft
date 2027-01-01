@@ -107,6 +107,7 @@ const RT=s=>I18N?(RIB_EN[s]||tr(s)):s;
 /* action: t:tool | c:element id to click | m:capture menu mode | f:steel family | g:rebar grade | z:in/out | snap | pg | panel */
 const DSK=!!window.desktop,WIN_URL='https://github.com/Michaelivlev/snapdraft/releases/latest',QC_URL='https://quakecore.netlify.app/';
 const RIB=[['home','בית','home',[
+  ['קובץ',[['new','דף חדש','c:bNew']]],
   ['צילום',[['cap','מסך','w:full'],['region','אזור','w:region'],['win','חלון','w:window'],['scroll','גלילה',window.desktop?'m:scroll':'w:scroll']]],
   ['ניווט',[['select','בחירה','t:select'],['move','הזזה','t:pan'],['zplain','זום','z:in']]],
   ['שרטוט',[['line','קו','t:line'],['rect','מלבן','t:rect'],['arrow','חץ','t:arrow'],['text','טקסט','t:text']]],
@@ -160,7 +161,7 @@ async function webCap(mode){const md=navigator.mediaDevices;if(!md||!md.getDispl
   st.getTracks().forEach(t=>t.stop());const r=mode==='region'?await pickRegion(c):c;if(!r)return;await addImage(r.toDataURL('image/png'));fit();setTool('select')}catch(_){toast(RT('הצילום נכשל. נסה שוב'))}finally{st.getTracks().forEach(t=>t.stop())}}
 function ribBtn(b){const [ic,n,a]=b;return `<button class="rbb" data-a="${a}"${a.startsWith('t:')?` data-tl="${a.slice(2)}"`:''}${ic==='lang'?' data-nt':''}>${icn(ic)}<span>${RT(n)}</span></button>`}
 function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
- $('#ribTabs').innerHTML=RIB.map(t=>`<button class="rt${t[0]===ribTab?' on':''}" data-tab="${t[0]}" role="tab" aria-selected="${t[0]===ribTab}">${icn(t[2])}${RT(t[1])}</button>`).join('');
+ $('#ribTabs').innerHTML=`<button class="nwb" data-a="c:bNew" title="${esc(tr('פותח דף ריק. השרטוט הפתוח נשמר באחרונים (Alt+N)'))}">${icn('plus')}<span>${RT('דף חדש')}</span></button>`+RIB.map(t=>`<button class="rt${t[0]===ribTab?' on':''}" data-tab="${t[0]}" role="tab" aria-selected="${t[0]===ribTab}">${icn(t[2])}${RT(t[1])}</button>`).join('');
  $('#ribBody').innerHTML=T[3].filter(g=>!g[2]||(g[2]==='dsk')===DSK).map(g=>`<div class="rgp${CATI[g[0]]&&ribTab!=='home'?' cat':''}"><div class="rgn">${CATI[g[0]]&&ribTab!=='home'?icn(CATI[g[0]]):''}<span>${g[0]?RT(g[0]):''}</span></div><div class="rgb">${g[1].filter(b=>b[3]!=='dsk'||DSK).map(ribBtn).join('')}</div></div>`).join('');
  syncTl()}
 /* on-state for tool buttons and toggles */

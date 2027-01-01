@@ -13,3 +13,7 @@
 #ribBody.f4{flex-wrap:wrap}
 #rail.f1{gap:1px;padding:3px 0}#rail.f1 .rb2{height:28px;min-height:0}#rail.f2{gap:0;padding:1px 0}#rail.f2 .rb2{height:23px}#rail.f2 .rb2 .ic{width:17px;height:17px}
 #panel .fam .st{min-height:58px}#panel .fam .st svg{flex:none}
+/* new page: always in sight at the start of the tab row, and in the recent strip */
+.nwb{display:flex;align-items:center;gap:6px;height:29px;padding:0 14px 0 10px;margin:0 12px 3px 0;border:1px solid var(--rdh);border-radius:7px;background:var(--bar);color:#fff;font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;flex:none;align-self:center;position:sticky;inset-inline-start:0;left:0;z-index:2}
+.nwb:hover{filter:brightness(1.08)}.nwb .ic{width:17px;height:17px;stroke-width:2.6}.nwb .ic *{stroke:#fff}.nwb span{unicode-bidi:plaintext}
+#recent .rh .hb[data-r=new]{background:var(--bar);border-color:var(--rdh);color:#fff;font-weight:650}
