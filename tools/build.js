@@ -5,8 +5,9 @@
    node tools/build.js --obf     also write the shipped, obfuscated index.html (needs: cd tools && npm install)
    node tools/build.js --preview FILE   design preview with demo drawings and separate storage (not shipped)
    node tools/build.js --libs    pack pdf.js + pdf-lib into pdf-libs.js (needed next to index.html for PDF mode)
+                                 and supabase-js into live-libs.js (live sessions)
    node tools/build.js --ocr     pack Tesseract + heb/eng data into ocr-libs.js (needed next to index.html for text recognition)
-   node tools/build.js --single FILE   index.html with pdf-libs.js inside it, one file to send for review
+   node tools/build.js --single FILE   index.html with pdf-libs.js and live-libs.js inside it, one file to send for review
    Each "<!--@include path-->" line in src/index.html is replaced by that file (path relative to src/). */
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..'),SRC=path.join(ROOT,'src');
@@ -44,6 +45,9 @@ if(args.includes('--libs')){
   const js='/* pdf.js '+v('pdfjs-dist')+' (Mozilla, Apache-2.0) and pdf-lib '+v('pdf-lib')+' (Andrew Dillon, MIT), packed by tools/build.js --libs */\nwindow.SDPDFLIB='+JSON.stringify({pdf:z('pdfjs-dist/legacy/build/pdf.min.mjs'),worker:z('pdfjs-dist/legacy/build/pdf.worker.min.mjs'),lib:z('pdf-lib/dist/pdf-lib.min.js')})+';\n';
   fs.writeFileSync(path.join(ROOT,'pdf-libs.js'),js);
   console.log('wrote pdf-libs.js ('+js.length+' chars)');
+  const lv='/* supabase-js '+v('@supabase/supabase-js')+' (Supabase, MIT), packed by tools/build.js --libs */\nwindow.SDLIVELIB="'+z('@supabase/supabase-js/dist/umd/supabase.js')+'";\n';
+  fs.writeFileSync(path.join(ROOT,'live-libs.js'),lv);
+  console.log('wrote live-libs.js ('+lv.length+' chars)');
   process.exit(0);
 }
 /* text recognition: Tesseract + Hebrew and English data, loaded only on the first use (js/42-ocr.js) */
@@ -64,7 +68,8 @@ if(si>=0){
   const f=args[si+1];
   if(!f)throw new Error('--single needs an output file');
   const lib=fs.readFileSync(path.join(ROOT,'pdf-libs.js'),'utf8').replace(/^[\s\S]*?window\.SDPDFLIB=/,'').replace(/;\s*$/,'');
-  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('</head>',()=>'<script type="application/json" id="pdfLibs">'+lib+'</script>\n</head>');
+  const live=/SDLIVELIB="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT,'live-libs.js'),'utf8'))[1];
+  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('</head>',()=>'<script type="application/json" id="pdfLibs">'+lib+'</script>\n<script type="text/plain" id="liveLibs">'+live+'</script>\n</head>');
   fs.writeFileSync(f,html);
   console.log('wrote '+f+' ('+html.length+' chars)');
   process.exit(0);
@@ -93,4 +98,11 @@ if(args.includes('--obf')){
   const html=out.replace(re,()=>'<script>'+code+'</script>');
   fs.writeFileSync(path.join(ROOT,'index.html'),html);
   console.log('wrote index.html (obfuscated, '+html.length+' chars)');
+  /* security headers of the web site. The only inline script that may run is this exact build, by its hash,
+     so _headers must always be deployed together with the index.html it was built with */
+  const sha=require('crypto').createHash('sha256').update(code,'utf8').digest('base64');
+  const LIVE=/LV_URL='https:\/\/([a-z0-9.-]+)'/.exec(out)[1]; // the server of the live sessions
+  const csp=["default-src 'none'","script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-"+sha+"'","worker-src blob:","style-src 'unsafe-inline'","img-src 'self' data: blob:","font-src data: blob:","connect-src 'self' data: blob: https://"+LIVE+" wss://"+LIVE,"frame-src 'self'","base-uri 'none'","form-action 'none'","object-src 'none'","frame-ancestors 'none'"].join('; ');
+  fs.writeFileSync(path.join(ROOT,'_headers'),['/*','  Content-Security-Policy: '+csp,'  X-Frame-Options: DENY','  X-Content-Type-Options: nosniff','  Referrer-Policy: no-referrer','  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',''].join('\n'));
+  console.log('wrote _headers (site security headers for this build)');
 }

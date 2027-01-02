@@ -3,7 +3,7 @@
    o.e1 / o.e2 = marker at the start / end of an open line ---------- */
 const LTS=[['solid','רציף'],['dash','מקווקו (נסתר)'],['ldash','מקווקו ארוך'],['dot','נקודות'],['center','ציר (קו-נקודה)'],['dd','קו, שתי נקודות']];
 const SHP=[['','רגיל'],['cloud','ענן'],['zig','זיגזג'],['brk','קו שבר (בטון)']];
-const ENDS=[['none','ללא'],['arrow','חץ מלא'],['open','חץ פתוח'],['dot','נקודה'],['ring','עיגול ריק'],['tick','קו אלכסוני']];
+const ENDS=[['none','ללא'],['arrow','חץ מלא'],['open','חץ פתוח'],['dot','נקודה'],['ring','עיגול ריק'],['tick','קו אלכסוני'],['tri','חץ סגור (ריק)'],['sq','ריבוע'],['dia','מעוין'],['butt','קו ניצב'],['ropen','חץ פתוח הפוך'],['rtri','חץ סגור הפוך']];
 /* rebar label: position against the bar, text direction */
 const LPS=[['','חופשי עם קו'],['on','על המוט'],['up','צמוד: מעל / משמאל'],['dn','צמוד: מתחת / מימין']],LAS=[['','אופקי'],['v','אנכי'],['b','לאורך המוט']];
 const TSH={cloud:'cloud',cloudp:'cloud',zig:'zig',brk:'brk'},EFT=['line','arrow','rect','circle','arc','pline','pen'];
@@ -38,15 +38,15 @@ function effPath(o,g){const{closed}=g,ps=g.ps.filter((q,i)=>!i||dist(q,g.ps[i-1]
 function endMark(k,p,dir,c,A,w){if(k==='arrow')return head(p,dir,c,A);if(k==='open'){const b=sub(p,mul(dir,A)),n=mul(perp(dir),A*.4);return ln(add(b,n),p,c,w)+ln(p,sub(b,n),c,w)}
  if(k==='dot')return `<circle cx="${num(p[0])}" cy="${num(p[1])}" r="${num(A*.28)}" fill="${esc(c)}"/>`;
  if(k==='ring')return `<circle cx="${num(p[0])}" cy="${num(p[1])}" r="${num(A*.3)}" fill="#fff" stroke="${esc(c)}" stroke-width="${w}"/>`;
- if(k==='tick'){const d=nrm(add(dir,perp(dir))),h=A*.5;return ln(sub(p,mul(d,h)),add(p,mul(d,h)),c,Math.max(w,P(.5)))}return''}
+ if(k==='tick'){const d=nrm(add(dir,perp(dir))),h=A*.5;return ln(sub(p,mul(d,h)),add(p,mul(d,h)),c,Math.max(w,P(.5)))}return endMore(k,p,dir,c,A,w)}
 /* line, arrow, open polyline and freehand: body (with effect) + end markers */
-function rOpen(o){const p=o.p,n=p.length;if(n<2)return'';const L1=dist(p[0],p[1]),L2=dist(p[n-2],p[n-1]),W=P(+o.w||.35),S=P(headSz(o)),ks=[endOf(o,1),endOf(o,2)];let ps=p,mk='';
- [[0,1,L1],[n-1,n-2,L2]].forEach(([i,j,L],e)=>{const k=ks[e];if(k==='none'||!(L>0))return;let u=nrm(sub(p[i],p[j]));if(o.t==='pen'){let q=j;const st=e?-1:1;while(p[q+st]&&dist(p[q],p[i])<S)q+=st;u=nrm(sub(p[i],p[q]))}
-  const A=k==='arrow'||k==='open'?Math.min(S,o.t==='pen'?S:L*.9):S;mk+=endMark(k,p[i],u,o.col,A,W);
-  const back=k==='arrow'?A*.8:0;if(back&&o.t!=='pen'){ps=ps===p?[...p]:ps;ps[i]=sub(p[i],mul(u,Math.min(back,L*.95)))}});
+function rOpen(o){const lead=ldSvg(o),p=ldPts(o),n=p.length;if(n<2)return'';const L1=dist(p[0],p[1]),L2=dist(p[n-2],p[n-1]),W=P(+o.w||.35),S2=[P(endSz(o,1)),P(endSz(o,2))],ks=[endOf(o,1),endOf(o,2)];let ps=p,mk='';
+ [[0,1,L1],[n-1,n-2,L2]].forEach(([i,j,L],e)=>{const k=ks[e],S=S2[e];if(k==='none'||!(L>0))return;let u=nrm(sub(p[i],p[j]));if(o.t==='pen'){let q=j;const st=e?-1:1;while(p[q+st]&&dist(p[q],p[i])<S)q+=st;u=nrm(sub(p[i],p[q]))}
+  const A=ARW.includes(k)?Math.min(S,o.t==='pen'?S:L*.9):S;mk+=endMark(k,p[i],u,o.col,A,W);
+  const back=k==='arrow'?A*.8:['tri','rtri','ropen'].includes(k)?A:0;if(back&&o.t!=='pen'){ps=ps===p?[...p]:ps;ps[i]=sub(p[i],mul(u,Math.min(back,L*.95)))}});
  const st=ks.includes('arrow')?stroke(o).replace('stroke-linecap="round"','stroke-linecap="butt"'):stroke(o);
  const body=o.sh?`<path d="${effPath(o,{ps,smooth:o.t==='pen'})}" ${st}/>`:ps.length===2?`<line x1="${num(ps[0][0])}" y1="${num(ps[0][1])}" x2="${num(ps[1][0])}" y2="${num(ps[1][1])}" ${st}/>`:`<polyline points="${ps.map(pt).join(' ')}" ${st}/>`;
- return body+mk}
+ return lead+capSvg(o,ps,body)+mk}
 /* every point of an object through f (points, label, extra arrows of a label) */
 function mapPts(o,f){o.p=o.p.map(f);if(o.lab)o.lab=f(o.lab);if(o.to)o.to=o.to.map(f);return o}
 
@@ -58,9 +58,9 @@ function stirP(x0,y0,x1,y1,d,bd){const m=Math.max(1,Math.min(x1-x0,y1-y0)),o=Mat
 /* tie from a to b; the hooks wrap the bars on side s (1 / -1) */
 function tieP(a,b,s,d,bd){const L=dist(a,b),u=nrm(sub(b,a)),n=mul(perp(u),s),o=Math.min((bd||2*d)+d,L*.3),e=hookE(d,L);return[add(a,add(mul(n,o+e),mul(u,e))),add(a,mul(n,o)),a,b,add(b,mul(n,o)),add(b,add(mul(n,o+e),mul(u,-e)))].map(q=>q.map(num))}
 /* o.ra = turn in degrees round the centre, o.bd = diameter of the bar inside the hooks */
-function setTie(o,c){const d=+o.d||8;if(o.stH){const w=o.stB*5,h=o.stH*5;o.p=stirP(c[0]-w,c[1]-h,c[0]+w,c[1]+h,d,o.bd)}else{const l=o.tiL*5,hz=o.tiD==='h';o.p=tieP(hz?[c[0]-l,c[1]]:[c[0],c[1]-l],hz?[c[0]+l,c[1]]:[c[0],c[1]+l],o.ef?-1:1,d,o.bd)}if(o.ra)o.p=o.p.map(q=>turnP(q,c,o.ra).map(num));return o}
+function setTie(o,c){const d=+o.d||8;if(o.stH){const w=o.stB*5,h=o.stH*5;o.p=(o.tor?torP:stirP)(c[0]-w,c[1]-h,c[0]+w,c[1]+h,d,o.bd)}else{const l=o.tiL*5,hz=o.tiD==='h';o.p=tieP(hz?[c[0]-l,c[1]]:[c[0],c[1]-l],hz?[c[0]+l,c[1]]:[c[0],c[1]+l],o.ef?-1:1,d,o.bd)}if(o.ra)o.p=o.p.map(q=>turnP(q,c,o.ra).map(num));return o}
 const turnP=(q,c,deg)=>{const a=deg*Math.PI/180,v=sub(q,c),x=Math.cos(a),y=Math.sin(a);return[c[0]+v[0]*x-v[1]*y,c[1]+v[0]*y+v[1]*x]};
 const tieC=o=>{const q=o.p.slice(o.hk,-o.hk),x=q.map(a=>a[0]),y=q.map(a=>a[1]);return[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2]};
-function newTie(t,c,mk){const o={id:nid(),t:'bar',col:'#b3261e',p:[],hk:2,d:defs.d,g:defs.g,dw:defs.dw||0,n:defs.n,s:defs.s,mk:mk||String(nextMk())};
- if(t==='stir'){o.stB=+defs.stB||20;o.stH=+defs.stH||50}else{o.tiL=+defs.tiL||50;o.tiD=defs.tiD||'v';if(defs.ef2)o.ef=true}
- setTie(o,c);const xs=o.p.map(q=>q[0]);o.lab=[Math.max(...xs)+P(12),c[1]];return o}
+function newTie(t,c,mk){const W=t==='wtie',D=W?MD.wtie:defs,o={id:nid(),t:'bar',col:D.col&&W?D.col:'#b3261e',p:[],hk:2,d:D.d,g:D.g,dw:D.dw||0,n:D.n,s:D.s,mk:mk||String(nextMk())};
+ if(t==='stir'||t==='stor'){if(t==='stor')o.tor=true;o.stB=+defs.stB||20;o.stH=+defs.stH||50}else{o.tiL=+D.tiL||50;o.tiD=D.tiD||'v';if(W?D.ef:D.ef2)o.ef=true;if(W){o.pre='#';o.mt=true;o.s2=D.s2;for(const k of['mB','mH'])if(+D[k]>0)o[k]=+D[k]}}
+ setTie(o,c);const xs=o.p.map(q=>q[0]);o.lab=[Math.max(...xs)+P(12),c[1]];return barOpt(o,D)}

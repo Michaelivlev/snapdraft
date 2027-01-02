@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SnapDraft scroll capture</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; worker-src 'self'">
+</head><body><script>
+// Hidden window: one live video of the chosen screen; the frames are joined in a worker (grab-worker.js, made by copy-app.js
+// from WSJ in src/js/45-web-scroll.js), so nothing heavy runs in the main process. Started by scrollCapture() in main.js.
+{
+let w=null,st=null;
+const fail=e=>cap.done({t:'err',m:String(e&&e.message||e)});
+window.go=async r=>{try{
+ st=await navigator.mediaDevices.getDisplayMedia({video:{cursor:'never',frameRate:{max:20}},audio:false});
+ const tk=st.getVideoTracks()[0],v=document.createElement('video');v.muted=true;v.srcObject=st;await v.play();
+ for(let i=0;i<40&&!v.videoWidth;i++)await new Promise(q=>setTimeout(q,50));
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ const k=c.width/r.W,R={x:Math.round(r.x*k),y:Math.round(r.y*k),sw:c.width,sh:c.height};R.w=Math.min(c.width-R.x,Math.round(r.w*k));R.h=Math.min(c.height-R.y,Math.round(r.h*k));
+ w=new Worker('grab-worker.js');w.onerror=fail;
+ w.onmessage=async e=>{const m=e.data;if(m.t==='st')cap.done({t:'st',h:m.h,lost:!!m.lost,full:!!m.full});else if(m.t==='res'){tk.stop();if(!m.b)return fail('empty');cap.done({t:'res',w:R.w,h:m.h,b:new Uint8Array(await m.b.arrayBuffer())})}};
+ const b=await createImageBitmap(c),s=new MediaStreamTrackProcessor({track:tk}).readable;c.width=0;
+ w.postMessage({t:'go',r:R,b,s,max:Math.min(30000,Math.floor(5e7/R.w))},[b,s]);
+ tk.onended=()=>fail('screen video stopped');
+}catch(e){fail(e)}};
+window.end=()=>w&&w.postMessage({t:'end'});
+}
+</script></body></html>

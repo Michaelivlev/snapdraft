@@ -1,0 +1,25 @@
+/* 0.14.0: light view of a PDF, more line ends in the right-click menu */
+.ppx .lth{position:absolute;inset:0;pointer-events:none}.ppx .lth canvas{position:absolute;display:block;inset:auto}
+#pdfBar #pdfLt{font-size:14px;direction:rtl}#pdfBar #pdfLt[aria-pressed=true]{background:var(--rd)}
+.cx{flex-wrap:wrap}.cx:has(button:nth-child(9)) button{flex:0 0 36px}
+.cx:has(button:nth-child(9)){max-width:246px}
+@media(max-width:760px){#pdfBar #pdfLt{font-size:12.5px;padding:0 5px}}
+.fkr .sw{gap:3px;flex-wrap:nowrap}.fkr .sw button.nof{background:#fff linear-gradient(to top right,transparent 46%,var(--rd) 47% 53%,transparent 54%)}#panel .fkr .sw button,#panel .fkr .sw .cpl{width:19px;height:19px;flex:none}#panel .fsr .fsb{flex-wrap:wrap}#panel .fsr .fsb button{width:33px}#panel .fsr .fsb svg{width:25px}
+/* small windows (js/54-fit.js) */
+#ribBody .cat{flex:none}#rail{overflow-x:hidden;scrollbar-width:thin}
+#ribBody.f1{gap:7px;padding-inline:8px}#ribBody.f1 .rbb{min-width:0;padding-inline:5px;margin-inline:0;gap:2px}#ribBody.f1 .rgp:not(.cat){padding-inline:4px}#ribBody.f1 .rgb{gap:1px;padding-inline:3px}#ribBody.f1 .cat .rbb+.rbb::before{inset-inline-start:0}
+#ribBody.f2{gap:5px;padding-inline:5px}#ribBody.f2 .rbb{font-size:11.5px;padding-inline:3px;letter-spacing:-.1px}#ribBody.f2 .rgp:not(.cat){padding-inline:2px}
+#ribBody.f3 .rbb span{display:none}#ribBody.f3 .rbb{min-width:34px;min-height:32px;padding-inline:4px}#ribBody.f3 .rbb .ic{width:22px;height:22px}#ribBody.f3 .rgn{gap:4px}#ribBody.f3 .cat .rgn{padding:0 20px 0 7px;font-size:12px}
+#ribBody.f4{flex-wrap:wrap}
+#rail.f1{gap:1px;padding:3px 0}#rail.f1 .rb2{height:28px;min-height:0}#rail.f2{gap:0;padding:1px 0}#rail.f2 .rb2{height:23px}#rail.f2 .rb2 .ic{width:17px;height:17px}
+#panel .fam .st{min-height:58px}#panel .fam .st svg{flex:none}
+/* new page: always in sight at the start of the tab row, and in the recent strip */
+.nwb{display:flex;align-items:center;gap:6px;height:29px;padding:0 14px 0 10px;margin:0 12px 3px 0;border:1px solid var(--rdh);border-radius:7px;background:var(--bar);color:#fff;font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;flex:none;align-self:center;position:sticky;inset-inline-start:0;left:0;z-index:2}
+.nwb:hover{filter:brightness(1.08)}.nwb .ic{width:17px;height:17px;stroke-width:2.6}.nwb .ic *{stroke:#fff}.nwb span{unicode-bidi:plaintext}
+#recent .rh .hb[data-r=new]{background:var(--bar);border-color:var(--rdh);color:#fff;font-weight:650}
+#panel .vw{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .vw .st{min-height:54px;font-weight:600}
+#panel .vw:has([data-bv]){grid-template-columns:repeat(3,minmax(0,1fr))}#panel .wty{grid-template-columns:repeat(3,minmax(0,1fr))}#panel .wty .st{font-size:12px}#panel .note.wrn{color:#b3261e;font-weight:600}
+.cuh{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px;font-size:13px}.cuh button{min-width:28px;height:28px;border:1px solid var(--ln);border-radius:7px;background:none;cursor:pointer;color:inherit}
+#jnDlg{border:1px solid var(--ln);border-radius:12px;background:var(--pan);color:var(--ink);width:min(1180px,95vw);max-width:none;max-height:94vh;overflow:auto;padding:16px 20px}#jnDlg::backdrop{background:#0006}#jnDlg h3{margin:0 0 4px}#jnDlg h4{margin:10px 0 5px;font-size:13.5px}#jnDlg .chk{display:flex;align-items:center;gap:7px;flex-direction:row}#jnDlg .wrn{color:#b3261e;font-weight:600}
+#jnDlg .jnb{position:sticky;bottom:-16px;background:var(--pan);padding:6px 0 8px;z-index:2}#jnDlg .jnb .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tplList .tch{grid-column:1/-1;display:flex;gap:8px}#tplList .tch button{flex:1;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}#tplList .tch [aria-pressed=true]{background:#1F2A37;color:#fff;border-color:#1F2A37}

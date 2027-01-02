@@ -4,7 +4,7 @@
   <div class="logo"><i></i>SnapDraft</div>
   <nav class="menus" aria-label="תפריט" style="display:flex">
    <div class="mn"><button class="mt" aria-haspopup="true">קובץ</button><div class="dd" role="menu">
-    <button id="bNew">שרטוט חדש</button><button id="bOpen">פתיחת פרויקט או תמונה… <kbd>Ctrl+O</kbd></button><button id="bSave">שמירת פרויקט <kbd>Ctrl+S</kbd></button>
+    <button id="bNew">דף חדש <kbd>Alt+N</kbd></button><button id="bOpen">פתיחת פרויקט או תמונה… <kbd>Ctrl+O</kbd></button><button id="bSave">שמירת פרויקט <kbd>Ctrl+S</kbd></button>
     <hr><button id="mTpl">שרטוטים מוכנים…</button><button id="mCap" hidden>צילום מסך…</button><button id="bRecent">אחרונים</button></div></div>
    <div class="mn"><button class="mt" aria-haspopup="true">עריכה</button><div class="dd" role="menu">
     <button id="mUndo">ביטול פעולה <kbd>Ctrl+Z</kbd></button><button id="mRedo">חזרה <kbd>Ctrl+Y</kbd></button><hr>
@@ -18,7 +18,7 @@
    <div class="mn"><button class="mt" aria-haspopup="true">טבלאות</button><div class="dd" role="menu">
     <button id="mSched">טבלת ברזל ורשימת פלדה</button></div></div>
    <div class="mn"><button class="mt" aria-haspopup="true">תמיכה</button><div class="dd" role="menu">
-    <button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
+    <button id="mKeys">קיצורי מקלדת… <kbd>?</kbd></button><button id="mFb">שליחת משוב, באג או רעיון…</button><button id="mEula">תנאי שימוש ורישיון…</button><hr><button id="mAbout" disabled>SnapDraft גרסה <span class="ver"></span></button></div></div>
   </nav>
   <span style="flex:1"></span><button class="hb" id="bLang" title="Language / שפה" data-nt>English</button>
   <input type="file" id="file" accept=".json,.pdf,application/pdf,image/*" multiple hidden>
@@ -44,7 +44,7 @@
     <textarea id="ti" rows="1" dir="auto" spellcheck="false"></textarea>
     <section id="sched" aria-label="טבלת ברזל"></section>
   </div>
-  <section id="recent" aria-label="אחרונים"><div class="rz" role="separator" aria-orientation="horizontal" tabindex="0" title="גרור לשינוי גובה. לחיצה כפולה: גובה רגיל" aria-label="שינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ שרטוט חדש</button><button class="hb rwb" data-r="toggle" id="rTog"></button><button class="hb rwb" data-r="max" id="rMax"></button></div><div class="rb" id="rBody"></div></section>
+  <section id="recent" aria-label="אחרונים"><div class="rz" role="separator" aria-orientation="horizontal" tabindex="0" title="גרור לשינוי גובה. לחיצה כפולה: גובה רגיל" aria-label="שינוי גובה"></div><div class="rh"><h3 id="rTitle">אחרונים</h3><button class="hb" data-r="new">+ דף חדש</button><button class="hb rwb" data-r="toggle" id="rTog"></button><button class="hb rwb" data-r="max" id="rMax"></button></div><div class="rb" id="rBody"></div></section>
   </div>
   <aside id="panel"></aside>
 </main>
@@ -71,12 +71,14 @@
 <div class="f"><label for="pSys">מערכת יחידות</label><select id="pSys"><option value="met">מטרית (מ"מ, ס"מ, מטר)</option><option value="imp">אימפריאלית (אינץ', רגל)</option></select></div>
 <div class="f"><label for="pDu">יחידת מידות</label><select id="pDu"></select></div>
 <div class="f"><label for="pUi">גודל סרגלים ואיקונים</label><div class="usz"><input id="pUi" type="range" min="70" max="150" step="5" dir="ltr"><output id="pUiV"></output></div></div>
+<div class="acts"><button type="button" id="pKeys">רשימת קיצורי מקלדת</button></div>
 <h4>תקני פרופילי פלדה</h4>
 <label class="chk"><input type="checkbox" name="pStd" value="EU"> אירופאי: IPE, IPN, UPN, HEA, HEB, HEM, RHS, SHS, CHS</label>
 <label class="chk"><input type="checkbox" name="pStd" value="US"> אמריקאי: W, C, HSS, צינורות</label>
 <label class="chk"><input type="checkbox" name="pStd" value="UK"> בריטי: UB, UC, PFC, RHS, SHS, CHS</label>
 <p class="note">זוויתנים שווים ולא שווים, פלחים, T ופרופילים מכופפים בקר (C, Z) זמינים בכל התקנים. מידות הפרופילים לשרטוט; לתכנון יש לבדוק בטבלת היצרן.</p>
 <div class="acts"><button type="button" id="pSave" class="pri">שמור</button><button value="x">ביטול</button></div></form></dialog>
+<dialog id="keysDlg"><form method="dialog"><h3>קיצורי מקלדת</h3><div id="keysL"></div><div class="acts"><button class="pri">סגור</button></div></form></dialog>
 <dialog id="prnDlg"><form method="dialog"><h3>הדפסה</h3><div class="prw"><div>
 <div class="f"><label for="prSrc">מה להדפיס</label><select id="prSrc"><option value="page">הדף המוגדר</option><option value="all">כל השרטוט</option><option value="area">אזור שמסמנים</option></select></div>
 <div class="acts"><button type="button" id="prMark" hidden>סמן אזור מחדש</button></div>
@@ -98,6 +100,7 @@
 <div class="f"><label>הפעלה</label><label style="color:inherit"><input type="checkbox" name="autostart"> הפעל עם Windows (ברקע, במגש)</label></div>
 <div class="f"><label>כפתור X</label><label style="color:inherit"><input type="checkbox" name="closeQuits"> X סוגר את התוכנה לגמרי (במקום מגש)</label></div>
 <div class="f"><label>צילום חדש</label><label style="color:inherit"><input type="checkbox" name="newDoc"> כל צילום נפתח כשרטוט חדש</label></div>
+<div class="f"><label>כמה מסכים</label><label style="color:inherit"><input type="checkbox" name="askScreen"> לשאול איזה מסך לצלם</label></div>
 <p id="capErr" class="note" style="color:var(--acc)"></p>
 <p class="note">אם בוחרים PrintScreen ב-Windows 11, צריך לכבות את "השתמש במקש Print Screen כדי לפתוח את כלי החיתוך" בהגדרות Windows ← נגישות ← מקלדת.</p>
 <div class="acts"><button id="capSave" class="pri">שמור</button><button id="capCancel">ביטול</button><button id="capDef" type="button">קיצורי ברירת מחדל</button></div></form></dialog>

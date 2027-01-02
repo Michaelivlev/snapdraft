@@ -43,10 +43,13 @@ const profD=o=>{const F=PR[o.fam]||PR.IPE;return{F,d:F.d[o.sz]||Object.values(F.
 function tkList(o){const{F,d}=profD(o);if(!F.t)return[];const m=F.k==='C'?d[0]/5:Math.min(d[0],d[1])/(o.fam==='HSS'?8:4),l=F.t.filter(t=>t<=m);return l.length?l:[F.t[0]]}
 function arcP(c,a0,a1,r,n=6){const o=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)])}return o}
 function rrect(w,h,r){const x=w/2,y=h/2,H=Math.PI/2;r=Math.min(r,x,y);if(r<=0)return[[-x,-y],[x,-y],[x,y],[-x,y]];return[...arcP([x-r,-y+r],-H,0,r),...arcP([x-r,y-r],0,H,r),...arcP([-x+r,y-r],H,2*H,r),...arcP([-x+r,-y+r],2*H,3*H,r)]}
+/* open on one side only: seen from the back (hd) the inner lines are hidden, so they are dashed */
+const BACK=['U','UP','CL','L','LU'],canBack=o=>!!o&&o.t==='prof'&&o.view==='side'&&BACK.includes(profD(o).F.k);
 function profLocal(o){const{F,d}=profD(o),k=F.k,tk=+o.tk||(F.t?F.t[0]:0),H=Math.PI/2;let h,b,tf=0,loops=[],lines=[];
  if(k==='I'||k==='IN'||k==='U'||k==='UP'){h=d[0];b=d[1];tf=d[3]}else if(k==='R'){h=d[0];b=d[1]}else if(k==='C'||k==='L'){h=b=d[0]}else if(k==='LU'){h=d[0];b=d[1];tf=d[2]}else if(k==='T'){b=d[0];h=d[1];tf=d[2]}else if(k==='CL'){h=d[0];b=d[1];tf=d[3]}else if(k==='Z'){h=d[0];b=2*d[1]-d[3];tf=d[3]}else{b=d[0];h=d[1]}
  if(o.view==='side'){const L=+o.Lm||1000,y=h/2,X=L/2;loops=[[[-X,-y],[X,-y],[X,y],[-X,y]]];
   if(['I','IN','U','UP','CL','Z'].includes(k))lines=[[[-X,-y+tf],[X,-y+tf],0],[[-X,y-tf],[X,y-tf],0]];else if(k==='T'||k==='LU')lines=[[[-X,-y+tf],[X,-y+tf],0]];else if(k==='L')lines=[[[-X,-y+d[1]],[X,-y+d[1]],0]];else if(k==='R'||k==='C')lines=[[[-X,-y+tk],[X,-y+tk],1],[[-X,y-tk],[X,y-tk],1]];
+  if(o.hd&&BACK.includes(k))for(const l of lines)l[2]=1;
   return{loops,lines}}
  const x=b/2,y=h/2;
  if(k==='I'){const w=d[2]/2,r=d[4];loops=[[[-x,-y],[x,-y],[x,-y+tf],...arcP([w+r,-y+tf+r],-H,-2*H,r),...arcP([w+r,y-tf-r],2*H,H,r),[x,y-tf],[x,y],[-x,y],[-x,y-tf],...arcP([-w-r,y-tf-r],H,0,r),...arcP([-w-r,-y+tf+r],0,-H,r),[-x,-y+tf]]]}
@@ -68,4 +71,9 @@ const shoe=l=>Math.abs(l.reduce((s,q,i)=>{const r=l[(i+1)%l.length];return s+q[0
 function profArea(o){const S=profLocal({...o,view:'sec'});return S.loops.reduce((s,l,i)=>s+(i?-1:1)*shoe(l),0)}
 function profLabel(o){if(o.tl)return o.tl;const{F,d}=profD(o),tk=+o.tk||0;let s=F.lab?F.lab(o,d,tk):F.k==='LU'?`L${d[0]}×${d[1]}×${d[2]}`:F.k==='T'?`T${d[0]}×${d[1]}×${d[2]}`:F.k==='R'?`${o.fam} ${d[0]}×${d[1]}×${tk}`:F.k==='C'?`CHS Ø${d[0]}×${tk}`:F.k==='L'?`L${d[0]}×${d[0]}×${d[1]}`:F.k==='F'?`FL ${d[0]}×${d[1]}`:`${o.fam} ${o.sz}`;if(o.view==='side')s+=` L=${o.Lm}`;return s}
 const loopsBox=ls=>{const b=[1e18,1e18,-1e18,-1e18];for(const l of ls)for(const q of l){b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1])}return b};
-function rProf(o){const S=profShape(o);let s=`<path d="${S.loops.map(l=>'M'+l.map(pt).join('L')+'Z').join('')}" fill-rule="evenodd" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`;for(const[a,b,dsh]of S.lines)s+=`<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}" stroke="${esc(o.col)}" stroke-width="${P((o.w||.35)*.6)}"${dsh?` stroke-dasharray="${P(2)} ${P(1)}"`:''}/>`;if(o.sl!==false){const bb=loopsBox(S.loops);s+=tx([(bb[0]+bb[2])/2,bb[3]+P(4.5)],profLabel(o),P(2.5),0,o.col,'middle',' direction="ltr"')}return s}
+function rProf(o){const S=profShape(o);let s=`<path d="${S.loops.map(l=>'M'+l.map(pt).join('L')+'Z').join('')}" fill-rule="evenodd" ${stroke(o).replace('fill="none"',`fill="${fillOf(o)}"`)}/>`;for(const[a,b,dsh]of S.lines)s+=`<line x1="${num(a[0])}" y1="${num(a[1])}" x2="${num(b[0])}" y2="${num(b[1])}" stroke="${esc(o.col)}" stroke-width="${P((o.w||.35)*.6)}"${dsh?` data-lt="dash" stroke-dasharray="${P(2)} ${P(1)}"`:''}/>`;if(o.sl!==false){const bb=loopsBox(S.loops);s+=tx([(bb[0]+bb[2])/2,bb[3]+P(4.5)],profLabel(o),P(2.5),0,o.col,'middle',' direction="ltr"')}return s}
+/* ----- side view of a member: ends on its axis, and back from two ends to centre, length and angle -----
+   A new member keeps its top flange up (angle -90..90); while stretching (S = before) it stays on the side it was */
+function sideE(o){const f=profXf({...o,mx:false}),X=(+o.Lm||1000)/2;return[f([-X,0]),f([X,0])]}
+function sideG(a,b,S){const L=Math.round(dist(a,b));if(L<10)return null;let r=angOf(sub(b,a))*180/Math.PI;if(!S){if(r>90.0001)r-=180;else if(r<=-90.0001)r+=180}return{p:[mul(add(a,b),.5).map(num)],Lm:L,rot:+(((r%360)+360)%360).toFixed(4)}}
+panelEl.addEventListener('click',e=>{const b=e.target.closest('[data-vw]');if(!b)return;const os=[...sel].map(byId).filter(o=>o&&o.t==='prof');if(os.length){os.forEach(o=>o.view=b.dataset.vw);commit()}else{defs.view=b.dataset.vw;setTool('prof')}});

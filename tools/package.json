@@ -8,6 +8,7 @@
     "ship": "node build.js --obf"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "javascript-obfuscator": "^4.1.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38"

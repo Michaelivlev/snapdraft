@@ -4,5 +4,4 @@ function readFile(f){if(isPdf(f)){openPdf(f);return}const r=new FileReader();if(
 window.SnapDraft={addImage,getProject:project,loadProject,exportDxf:()=>exportDxf(),exportSvg:()=>exportSvg()?.s,buildPdf:()=>buildPdf()};
 
 /* ---------- inline text input ---------- */
-function askText(w,init,cb){const q=toS(w);ti.style.display='block';ti.style.left=Math.max(0,Math.min(q[0]-80,wrap.clientWidth-240))+'px';ti.style.top=Math.max(0,q[1]-40)+'px';ti.value=init;ti.rows=Math.min(8,String(init).split('\n').length);ti.oninput=()=>{ti.rows=Math.min(8,ti.value.split('\n').length)};const t0=Date.now();let done=false;const end=ok=>{if(done)return;done=true;ti.style.display='none';ti.onkeydown=ti.onblur=null;ti.blur();const v=ti.value.trim();if(ok&&v)cb(v)};setTimeout(()=>{ti.focus();ti.select()},0);ti.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();end(true)}else if(e.key==='Escape')end(false)};ti.onblur=()=>{if(Date.now()-t0<250){setTimeout(()=>{if(!done)ti.focus()},0);return}end(true)}}
 

@@ -9,3 +9,4 @@ desktop/installer/app/
 desktop/installer/icon.ico
 .DS_Store
 Thumbs.db
+desktop/grab-worker.js
