@@ -126,7 +126,7 @@ const RIB=[['home','בית','home',[
  ['eng','הנדסה','eng',[
   ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['mesh','רשת','t:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
   ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['profs','מבט צד','pv:side'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
-  ['ברגים וריתוך',[['bolts','בורג בחתך','bv:side'],['bolth','מבט ראש','bv:head'],['boltn','מבט אום','bv:nut'],['weld','סימן ריתוך','t:weld']]],
+  ['ברגים וריתוך',[['bolts','בורג','t:bolt'],['weld','סימן ריתוך','t:weld']]],
   ['ענן וזיגזג',[['cloud','ענן','t:cloud'],['poly','ענן חופשי','t:cloudp'],['zig','זיגזג','t:zig'],['brk','קו שבר','t:brk']]],
   ['תבניות',[['tpl','שרטוטים מוכנים','c:mTpl']]]]],
  ['pdf','PDF','doc',[]],
@@ -152,7 +152,6 @@ function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(
  if(k==='w')return DSK?ribAct('m:'+v):v==='scroll'?scrollDlg():webCap(v);
  if(k==='f')return profAct(v);
  if(k==='pv'){defs.view=v;return setTool('prof')}
- if(k==='bv'){defs.bv=v;return setTool('bolt')}
  if(k==='g'){defs.g=v;setTool('bar');return}
  if(k==='pf')return pdfAct(v);
  if(k==='ui')return setUi(v==='0'?100:uiPct+(v==='+'?10:-10));
@@ -176,7 +175,7 @@ function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
 function syncTl(){const G=grpOf(tool);
  document.querySelectorAll('[data-tl]').forEach(b=>{const g=b.dataset.tg;b.classList.toggle('on',g?!!G&&G.g===g:b.dataset.tl===tool||(b.dataset.tl==='stir'&&TIEFAM.includes(tool)))});
  const on=(a,v)=>document.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.classList.toggle('on',v));
- on('pv:side',tool==='prof'&&defs.view==='side');for(const x of['side','head','nut'])on('bv:'+x,tool==='bolt'&&defs.bv===x);on('c:mGrid',!!doc.set.gridOn);on('snap',!!doc.set.snap);on('c:bRecent',$('#bRecent').classList.contains('on'));on('c:bSched',schedEl.classList.contains('open'));on('panel',!$('main').classList.contains('nopan'))}
+ on('pv:side',tool==='prof'&&defs.view==='side');on('c:mGrid',!!doc.set.gridOn);on('snap',!!doc.set.snap);on('c:bRecent',$('#bRecent').classList.contains('on'));on('c:bSched',schedEl.classList.contains('open'));on('panel',!$('main').classList.contains('nopan'))}
 function pgLabel(){const S=doc.set,el=$('#pgl');if(!el)return;el.textContent=S.page==='auto'?RT('אוטומטי'):S.page==='custom'?`${S.pw}×${S.ph}`:`${S.page} ${RT(S.orient==='port'?'לאורך':'לרוחב')}`}
 (()=>{
  /* header: logo, tagline, building sketch, round icon buttons */

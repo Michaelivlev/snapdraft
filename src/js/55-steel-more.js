@@ -21,12 +21,13 @@ function boltName(o){if(o.bT)return String(o.bT);return`M${o.bM}`+(o.bv==='side'
 function arcTo(a,m,b){const A=sub(m,a),B=sub(b,m),c=A[0]*B[1]-A[1]*B[0],l=len(A)*len(B)*dist(a,b);return Math.abs(c)<1e-9?`L${pt(b)}`:`A${num(l/2/Math.abs(c))} ${num(l/2/Math.abs(c))} 0 0 ${c>0?1:0} ${pt(b)}`}
 function boltAx(o){const u=o.p.length>1&&dist(o.p[0],o.p[1])>1e-6?nrm(sub(o.p[1],o.p[0])):[1,0],v=perp(u);return(x,y)=>add(o.p[0],add(mul(u,x),mul(v,y)))}
 function rBolt(o){const G=boltG(o),{s,k,m,D,t,d,g,tH,tN,e,d3}=G,W=+o.w||.35,thin=Math.min(.18,W*.5),st=stroke(o,W).replace('fill="none"',o.bF===false?'fill="none"':'fill="#fff"'),sn=stroke({...o,lt:'solid'},W),tn=stroke({...o,lt:'solid'},thin),cn=stroke({...o,lt:'center'},thin),ln_=(a,b,q=tn)=>`<path d="M${pt(a)}L${pt(b)}" ${q}/>`;let r='';
- if(o.bv!=='side'){const c=o.p[0],a0=(+o.bR||0)*Math.PI/180,w=o.bW==null?1:+o.bW,ci=(R_,q)=>`<circle cx="${num(c[0])}" cy="${num(c[1])}" r="${num(R_)}" ${q}/>`;
-  if(o.bv==='nut'?w>0:w>1)r+=ci(D/2,st);
-  r+=`<polygon points="${[0,1,2,3,4,5].map(i=>pt(add(c,[e/2*Math.cos(a0+i*Math.PI/3),e/2*Math.sin(a0+i*Math.PI/3)]))).join(' ')}" ${st}/>`+ci(s*.475,tn);
+ if(o.bv!=='side'){const c=o.p[0],a0=(+o.bR||0)*Math.PI/180,ci=(R_,q)=>`<circle cx="${num(c[0])}" cy="${num(c[1])}" r="${num(R_)}" ${q}/>`;
+  /* the hexagon is what one should see: the washer behind it only on request, in a thin line */
+  if(o.bE)r+=ci(D/2,st.replace(/stroke-width="[^"]*"/,`stroke-width="${num(P(thin))}"`));
+  r+=`<polygon points="${[0,1,2,3,4,5].map(i=>pt(add(c,[e/2*Math.cos(a0+i*Math.PI/3),e/2*Math.sin(a0+i*Math.PI/3)]))).join(' ')}" ${st}/>`;if(o.bv!=='nut')r+=ci(s*.475,tn);
   /* thread seen from its end: full circle outside, three quarters of a circle inside (ISO 6410-1) */
   if(o.bv==='nut'){const q=a=>add(c,[d3/2*Math.cos(a),d3/2*Math.sin(a)]);r+=ci(d/2,sn)+`<path d="M${pt(q(.15))}A${num(d3/2)} ${num(d3/2)} 0 1 1 ${pt(q(1.5*Math.PI+.15))}" ${tn}/>`}
-  if(o.bC!==false){const x=Math.max(e,D)/2+P(1.5);r+=ln_(add(c,[-x,0]),add(c,[x,0]),cn)+ln_(add(c,[0,-x]),add(c,[0,x]),cn)}
+  if(o.bC!==false){const x=(o.bE?Math.max(e,D):e)/2+P(1.5);r+=ln_(add(c,[-x,0]),add(c,[x,0]),cn)+ln_(add(c,[0,-x]),add(c,[0,x]),cn)}
   return r+boltLab(o)}
  const X=boltAx(o),poly=(l,q)=>`<polygon points="${l.map(a=>pt(X(...a))).join(' ')}" ${q}/>`;
  const bx=(x0,x1,y)=>poly([[x0,-y],[x1,-y],[x1,y],[x0,y]],st),y3=d3/2,ch=Math.min((d-d3)/2,G.end/4);
@@ -37,9 +38,15 @@ function rBolt(o){const G=boltG(o),{s,k,m,D,t,d,g,tH,tN,e,d3}=G,W=+o.w||.35,thin
   for(const[on,a,f]of[[c0,A,x0],[c1,B,x1]])if(on)for(const[y0,y1]of[[-E,-E/2],[-E/2,E/2],[E/2,E]])z+=`<path d="M${pt(X(a,y0))}${arcTo(X(a,y0),X(f,(y0+y1)/2),X(a,y1))}" ${tn}/>`;return z};
  /* the body shows between the plates' faces, and after the last nut */
  const nE=g+tN+m*(o.bN?2:1),E1=Math.max(G.end,1);
- if(g>0)r+=bx(0,Math.min(g,E1),d/2);
- if(E1>nE){const c=Math.min(ch,E1-nE);r+=poly([[nE,-d/2],[E1-c,-d/2],[E1,-y3],[E1,y3],[E1-c,d/2],[nE,d/2]],st);if(E1-c>nE)r+=ln_(X(E1-c,-d/2),X(E1-c,d/2));for(const y of[-y3,y3])if(E1-nE>c)r+=ln_(X(nE,y),X(E1,y))}
- const l0=Math.max(0,G.ls);if(l0<Math.min(g,E1)){for(const y of[-y3,y3])r+=ln_(X(l0,y),X(Math.min(g,E1),y));if(l0>0)r+=ln_(X(l0,-d/2),X(l0,d/2),sn)}
+ const l0=Math.max(0,G.ls),gE=Math.min(g,E1);
+ /* three turns of the thread are really drawn, next to the nut; the rest stays as the usual thin lines */
+ const turns=(a,b,n)=>{const q=Math.max(G.pi,P(.7)),c=Math.min(n,Math.floor((b-a)/q+1e-6));return c>0?{n:c,q,a:b-c*q,b}:null},T1=turns(l0,gE,3),
+  thr=(x0,x1,t,c)=>{const H=d/2,up=[],dn=[];for(let i=0;i<t.n;i++){const x=t.a+i*t.q;up.push([x,-H],[x+t.q/2,-y3]);dn.push([x,y3],[x+t.q/2,H])}
+   let z=poly([[x0,-H],...up,[t.b,-H],...(x1>t.b?[[x1-c,-H],[x1,-y3],[x1,y3],[x1-c,H]]:[]),[t.b,y3],...dn.reverse(),...(x0<t.a-1e-6?[[t.a,H]]:[]),[x0,x0<t.a-1e-6?H:y3]],st);
+   for(let i=0;i<t.n;i++){const x=t.a+i*t.q;z+=ln_(X(x,-H),X(x+t.q/2,H))+ln_(X(x+t.q/2,-y3),X(x+t.q,y3))}return z};
+ if(g>0)r+=T1?thr(0,gE,T1,0):bx(0,gE,d/2);
+ if(E1>nE){const c=Math.min(ch,E1-nE),T2=turns(nE,E1-c,3-(T1?T1.n:0));if(T2){r+=thr(nE,E1,T2,c);if(T2.a-nE>.01)for(const y of[-y3,y3])r+=ln_(X(nE,y),X(T2.a,y))}else{r+=poly([[nE,-d/2],[E1-c,-d/2],[E1,-y3],[E1,y3],[E1-c,d/2],[nE,d/2]],st);if(E1-c>nE)r+=ln_(X(E1-c,-d/2),X(E1-c,d/2));for(const y of[-y3,y3])if(E1-nE>c)r+=ln_(X(nE,y),X(E1,y))}}
+ if(l0<gE){const a=T1?T1.a:gE;if(a>l0)for(const y of[-y3,y3])r+=ln_(X(l0,y),X(a,y));if(l0>0)r+=ln_(X(l0,-d/2),X(l0,d/2),sn)}
  if(tH)r+=bx(-tH,0,D/2);r+=hex(-tH-k,-tH,1,0);if(tN)r+=bx(g,g+tN,D/2);r+=hex(g+tN,g+tN+m,1,1);if(o.bN)r+=hex(g+tN+m,g+tN+2*m,1,1);
  if(o.bC!==false)r+=ln_(X(-tH-k-P(2),0),X(Math.max(E1,nE)+P(2),0),cn);
  return r+boltLab(o)}
@@ -50,7 +57,7 @@ function boltLab(o){if(!o.lab)return'';const h=boltH(o),s=boltName(o),a=boltTip(
  return`<path d="M${pt(a)}L${pt(L)}L${pt(E)}" ${q}/>`+tx([(L[0]+E[0])/2,L[1]-h*.3],s,h,0,o.col,'middle',/[\u0590-\u05FF]/.test(s)?'':' direction="ltr"')}
 /* where a new label goes: above the head */
 function boltLab0(o){const G=boltG(o),a=o.bv==='side'?boltAx(o)(-G.tH-G.k/2,0):o.p[0];return add(a,[-G.e/2-P(4),-G.e/2-P(6)])}
-function boltGeom(o){const G=boltG(o),E=Math.max(G.e,G.tH||G.tN?G.D:0)/2;let s,box=null;
+function boltGeom(o){const G=boltG(o),E=Math.max(G.e,(o.bv==='side'?G.tH||G.tN:o.bE)?G.D:0)/2;let s,box=null;
  if(o.bv!=='side'){const c=o.p[0];box=[c[0]-E,c[1]-E,c[0]+E,c[1]+E];s=[]}
  else{const X=boltAx(o),a=-G.tH-G.k,b=Math.max(G.end,G.stack-G.tH);s=[...chain([X(a,-E),X(b,-E),X(b,E),X(a,E),X(a,-E)]),[X(a,0),X(b,0)]]}
  if(o.lab){const t=boltTip(o),h=boltH(o),w=tw(boltName(o),h)+h*.4,F=add(o.lab,[o.lab[0]>=t[0]?w:-w,0]);s.push([t,o.lab],[o.lab,F],[add(o.lab,[0,-h*1.2]),add(F,[0,-h*1.2])])}
@@ -92,11 +99,11 @@ function weldGeom(o){const G=weldG(o),m=G.right?1:-1,X=[G.J[0],G.E[0]+(G.T?m*(G.
 
 /* ----- new items ----- */
 function newBolt(b,ps){const side=defs.bv==='side';let p=ps.slice(0,1);if(side){if(ps.length<2||dist(ps[0],ps[1])<1e-6)return null;const g=+defs.gF>0?+defs.gF:Math.max(1,num(dist(ps[0],ps[1])));p=[ps[0],add(ps[0],mul(nrm(sub(ps[1],ps[0])),g)).map(num)]}
- const o={...b,t:'bolt',p,bM:defs.bM,bv:defs.bv,bG:defs.bG,bL:0,bW:+defs.bW,w:defs.w,lt:defs.lt,th:2.5};for(const k of['bN'])if(defs[k])o[k]=true;for(const k of['bC','bF'])if(defs[k]===false)o[k]=false;if(!side&&+defs.bR)o.bR=+defs.bR;if(defs.bK)o.lab=boltLab0(o).map(num);return o}
+ const o={...b,t:'bolt',p,bM:defs.bM,bv:defs.bv,bG:defs.bG,bL:0,bW:+defs.bW,w:defs.w,lt:defs.lt,th:2.5};for(const k of['bN','bE'])if(defs[k])o[k]=true;for(const k of['bC','bF'])if(defs[k]===false)o[k]=false;if(!side&&+defs.bR)o.bR=+defs.bR;if(defs.bK)o.lab=boltLab0(o).map(num);return o}
 const newWeld=(b,ps)=>dist(ps[0],ps[1])<1e-6?null:{...b,t:'weld',p:ps,wt:defs.wt,wa:defs.wa,wv:+defs.wv||0,wd:defs.wd,wh:3,w:defs.w,...(defs.wo?{wo:true}:{}),...(defs.wf?{wf:true}:{})};
 /* ----- what may come in from a file, the clipboard or a shared session ----- */
 function cleanSteel(o){const one=(k,l,d)=>{if(!l.includes(o[k]))o[k]=d},flag=ks=>{for(const k of ks)if(k in o){if(o[k])o[k]=true;else delete o[k]}},pos=(k,mx)=>{if(k in o)o[k]=Math.min(mx,Math.max(0,+o[k]||0))},txt=k=>{if(k in o){if(o[k])o[k]=String(o[k]).slice(0,300);else delete o[k]}};
- if(o.t==='bolt'){o.bM=String(o.bM);one('bM',Object.keys(BOLT),'20');one('bv',BVS.map(x=>x[0]),'head');if(!o.p.length)o.p=[[0,0]];if(o.bv==='side'&&o.p.length<2)o.p.push(add(o.p[0],[20,0]));o.p.length=Math.min(o.p.length,o.bv==='side'?2:1);o.bG=BGR.includes(String(o.bG))?String(o.bG):'';pos('bL',5000);o.bW=[0,1,2].includes(+o.bW)?+o.bW:1;flag(['bN']);for(const k of['bC','bF'])if(k in o){if(o[k]===false)o[k]=false;else delete o[k]}if('bR' in o)o.bR=+o.bR||0;pos('gp',1e5);txt('bT')}
+ if(o.t==='bolt'){o.bM=String(o.bM);one('bM',Object.keys(BOLT),'20');one('bv',BVS.map(x=>x[0]),'head');if(!o.p.length)o.p=[[0,0]];if(o.bv==='side'&&o.p.length<2)o.p.push(add(o.p[0],[20,0]));o.p.length=Math.min(o.p.length,o.bv==='side'?2:1);o.bG=BGR.includes(String(o.bG))?String(o.bG):'';pos('bL',5000);o.bW=[0,1,2].includes(+o.bW)?+o.bW:1;flag(['bN','bE']);for(const k of['bC','bF'])if(k in o){if(o[k]===false)o[k]=false;else delete o[k]}if('bR' in o)o.bR=+o.bR||0;pos('gp',1e5);txt('bT')}
  if(o.t==='weld'){while(o.p.length<2)o.p.push(o.p[0]?add(o.p[0],[30,-20]):[0,0]);o.p.length=2;one('wt',WTY.map(x=>x[0]),'fillet');one('wd',WSD.map(x=>x[0]),'arrow');one('wa',['a','z'],'a');for(const k of['wv','wn','wl','we'])pos(k,1e6);o.wh=Math.min(50,Math.max(.5,+o.wh||3));flag(['wo','wf','wx']);if('wc' in o&&!['flat','convex','concave'].includes(o.wc))delete o.wc;txt('wT')}
  return o}
 {const _c=cleanObj;cleanObj=function(o){_c(o);return o.t==='bolt'||o.t==='weld'?cleanSteel(o):o}}
@@ -108,7 +115,7 @@ function steelFlds(os,one,T){let h='';
  if((!os.length&&tool==='bolt')||T==='bolt'){const o=one||defs,side=o.bv==='side',G=one&&side?boltG(one):null,bad=one?boltBad(one):'';
   h+=fld('גודל',sl('bM',o.bM,Object.keys(BOLT).map(k=>[k,'M'+k])))+fld('דרגה',sl('bG',o.bG||'',[['','ללא'],...BGR.map(x=>[x,x])]));
   if(side)h+=one?fld('עובי הידוק (מ"מ)',inp('gp',num(G.g),'number','min="1" step="1"'))+fld('אורך הבורג (מ"מ)',inp('bL',one.bL||'','number',`min="0" step="5" placeholder="${esc(tr('אוטומטי')+': '+boltG({...one,bL:0}).L)}"`)):fld('עובי הידוק קבוע (מ"מ)',inp('gF',o.gF||'','number','min="0" step="1" placeholder="לפי שתי לחיצות"'));
-  h+=fld('דיסקיות',sl('bW',o.bW,[[0,'ללא'],[1,'בצד האום'],[2,'בשני הצדדים']]));
+  h+=!side?fld('הצג דיסקית מאחור',chk('bE',o.bE)):fld('דיסקיות',sl('bW',o.bW,[[0,'ללא'],[1,'בצד האום'],[2,'בשני הצדדים']]));
   if(side)h+=fld('אום נועל (שני אומים)',chk('bN',o.bN));else h+=fld('סיבוב המשושה',sl('bR',+o.bR||0,[...new Set([0,15,30,45,90,+o.bR||0])].map(a=>[a,num(a)+'°'])));
   h+=fld('הצג שם',chk('bK',one?one.lab:o.bK));if(one&&one.lab)h+=fld('טקסט השם',inp('bT',one.bT,'text',`placeholder="${esc(boltName({...one,bT:''}))}"`));
   h+=fld('קו ציר',chk('bC',o.bC!==false))+fld('מסתיר קווים שמתחתיו',chk('bF',o.bF!==false));
@@ -123,7 +130,7 @@ function steelFlds(os,one,T){let h='';
  return h}
 function weldIco(t){const[S,w]=weldSym(t,12),x=12-w/2;let p='',prev=null;const at=a=>[x+a[0],18-a[1]];for(const e of S){if(e==='M'){prev=null;continue}if(e[0]==='A'){p+=arcTo(at(prev),at(e[1]),at(e[2]));prev=e[2]}else{p+=(prev?'L':'M')+pt(at(e));prev=e}}return`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/><path class="a" d="M2 18h20"/></svg>`}
 /* a changed field of a bolt or a weld; true = taken care of here */
-const STK=['bM','bG','gp','gF','bL','bW','bN','bR','bK','bT','bC','bF','wt','wa','wv','wd','wo','wf','wl','wn','we','wc','wT','wx','wh'];
+const STK=['bM','bG','gp','gF','bL','bW','bN','bR','bK','bT','bC','bF','bE','wt','wa','wv','wd','wo','wf','wl','wn','we','wc','wT','wx','wh'];
 function setSteel(t,k,v){if(!STK.includes(k))return false;if(t!==defs&&(k[0]==='w'?t.t!=='weld':t.t!=='bolt'))return true;
  if(k==='gp'){v=+v;if(v>0&&t.p&&t.p[1]){const u=boltAx(t);t.p[1]=u(v,0).map(num)}return true}
  if(k==='bK'){if(t===defs)t.bK=!!v;else if(v)t.lab=t.lab||boltLab0(t).map(num);else{delete t.lab;delete t.bT}return true}
