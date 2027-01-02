@@ -13,7 +13,7 @@ const P=v=>v*doc.set.N;
 const pt=p=>num(p[0])+','+num(p[1]);
 const FONT='font-family="Segoe UI,Arial,sans-serif"';
 const UK={mm:1,cm:10,m:1000,in:25.4,ft:304.8,ftin:25.4};
-function fmt(v,o){v*=(o&&o.k)||1;const s=doc.set;if(s.u==='ftin'){const neg=v<0;v=Math.abs(v)/25.4;const den=[1,2,4,8,16][Math.min(4,+s.pr||0)]||1;let ft=Math.floor(v/12),inch=Math.round((v-ft*12)*den)/den;if(inch>=12){ft++;inch=0}const w=Math.floor(inch),fr=Math.round((inch-w)*den);let g=fr?(w?w+' ':'')+(fr/den===.5?'1/2':(()=>{let a=fr,b=den;while(a%2===0&&b%2===0){a/=2;b/=2}return a+'/'+b})()):String(w);return (neg?'-':'')+(ft?ft+"'-"+g+'"':g+'"')}return (v/(UK[s.u]||1)).toFixed(s.pr)}
+function fmt(v,o){v*=(o&&o.k)||1;if(o&&o.um)return String(Math.round(v*10)/10);const s=doc.set;if(s.u==='ftin'){const neg=v<0;v=Math.abs(v)/25.4;const den=[1,2,4,8,16][Math.min(4,+s.pr||0)]||1;let ft=Math.floor(v/12),inch=Math.round((v-ft*12)*den)/den;if(inch>=12){ft++;inch=0}const w=Math.floor(inch),fr=Math.round((inch-w)*den);let g=fr?(w?w+' ':'')+(fr/den===.5?'1/2':(()=>{let a=fr,b=den;while(a%2===0&&b%2===0){a/=2;b/=2}return a+'/'+b})()):String(w);return (neg?'-':'')+(ft?ft+"'-"+g+'"':g+'"')}return (v/(UK[s.u]||1)).toFixed(s.pr)}
 const areaTxt=(A,o)=>{const k=(o&&o.k)||1;A*=k*k;if(PREF.sys==='imp'){const f=A/92903.04;return f>=1?f.toFixed(2)+' ft²':(A/645.16).toFixed(1)+' in²'}const m=A/1e6;return m>=.01?m.toFixed(2)+' m²':(A/100).toFixed(1)+' cm²'};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 const byId=id=>doc.objs.find(o=>o.id===id);
