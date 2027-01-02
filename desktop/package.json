@@ -1,7 +1,7 @@
 {
   "name": "snapdraft",
   "productName": "SnapDraft",
-  "version": "0.14.7",
+  "version": "0.14.8",
   "description": "SnapDraft - engineering sketches and screen capture",
   "main": "main.js",
   "author": "SnapDraft",

@@ -75,14 +75,16 @@ function jnG(m,j){const M=ichD(m),S=ichD(j),top=-M.h/2+j.off,xw=M.tw/2,xe=xw+(j.
 /* stiffener between the flanges of the main section. s = side, corners cut for the root radius */
 function stiffPts(m,s){const M=ichD(m),f=profXf({...m,mx:false}),x0=M.tw/2,x1=M.b/2,y=M.h/2-M.tf,k=Math.min(Math.max(15,up5(M.r+5)),(x1-x0)/2,y/2);return[[x0+k,-y],[x1,-y],[x1,y],[x0+k,y],[x0,y-k],[x0,-y+k]].map(q=>f([s*q[0],q[1]]).map(num))}
 const stiffObj=(m,s)=>({id:nid(),t:'pline',closed:true,p:stiffPts(m,s),col:m.col,w:.35,lt:'solid',fill:'solid',fc:'#ffffff'});
-function jnObjs(m,side,j){const s=side==='l'?-1:1,M=ichD(m),S=ichD(j),G=jnG(m,j),f0=profXf({...m,mx:false}),f=(x,y)=>f0([s*x,y]).map(num),c=m.col,O=[],near_=s===1?-1:1,pl=(l,x={})=>O.push({id:nid(),t:'pline',closed:true,p:l.map(q=>f(...q)),col:c,w:.35,lt:'solid',fill:'solid',fc:'#ffffff',...x}),li=(a,b,x={})=>O.push({id:nid(),t:'line',p:[f(...a),f(...b)],col:c,w:.35,lt:'solid',...x});
+/* end plates or angles on both sides with the same rows: one set of bolts goes through both, drawn with the right side */
+const jnRows=(m,j)=>[j.bM,...jnG(m,j).ys.map(num)].join(),jnShare=(m,a,b)=>!!a&&!!b&&a.k!=='fin'&&b.k!=='fin'&&jnRows(m,a)===jnRows(m,b);
+function jnObjs(m,side,j,ot){const sh=ot&&jnShare(m,j,ot=jnClean(ot)),s=side==='l'?-1:1,M=ichD(m),S=ichD(j),G=jnG(m,j),f0=profXf({...m,mx:false}),f=(x,y)=>f0([s*x,y]).map(num),c=m.col,O=[],near_=s===1?-1:1,pl=(l,x={})=>O.push({id:nid(),t:'pline',closed:true,p:l.map(q=>f(...q)),col:c,w:.35,lt:'solid',fill:'solid',fc:'#ffffff',...x}),li=(a,b,x={})=>O.push({id:nid(),t:'line',p:[f(...a),f(...b)],col:c,w:.35,lt:'solid',...x});
  const cu=[];if(j.ct)cu.push({a:near_,b:-1,w:j.c,d:j.dt,r:j.rr});if(j.cb)cu.push({a:near_,b:1,w:j.c,d:j.db,r:j.rr});
  O.push({id:nid(),t:'prof',p:[f(G.xe+j.L/2,G.top+S.h/2)],fam:j.fam,sz:j.sz,tk:m.tk,view:'side',Lm:j.L,rot:+m.rot||0,mx:false,w:+m.w||.35,lt:'solid',fill:'solid',fc:'#ffffff',col:c,tl:profLabel({fam:j.fam,sz:j.sz,view:'sec'}),sl:true,...(cu.length?{cu}:{})});
  if(j.st)O.push(stiffObj(m,-s));
  const a=G.ym-G.hp/2,b=G.ym+G.hp/2,W=G.xw+G.lx,wd=(t,J)=>O.push({id:nid(),t:'weld',p:[f(...t),f(...J)],wt:'fillet',wa:'a',wv:j.a,wd:'both',wh:3,w:.25,col:c}),B=(p,x)=>O.push({id:nid(),t:'bolt',p:p.map(q=>f(...q)),bM:j.bM,bG:j.bG,bL:0,bW:1,w:.35,lt:'solid',th:2.5,col:c,...x}),nm=(j.n>1?j.n:'')+'M'+j.bM+' '+j.bG;
  pl([[G.xw,a],[W,a],[W,b],[G.xw,b]]);
  if(j.k==='ang')li([G.xw+j.tp,a],[G.xw+j.tp,b]);if(j.k!=='end')li([G.xe,a],[G.xe,b],{w:.18,lt:'dash'});
- if(j.k!=='fin')G.ys.forEach((y,i)=>B([[-M.tw/2,y],[G.xw+(j.k==='end'?j.tp:j.tp),y]],{bv:'side',...(i===j.n-1?{lab:f(-M.b/2-P(6),y+P(8)),bT:nm}:{})}));
+ if(j.k!=='fin'&&!(sh&&side==='l'))G.ys.forEach((y,i)=>B([[-M.tw/2-(sh?ot.tp:0),y],[G.xw+(j.k==='end'?j.tp:j.tp),y]],{bv:'side',...(i===j.n-1?{lab:sh?f(-Math.max(M.b/2,G.xe+j.c)-P(14),G.ym+P(G.ys.length%2?4:0)):f(-M.b/2-P(6),y+P(8)),bT:nm}:{})}));
  if(j.k!=='end')G.ys.forEach((y,i)=>B([[G.bx,y]],{bv:'head',...(i===j.n-1?{lab:f(Math.max(W,G.xe+j.c)+P(20),b+P(3)),bT:nm}:{})}));
  if(j.k==='fin')wd([G.xw,a+Math.min(10,G.hp/4)],[-M.b/2-P(8),a+P(9)]);if(j.k==='end')wd([G.xe,b-Math.min(10,G.hp/4)],[G.xe+j.c+P(12),b+P(2)]);
  if(j.st){/* between two bolts, so the arrow does not land on a nut */const y=j.k==='fin'?(a+b)/2:j.n>1?(G.ys[0]+G.ys[1])/2:a+5;wd([-M.tw/2,y],[-M.b/2-P(8),y+P(j.k==='fin'?4:0)])}
@@ -93,8 +95,9 @@ const jnOld=(m,side)=>m.gid?doc.objs.filter(o=>o.jp===side&&o.gid===m.gid):[];
 function jnPut(m,side,j){const ot=side==='r'?'l':'r',oj=m.jn&&m.jn[ot];
  /* a beam comes in where the other side's joint has its stiffener: the stiffener gives way */
  if(j&&oj){j.st=false;if(oj.st){const n={...jnClean(oj),st:false};jnPut1(m,ot,n);toast('צלע החיזוק הוסרה, כי עכשיו יש קורה בצד הזה')}}
- jnPut1(m,side,j);setTool('select');sel.clear();grpIds(m).forEach(i=>sel.add(i));commit()}
-function jnPut1(m,side,j){const old=new Set(jnOld(m,side));if(!m.gid||doc.objs.some(o=>o!==m&&o.gid===m.gid&&!o.jp&&!o.jn))m.gid=m.gid||nid();doc.objs=doc.objs.filter(o=>!old.has(o));m.jn={...(m.jn||{})};if(j){m.jn[side]=j;const N=jnObjs(m,side,j);if([...old].some(o=>o.hd))N.filter(canBack).forEach(o=>o.hd=true);N.forEach(o=>{o.gid=m.gid;o.jp=side});doc.objs.splice(doc.objs.indexOf(m)+1,0,...N)}else{delete m.jn[side];if(!Object.keys(m.jn).length){delete m.jn;if(!doc.objs.some(o=>o!==m&&o.gid===m.gid))delete m.gid}}}
+ const was=jnShare(m,oj&&jnClean(oj),m.jn&&m.jn[side]&&jnClean(m.jn[side]));jnPut1(m,side,j);/* the right side is put in first, so it lies on top with the bolts of both */
+ if(oj&&(was||j&&jnShare(m,j,jnClean(oj))))for(const q of['r','l'])if(m.jn&&m.jn[q])jnPut1(m,q,jnClean(m.jn[q]));setTool('select');sel.clear();grpIds(m).forEach(i=>sel.add(i));commit()}
+function jnPut1(m,side,j){const old=new Set(jnOld(m,side));if(!m.gid||doc.objs.some(o=>o!==m&&o.gid===m.gid&&!o.jp&&!o.jn))m.gid=m.gid||nid();doc.objs=doc.objs.filter(o=>!old.has(o));m.jn={...(m.jn||{})};if(j){m.jn[side]=j;const N=jnObjs(m,side,j,m.jn[side==='r'?'l':'r']);if([...old].some(o=>o.hd))N.filter(canBack).forEach(o=>o.hd=true);N.forEach(o=>{o.gid=m.gid;o.jp=side});doc.objs.splice(doc.objs.indexOf(m)+1,0,...N)}else{delete m.jn[side];if(!Object.keys(m.jn).length){delete m.jn;if(!doc.objs.some(o=>o!==m&&o.gid===m.gid))delete m.gid}}}
 /* the form, with a live picture */
 const jnDlg=document.createElement('dialog');jnDlg.id='jnDlg';document.body.append(jnDlg);
 function jnOpen(m,side){const was=m.jn&&m.jn[side],J=was?jnClean(was):jnNew(m),had=!!was;let h=0;
@@ -107,7 +110,7 @@ function jnOpen(m,side){const was=m.jn&&m.jn[side],J=was?jnClean(was):jnNew(m),h
   <div class="arr">${m.jn&&m.jn[side==='r'?'l':'r']?'':c('st','צלע חיזוק מהצד השני',J.st)}${c('dm','מידות וכיתובים',J.dm)}</div>
   <div class="jnb"><p id="jnW" class="note wrn" role="status"></p><div class="acts"><button type="button" class="pri" data-jg="ok">${esc(tr(had?'עדכן חיבור':'הוסף חיבור'))}</button>${had?`<button type="button" class="dng" data-jg="del">${esc(tr('הסר חיבור'))}</button>`:''}<button value="x">${esc(tr('ביטול'))}</button></div></div>
   <p class="note">${esc(tr('שרטוט בלבד, בלי חישוב חוזק. אחרי ההוספה אפשר להזיז ולשנות כל חלק. "עדכן חיבור" מצייר את החלקים מחדש.'))}</p></div><div class="tpv"><img id="jnV" alt=""></div></div></form>`;show()};
- const show=()=>{const w=jnChk(m,J,m.jn&&m.jn[side==='r'?'l':'r']);$('#jnW').textContent=w?tr(w):'';$('#jnW').hidden=!w;try{const mm={...JSON.parse(JSON.stringify(m)),gid:undefined,jn:undefined},x=withProj({set:{...doc.set},objs:[mm,...jnObjs(mm,side,J)]},exportSvg);if(x)$('#jnV').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.s)}catch(_){}};
+ const show=()=>{const w=jnChk(m,J,m.jn&&m.jn[side==='r'?'l':'r']);$('#jnW').textContent=w?tr(w):'';$('#jnW').hidden=!w;try{const mm={...JSON.parse(JSON.stringify(m)),gid:undefined,jn:undefined},x=withProj({set:{...doc.set},objs:[mm,...jnObjs(mm,side,J,m.jn&&m.jn[side==='r'?'l':'r'])]},exportSvg);if(x)$('#jnV').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x.s)}catch(_){}};
  jnDlg.oninput=e=>{const k=e.target.dataset.j;if(!k)return;const el=e.target,v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:+el.value;if(el.type==='number'&&(el.value===''||!Number.isFinite(v)))return;
   if(k==='fam'){J.fam=v;const ks=Object.keys(PR[v].d);if(!ks.includes(J.sz))J.sz=ks[Math.floor(ks.length/3)];jnAuto(m,J);return draw()}if(k==='sz'||k==='bM'){J[k]=v;jnAuto(m,J);return draw()}
   if(k==='hw'){const t=ichD(J).h-v,l=[J.ct&&'dt',J.cb&&'db'].filter(Boolean);if(l.length&&t>0){l.forEach(q=>{J[q]=num(t/l.length);jnDlg.querySelector(`[data-j=${q}]`).value=J[q]})}}
