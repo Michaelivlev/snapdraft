@@ -53,6 +53,11 @@ bar:'<path d="M5.8 21.2L2.8 18.2 18.2 2.8l3 3z"/><path d="M6.5 14.5l3 3M9.5 11.5
 mesh:'<rect class="g" x="2.5" y="2.5" width="19" height="19" rx="3.2" stroke-width="1.6"/><rect class="a" x="5.5" y="5.5" width="13" height="13" rx="1.8" stroke-width="1.5"/><path class="a" d="M7 5.700l4 4M5.7 7l4 4" stroke-width="1.3"/><g class="nf"><circle cx="7.3" cy="7.3" r="1.250"/><circle cx="12" cy="7.3" r="1.250"/><circle cx="16.7" cy="7.3" r="1.250"/><circle cx="16.7" cy="12" r="1.250"/><circle cx="7.3" cy="12" r="1.250"/><circle cx="7.3" cy="16.7" r="1.250"/><circle cx="12" cy="16.7" r="1.250"/><circle cx="16.7" cy="16.7" r="1.250"/></g>',
 dots:'<circle cx="6" cy="8" r="2.4"/><circle cx="12" cy="8" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle class="nf" cx="6" cy="16" r="2.4"/><circle class="nf" cx="12" cy="16" r="2.4"/><circle class="nf" cx="18" cy="16" r="2.4"/>',
 rlab:'<circle cx="17" cy="7" r="4.2"/><path d="M12.8 7H9.5L3.5 19"/><circle class="nf" cx="3.5" cy="19" r="1.7"/>',
+bolts:'<path d="M2.500 7h4v10h-4zM6.500 9.500h15v5h-15M14 6.500h4v11h-4z"/><path class="a" d="M9 4v16"/>',
+bolth:'<path d="M12 2.500l8.200 4.750v9.500L12 21.500l-8.200-4.750v-9.500z"/><circle class="a" cx="12" cy="12" r="7"/>',
+boltn:'<path d="M12 2.500l8.200 4.750v9.500L12 21.500l-8.200-4.750v-9.500z"/><circle cx="12" cy="12" r="4.600"/><path class="a" d="M14.600 12A2.600 2.600 0 1 1 12 9.400"/>',
+weld:'<path d="M2.500 21l6-7h13M2.500 21l1-4M2.500 21l3.800-1.600"/><path class="a" d="M12 14V5.500l8.500 8.500"/>',
+profs:'<path d="M2.500 6.500h19v11h-19z"/><path class="a" d="M2.500 9.200h19M2.500 14.800h19"/>',
 steel:'<g stroke-width="1.4"><path class="g" d="M4.5 8.500L14 3h7.500L12 8.500z"/><path class="g2" d="M12 8.500L21.5 3v2.400L12 11zM9.5 17L19 11.400h2.500L12 17.200z"/><path class="g2" d="M12 17.200l9.5-5.700v2.400L12 19.700z"/><path class="g" d="M4.5 8.500H12V11H9.500v6.200H12v2.500H4.500v-2.500H7V11H4.500z"/></g><path class="a" d="M1.3 8.700v10.800M.3 8.700h2M.3 19.500h2M14.5 21.700l7.5-4.4" stroke-width="1.3"/>',
 prof:'<path class="nf" d="M4 3h16v3.6h-6.1v10.8H20V21H4v-3.6h6.1V6.6H4z"/>',
 rhs:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.6"/><rect x="7" y="7" width="10" height="10" rx="1"/>',
@@ -120,7 +125,8 @@ const RIB=[['home','בית','home',[
   ['עריכה ושינוי',[['dup','שכפול','c:mDup'],['all','בחירת הכל','c:mAll'],['crop','חיתוך','c:bCrop'],['ocr','זיהוי טקסט','t:ocr'],['open','פתיחה','c:bOpen']]]]],
  ['eng','הנדסה','eng',[
   ['ברזל זיון',[['bar','מוט זיון','t:bar'],['stir','חישוק','t:stir'],['mesh','רשת','t:mesh'],['dots','חתך מוטות','t:dot'],['rlab','תווית ברזל','t:rl'],['table','פרט זיון','c:bSched']]],
-  ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
+  ['פרופילי פלדה',[['prof','פרופיל פלדה','f:IPE'],['profs','מבט צד','pv:side'],['rhs','RHS','f:RHS'],['upn','UPN','f:UPN'],['angl','זווית L','f:L'],['pipe','צינור','f:CHS']]],
+  ['ברגים וריתוך',[['bolts','בורג בחתך','bv:side'],['bolth','מבט ראש','bv:head'],['boltn','מבט אום','bv:nut'],['weld','סימן ריתוך','t:weld']]],
   ['ענן וזיגזג',[['cloud','ענן','t:cloud'],['poly','ענן חופשי','t:cloudp'],['zig','זיגזג','t:zig'],['brk','קו שבר','t:brk']]],
   ['תבניות',[['tpl','שרטוטים מוכנים','c:mTpl']]]]],
  ['pdf','PDF','doc',[]],
@@ -136,7 +142,7 @@ const RIB=[['home','בית','home',[
   ['תמיכה',[['mail','משוב','c:mFb'],['doc','תנאי שימוש','c:mEula']]],
   ['כלים נוספים',[['quake','QuakeCore','qc']]]]]];
 const RAIL=[['select','בחירה','select'],['box','בחירת אזור','select','',1],['pen','יד חופשית','pen'],['arc','קשת','arc'],['circle','עיגול','circle'],['textA','טקסט','text'],['dimh','מידה','dim','dim'],['mesh','ברזל זיון','bar','rebar'],['layers','צורות','rect','shape']];
-const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'bar','פרופילי פלדה':'prof','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'mail','כלים נוספים':'eng'};
+const CATI={'גודל תצוגה':'zin','שרטוט בסיסי':'edit','מידות והערות':'dimh','ענן וזיגזג':'cloud','עריכה ושינוי':'wrench','ברזל זיון':'bar','פרופילי פלדה':'prof','ברגים וריתוך':'bolts','תבניות':'tpl','ניווט ושליטה':'xy','תצוגה והגדרות':'view','ייצוא והפקה':'export','קובץ':'open','הגדרות':'gear','תמיכה':'mail','כלים נוספים':'eng'};
 let ribTab='home';
 function profAct(k){if(!PR[k])return;defs.fam=k;const ks=Object.keys(PR[k].d);defs.sz=ks[Math.floor(ks.length/3)];const tl=tkList(defs);if(tl.length)defs.tk=tl[Math.min(2,tl.length-1)];setTool('prof')}
 function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
@@ -145,6 +151,8 @@ function ribAct(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(
  if(k==='m'){const b=document.querySelector(`#capMenu [data-m="${v}"]:not([data-d])`);if(b)b.click();return}
  if(k==='w')return DSK?ribAct('m:'+v):v==='scroll'?scrollDlg():webCap(v);
  if(k==='f')return profAct(v);
+ if(k==='pv'){defs.view=v;return setTool('prof')}
+ if(k==='bv'){defs.bv=v;return setTool('bolt')}
  if(k==='g'){defs.g=v;setTool('bar');return}
  if(k==='pf')return pdfAct(v);
  if(k==='ui')return setUi(v==='0'?100:uiPct+(v==='+'?10:-10));
@@ -168,7 +176,7 @@ function buildRibbon(){const T=RIB.find(t=>t[0]===ribTab)||RIB[0];
 function syncTl(){const G=grpOf(tool);
  document.querySelectorAll('[data-tl]').forEach(b=>{const g=b.dataset.tg;b.classList.toggle('on',g?!!G&&G.g===g:b.dataset.tl===tool||(b.dataset.tl==='stir'&&TIEFAM.includes(tool)))});
  const on=(a,v)=>document.querySelectorAll(`[data-a="${a}"]`).forEach(b=>b.classList.toggle('on',v));
- on('c:mGrid',!!doc.set.gridOn);on('snap',!!doc.set.snap);on('c:bRecent',$('#bRecent').classList.contains('on'));on('c:bSched',schedEl.classList.contains('open'));on('panel',!$('main').classList.contains('nopan'))}
+ on('pv:side',tool==='prof'&&defs.view==='side');for(const x of['side','head','nut'])on('bv:'+x,tool==='bolt'&&defs.bv===x);on('c:mGrid',!!doc.set.gridOn);on('snap',!!doc.set.snap);on('c:bRecent',$('#bRecent').classList.contains('on'));on('c:bSched',schedEl.classList.contains('open'));on('panel',!$('main').classList.contains('nopan'))}
 function pgLabel(){const S=doc.set,el=$('#pgl');if(!el)return;el.textContent=S.page==='auto'?RT('אוטומטי'):S.page==='custom'?`${S.pw}×${S.ph}`:`${S.page} ${RT(S.orient==='port'?'לאורך':'לרוחב')}`}
 (()=>{
  /* header: logo, tagline, building sketch, round icon buttons */

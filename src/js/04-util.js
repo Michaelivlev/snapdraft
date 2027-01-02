@@ -1,4 +1,4 @@
-const defs={fs:'rect',sh:'',er:4,eh:4,stB:24,stH:44,tiL:44,tiD:'v',hs:0,arR:0,arH:0,g:'500W',dw:0,col:'#1b1f24',w:0.35,lt:'solid',fill:'none',th:3.5,d:12,n:4,s:0,fam:'IPE',sz:'200',tk:4,view:'sec',Lm:1000,rot:0,mx:false};
+const defs={fs:'rect',sh:'',er:4,eh:4,stB:24,stH:44,tiL:44,tiD:'v',hs:0,arR:0,arH:0,g:'500W',dw:0,col:'#1b1f24',w:0.35,lt:'solid',fill:'none',th:3.5,d:12,n:4,s:0,fam:'IPE',sz:'200',tk:4,view:'sec',Lm:1000,rot:0,mx:false,bM:'20',bv:'side',bG:'8.8',bW:1,bN:false,bC:true,bF:true,bR:0,bK:false,gF:0,wt:'fillet',wa:'a',wv:5,wd:'arrow',wo:false,wf:false};
 let ptEd=null,vtx=-1,ldrId=null;
 let curId=null,view={x:0,y:0,z:1},sel=new Set(),tool='select',pts=[],mouse=[0,0],snapMk=null,drag=null,space=false,hist=[],fut=[],last='',clip=null,uid=1;
 const blobUrl={};

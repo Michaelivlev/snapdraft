@@ -4,7 +4,7 @@
    Every page has its own scale (page.cal, null = not set yet); doc.set.cal always follows the page under the pointer (PDF.act).
    Markups are kept per file in IndexedDB 'snapdraft-pdf'. The libraries (pdf.js, pdf-lib) load on the first PDF only. ---------- */
 const PDF={on:false,pages:[],act:0,cur:0,name:'',key:'',bytes:null,task:null,stash:null,all:false,dirty:false,last:null,busy:false,gen:0};
-const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','stor','tie','wtie','dot','prof'];
+const PGAP=8,PMM=25.4/72,PSC=[1,5,10,20,25,50,75,100,200,250,500],PMEAS=['dim','adim','rad','dia','area','lvl','lv0'],PNO=['bar','stir','stor','tie','wtie','dot','prof','bolt'];
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
 /* ----- libraries: packed (gzip + base64) inside the page as #pdfLibs, or in pdf-libs.js next to it ----- */
 let pdfLibP=null;
@@ -141,7 +141,7 @@ panelEl.addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(!b
 panelEl.addEventListener('change',e=>{if(e.target.id==='pdfWho'){pdfWho=e.target.value.trim();try{localStorage.setItem('sd.pdfwho',pdfWho)}catch(_){}}});
 /* ----- ribbon tab ----- */
 function pdfRib(){const F=[['open',PDF.on?'פתיחה':'פתיחת PDF','pf:open'],['folder',PDF.on?'תיקייה':'פתיחת תיקייה','pf:dir']];RIB.find(t=>t[0]==='pdf')[3]=PDF.on?[['קובץ',[...F,['save','שמירה','pf:save'],['people','Session','pf:live'],['home','לשרטוט','pf:exit']]],
-  ['סימון',[['select','בחירה','t:select'],['move','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['call','הערה עם חץ','t:call'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl'],['ocr','זיהוי טקסט','t:ocr']]],
+  ['סימון',[['select','בחירה','t:select'],['move','הזזה','t:pan'],['note','הערה','t:note'],['cloud','ענן','t:cloud'],['call','הערה עם חץ','t:call'],['arrow','חץ','t:arrow'],['line','קו','t:line'],['rect','מלבן','t:rect'],['text','טקסט','t:text'],['hl','מרקר','t:hl'],['pen','יד חופשית','t:pen'],['rlab','תווית ברזל','t:rl'],['weld','סימן ריתוך','t:weld'],['ocr','זיהוי טקסט','t:ocr']]],
   ['מדידה',[['page','קנה מידה','pf:scale'],['cal','כיול','t:cal'],['dimh','מידה','t:dim'],['area','שטח','t:area'],['ang','זווית','t:ang'],['lvl','מפלס','t:lvl']]],
   ['עריכה',[['undo','ביטול','c:bUndo'],['redo','חזרה','c:bRedo'],['del','מחיקה','c:mDel']]]]
  :[['קובץ',[...F,...(PDF.last?[['recent','המשך PDF אחרון','pf:last']]:[])]],['משותף',[['people','Session משותף','pf:live']]]];

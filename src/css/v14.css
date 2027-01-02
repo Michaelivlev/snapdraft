@@ -17,3 +17,5 @@
 .nwb{display:flex;align-items:center;gap:6px;height:29px;padding:0 14px 0 10px;margin:0 12px 3px 0;border:1px solid var(--rdh);border-radius:7px;background:var(--bar);color:#fff;font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;flex:none;align-self:center;position:sticky;inset-inline-start:0;left:0;z-index:2}
 .nwb:hover{filter:brightness(1.08)}.nwb .ic{width:17px;height:17px;stroke-width:2.6}.nwb .ic *{stroke:#fff}.nwb span{unicode-bidi:plaintext}
 #recent .rh .hb[data-r=new]{background:var(--bar);border-color:var(--rdh);color:#fff;font-weight:650}
+#panel .vw{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .vw .st{min-height:54px;font-weight:600}
+#panel .vw:has([data-bv]){grid-template-columns:repeat(3,minmax(0,1fr))}#panel .wty{grid-template-columns:repeat(3,minmax(0,1fr))}#panel .wty .st{font-size:12px}#panel .note.wrn{color:#b3261e;font-weight:600}

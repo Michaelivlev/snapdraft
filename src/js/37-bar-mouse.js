@@ -7,14 +7,14 @@ const degOf=v=>angOf(v)*180/Math.PI,dirOf=a=>[Math.cos(a*Math.PI/180),Math.sin(a
 /* the angle as an engineer reads it: 0-180, counter-clockwise, y up */
 const showA=a=>Math.round((((-a)%180)+180)%180*10)/10;
 const tieKind=o=>o.t==='bar'&&o.hk===2&&!o.fr?(o.p.length===9||o.tor?'s':o.p.length===6?'t':null):null;
-const canTurn=o=>!!o&&!o.hl&&!o.lock&&['bar','line','arrow','pline','pen','area','arc'].includes(o.t);
+const canTurn=o=>!!o&&!o.hl&&!o.lock&&['bar','line','arrow','pline','pen','area','arc','bolt'].includes(o.t);
 /* diameter of the bar inside the hooks, read back from the drawn hook */
 const hookBd=(o,m)=>{if(o.bd)return o.bd;const d=+o.d||8,k=dist(o.p[1],o.p[2]);return k<m*.299&&k>d?num(k-d):2*d};
 /* frame of a stirrup: corner, two unit directions and the size */
 function stirG(o){const A=o.p[o.tor?6:2],U=sub(o.p[o.tor?7:5],A),V=sub(o.p[o.tor?5:3],A);return{A:[...A],u:nrm(U),v:nrm(V),W:len(U),H:len(V)}}
 const mainSeg=o=>{const k=o.hk||0,p=o.p;let b=-1,r=0;if(tieKind(o)==='s')return degOf(stirG(o).v);for(let i=1+k;i<p.length-k;i++){const d=dist(p[i-1],p[i]);if(d>b+1e-6){b=d;r=degOf(sub(p[i],p[i-1]))}}return r};
 /* handles: {q:[x,y], k:'turn'|'stir'|'tie'|'side'} */
-function barHs(){if(tool!=='select'||sel.size!==1||edOb())return[];const o=byId([...sel][0]);if(!canTurn(o)||o.p.length<2)return[];const r=[],b=boxOf(o.p),k=tieKind(o);
+function barHs(){if(tool!=='select'||sel.size!==1||edOb())return[];const o=byId([...sel][0]);if(o&&o.t==='prof'&&o.view==='side'&&!o.lock)return sideE(o).map((q,i)=>({k:'pe',o,i,q}));if(!canTurn(o)||o.p.length<2)return[];const r=[],b=boxOf(o.p),k=tieKind(o);
  if(k==='s'){const g=stirG(o);for(const ix of[0,.5,1])for(const iy of[0,.5,1])if(ix!==.5||iy!==.5)r.push({k:'stir',o,ix,iy,q:add(g.A,add(mul(g.u,g.W*ix),mul(g.v,g.H*iy)))})}
  else if(k==='t')for(const i of[2,3])r.push({k:'tie',o,i,q:o.p[i]});
  else if(o.t==='bar'&&o.p.length>2&&o.p.length<=12){const a=anH(o);const hk=o.hk||0;for(let i=1+hk;i<o.p.length-hk;i++){const at=t=>add(o.p[i-1],mul(sub(o.p[i],o.p[i-1]),t));let q=at(.5);if(a&&near(a,q,15))q=at(.3);if(dist(o.p[i-1],o.p[i])*view.z>44)r.push({k:'side',o,i,q})}}
@@ -28,6 +28,7 @@ function barOv(){let s='';for(const h of barHs()){const q=toS(h.q);
  return s}
 function barDown(raw){const hs=barHs(),h=hs.find(x=>near(x.q,raw,x.k==='turn'?12:9));if(!h)return false;
  const o=h.o,S=JSON.parse(JSON.stringify(o)),go=fn=>{drag={mode:'fn',fn};return true};
+ if(h.k==='pe'){const E=sideE(S),F=E[1-h.i];return go((w,e)=>{const r=lockEnd(F,snap(w,e,o),w,e),g=h.i?sideG(F,r.q,S):sideG(r.q,F,S);if(!g)return;o.p=g.p;o.Lm=g.Lm;o.rot=g.rot;Object.assign(drag,r.o,{at:w})})}
  if(h.k==='turn'){const c=h.c,a0=degOf(sub(raw,c)),base=mainSeg(o);go((w,e)=>{let a=base+degOf(sub(w,c))-a0;const l=e.altKey?null:lockA(a,LOCK_TOL);a=l!=null?l:Math.round(a);const d=a-base;o.p=S.p.map(q=>turnP(q,c,d).map(num));if(S.lab)o.lab=turnP(S.lab,c,d).map(num);if(o.stH||o.tiL){const r=num((((+S.ra||0)+d)%360+360)%360);if(r)o.ra=r;else delete o.ra}drag.deg=showA(a);drag.lock=l!=null;drag.at=w});drag.turn=true;return true}
  if(h.k==='stir'){const g=stirG(S),bd=hookBd(S,Math.min(g.W,g.H)),R10=(v,e)=>e.altKey?num(v):Math.round(v/10)*10;return go((w,e)=>{const q=snap(w,e,o),r=sub(q,g.A);let x0=0,x1=g.W,y0=0,y1=g.H;const lx=dot(r,g.u),ly=dot(r,g.v);
    if(h.ix===1)x1=Math.max(50,R10(lx,e));if(h.ix===0)x0=Math.min(g.W-50,g.W-R10(g.W-lx,e));if(h.iy===1)y1=Math.max(50,R10(ly,e));if(h.iy===0)y0=Math.min(g.H-50,g.H-R10(g.H-ly,e));

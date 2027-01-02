@@ -37,7 +37,7 @@ svg.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d)return;
  if(d.mode==='crop'){tool==='ocr'?ocrArea(d.w0,d.w1):tool==='prsel'?printArea(d.w0,d.w1):doCrop(d.w0,d.w1);return}
  if(d.mode==='lasso'){if(pts.length>=3&&pts.some(q=>dist(q,pts[0])*view.z>6))finishBar();else{pts=[pts[0]];drawTmp()}return}
  if(d.mode==='pen'){if(pts.length>1)push(tool==='hl'?hlObj():make('pen',pts));pts=[];drawTmp();return}
- if(d.mode==='draw'&&NEED[tool]===2&&pts.length===1&&d.n===0&&Math.hypot(e.clientX-d.s[0],e.clientY-d.s[1])>6)addPoint(snap(toW(e),e),toW(e))});
+ if(d.mode==='draw'&&needOf(tool)===2&&pts.length===1&&d.n===0&&Math.hypot(e.clientX-d.s[0],e.clientY-d.s[1])>6)addPoint(snap(toW(e),e),toW(e))});
 function onDbl(e){if(MULTI[tool]){finishBar();return}if(tool!=='select')return;const o=pick(toW(e));if(o)editTxt(o)}
 const txtKey=o=>o.cp?'cp':o.t==='text'||o.t==='call'||o.t==='note'?'s':o.t==='lvl'?'v':['dim','adim','rad','dia','ang','area'].includes(o.t)?'tx':null;
 function editTxt(o){if(isLab(o))return labEdit(o);const k=txtKey(o);if(!k)return;if(o.t==='text'||o.t==='call'){const at=o.t==='call'?o.p[1]:o.p[0];askText(at,o.s,(v,f)=>{o.s=v;setFmt(o,f);commit()},{bar:1,rich:1,f:{...fmtOf(o),col:o.col}});return}askText(o.t==='area'?centroid(o.p):o.p[0]&&o.t!=='dim'&&o.t!=='adim'?o.p[o.t==='ang'?3:0]:dimG(o).p1,o[k]||'',v=>{o[k]=v;commit()},{bar:o.t!=='lvl'})}
