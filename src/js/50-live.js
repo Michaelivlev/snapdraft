@@ -57,7 +57,7 @@ async function lvFlush(){clearTimeout(LV.h);LV.h=0;if(!LV.ses)return;if(LV.busy)
   for(const[id,o]of d){if(lvCan()&&lvMine(id)){rows.push([id,o]);continue}const s=LV.srv.get(id);back++;if(!s||s.d){doc.objs=doc.objs.filter(x=>x.id!==id);sel.delete(id)}else lvPut(JSON.parse(s.c))}
   if(back){last=JSON.stringify(doc.objs);renderObjs();lvPanel();toast(lvCan()?'רק מי שהוסיף את הסימון או המנהל יכולים לשנות אותו.':'יש לך הרשאת צפייה בלבד')}
   while(rows.length){const pi=rows.findIndex(([,o])=>o&&o.t==='img'),part=rows.splice(0,pi<0?50:Math.max(1,Math.min(pi,50))),send=[],sent=new Map();
-   for(const[id,o]of part){let x={};if(o){x=JSON.parse(JSON.stringify(o));if(o.t==='img'){const pic=await lvPic(o.a);if(!pic)continue;x._img=pic}else if(!lvClean(x,id))continue}sent.set(id,[o?lvCanon(o):null,x]);send.push({session_id:ses.id,id,data:x,deleted:!o})}
+   for(const[id,o]of part){let x={};if(o){x=JSON.parse(JSON.stringify(o));if(o.t==='img'){const pic=await lvPic(o.a);if(!pic)continue;x._img=pic}else if(!lvClean(x,id)){/* only markups are shared: say it once for each pasted object */if(!(LV.no||=new Set()).has(id)){LV.no.add(id);toast('הפריט הזה לא נשלח לאחרים. ב-Session משותפים רק סימונים, לא ברגים, ברזל ופרופילים')}continue}}sent.set(id,[o?lvCanon(o):null,x]);send.push({session_id:ses.id,id,data:x,deleted:!o})}
    if(!send.length)continue;
    const r=await LV.c.from('marks').upsert(send,{onConflict:'session_id,id'}).select('id,rev,seq,author,deleted');if(LV.ses!==ses)return;
    if(r.error){if(/^(42|22|23|P0|PGRST)/.test(r.error.code||'')){console.warn(r.error);await lvCheck();if(LV.ses===ses)await lvReset();return}throw r.error}
