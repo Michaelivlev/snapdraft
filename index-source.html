@@ -2778,7 +2778,9 @@ async function lvOpen(id,seed){await lvClient();const q=await LV.c.from('session
  last=JSON.stringify(doc.objs);hist=[];fut=[];LV.ready=true;setTool('select');renderObjs();panel();lvJoinCh();if(seed)lvSoon(0);
  clearInterval(LV.iv);LV.iv=setInterval(()=>{lvCheck().then(()=>LV.ses&&lvPull()).catch(()=>lvSt('off'))},30000);toast(tr('מחובר ל-Session')+': '+q.data.name)}
 /* close the session but leave the PDF window to the caller; false = something was not sent yet and the user should know */
-async function lvLeave(){if(!LV.ses)return true;if(lvPend()){await Promise.race([lvFlush(),new Promise(r=>setTimeout(r,4000))]);const n=lvPend();if(n&&Date.now()-LV.left>12000){LV.left=Date.now();toast(tr('אין חיבור לשרת. סימונים שעוד לא נשלחו')+`: ${n}. `+tr('יציאה נוספת תמחק אותם'));return false}}
+/* send what waits; false = told the user that something is still unsent. The session stays open */
+async function lvAsk(){if(LV.ses&&lvPend()){await Promise.race([lvFlush(),new Promise(r=>setTimeout(r,4000))]);const n=lvPend();if(n&&Date.now()-LV.left>12000){LV.left=Date.now();toast(tr('אין חיבור לשרת. סימונים שעוד לא נשלחו')+`: ${n}. `+tr('יציאה נוספת תמחק אותם'));return false}}return true}
+async function lvLeave(){if(!LV.ses)return true;if(!await lvAsk())return false;
  const ch=LV.ch;clearInterval(LV.iv);clearTimeout(LV.h);LV.ses=LV.ch=null;LV.on=[];LV.srv.clear();document.body.classList.remove('live');if(ch)LV.c.removeChannel(ch);return true}
 async function lvDrop(){LV.left=Date.now();await lvLeave();await pdfExit()}
 addEventListener('beforeunload',e=>{if(lvPend()){lvFlush();e.preventDefault()}});
@@ -2839,7 +2841,7 @@ const LVA={x:()=>lvD.close(),home:()=>{lvV={v:'home'}},again:()=>{},people:()=>{
  toask:()=>{lvV={v:'ask'}},ask:async()=>{const f=lvF.elements;await lvCall({ask:true,name:f.name.value,email:f.email.value,note:f.note.value,site:f.site.value});lvV.sent=1},
  login:async()=>{const r=await LV.c.auth.signInWithPassword({email:lvF.email.value.trim(),password:lvF.pw.value});if(r.error)throw r.error;LV.me=null;await lvWho();if(lvV.go){const g=lvV.go;lvV.go=null;await lvOpen(g);lvD.close()}},
  link:()=>{const p=lvParse(lvF.link.value);if(!p)throw new Error('code');if(p[0]==='s'){lvV.go=p[1];lvV.er='התחבר כדי להיכנס ל-Session'}else lvV={v:'join',code:p[1]}},
- join:async()=>{if(LV.ses&&lvPend()){if(!await lvLeave())return;await pdfExit()}const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
+ join:async()=>{if(!await lvAsk())return;const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
  out:async()=>{if(LV.ses){if(!await lvLeave())return;await pdfExit()}await LV.c.auth.signOut();LV.me=null;ppTab();lvV={v:'home'}},
  open:async b=>{await lvOpen(b.dataset.id);lvD.close()},leave:async()=>{await pdfExit();if(!LV.ses)lvD.close()},
  new:async()=>{await lvNew(PDF.bytes,PDF.name,{objs:JSON.parse(JSON.stringify(doc.objs)),assets:{...doc.assets},cals:PDF.pages.map(p=>p.cal)})},
