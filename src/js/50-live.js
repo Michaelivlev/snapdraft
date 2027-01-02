@@ -56,7 +56,7 @@ async function lvFlush(){clearTimeout(LV.h);LV.h=0;if(!LV.ses)return;if(LV.busy)
  const run=async()=>{const ses=LV.ses,d=lvDiff();let back=0,rows=[];
   for(const[id,o]of d){if(lvCan()&&lvMine(id)){rows.push([id,o]);continue}const s=LV.srv.get(id);back++;if(!s||s.d){doc.objs=doc.objs.filter(x=>x.id!==id);sel.delete(id)}else lvPut(JSON.parse(s.c))}
   if(back){last=JSON.stringify(doc.objs);renderObjs();lvPanel();toast(lvCan()?'רק מי שהוסיף את הסימון או המנהל יכולים לשנות אותו.':'יש לך הרשאת צפייה בלבד')}
-  while(rows.length){const big=rows[0][1]&&rows[0][1].t==='img',part=rows.splice(0,big?1:50),send=[],sent=new Map();
+  while(rows.length){const pi=rows.findIndex(([,o])=>o&&o.t==='img'),part=rows.splice(0,pi<0?50:Math.max(1,Math.min(pi,50))),send=[],sent=new Map();
    for(const[id,o]of part){let x={};if(o){x=JSON.parse(JSON.stringify(o));if(o.t==='img'){const pic=await lvPic(o.a);if(!pic)continue;x._img=pic}else if(!lvClean(x,id))continue}sent.set(id,[o?lvCanon(o):null,x]);send.push({session_id:ses.id,id,data:x,deleted:!o})}
    if(!send.length)continue;
    const r=await LV.c.from('marks').upsert(send,{onConflict:'session_id,id'}).select('id,rev,seq,author,deleted');if(LV.ses!==ses)return;
@@ -156,8 +156,8 @@ const LVA={x:()=>lvD.close(),home:()=>{lvV={v:'home'}},again:()=>{},people:()=>{
  toask:()=>{lvV={v:'ask'}},ask:async()=>{const f=lvF.elements;await lvCall({ask:true,name:f.name.value,email:f.email.value,note:f.note.value,site:f.site.value});lvV.sent=1},
  login:async()=>{const r=await LV.c.auth.signInWithPassword({email:lvF.email.value.trim(),password:lvF.pw.value});if(r.error)throw r.error;LV.me=null;await lvWho();if(lvV.go){const g=lvV.go;lvV.go=null;await lvOpen(g);lvD.close()}},
  link:()=>{const p=lvParse(lvF.link.value);if(!p)throw new Error('code');if(p[0]==='s'){lvV.go=p[1];lvV.er='התחבר כדי להיכנס ל-Session'}else lvV={v:'join',code:p[1]}},
- join:async()=>{const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
- out:async()=>{if(LV.ses)await lvDrop();if(LV.ses)return;await LV.c.auth.signOut();LV.me=null;ppTab();lvV={v:'home'}},
+ join:async()=>{if(LV.ses&&lvPend()){if(!await lvLeave())return;await pdfExit()}const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
+ out:async()=>{if(LV.ses){if(!await lvLeave())return;await pdfExit()}await LV.c.auth.signOut();LV.me=null;ppTab();lvV={v:'home'}},
  open:async b=>{await lvOpen(b.dataset.id);lvD.close()},leave:async()=>{await pdfExit();if(!LV.ses)lvD.close()},
  new:async()=>{await lvNew(PDF.bytes,PDF.name,{objs:JSON.parse(JSON.stringify(doc.objs)),assets:{...doc.assets},cals:PDF.pages.map(p=>p.cal)})},
  newf:async()=>{const f=await new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.onchange=()=>res(i.files[0]);i.oncancel=()=>res(null);i.click()});if(f)await lvNew(new Uint8Array(await f.arrayBuffer()),f.name)},

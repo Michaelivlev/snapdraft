@@ -27,7 +27,7 @@ addEventListener('beforeunload',e=>{if(PDF.on&&(PDF.h||PDF.sv)){if(PDF.h)pdfKeep
 async function openPdf(f){try{await showPdf(new Uint8Array(await f.arrayBuffer()),f.name||'document.pdf')}catch(e){pdfFail(e)}}
 function pdfFail(e){PDF.busy=false;console.warn(e);toast(e&&e.name==='PasswordException'?'ה-PDF מוגן בסיסמה. הסר את הסיסמה ופתח שוב':e&&e.message==='pdf-libs.js'?'רכיב ה-PDF לא נטען. בדוק חיבור לאינטרנט ונסה שוב':'לא ניתן לפתוח את ה-PDF')}
 /* live = a file of a live session (js/50-live.js): its markups come from the server and nothing is kept in this browser */
-async function showPdf(bytes,name,m0,live){if(PDF.busy)return;if(!live&&!await lvLeave())return;PDF.busy=true;toast('פותח PDF…');await pdfLibs();
+async function showPdf(bytes,name,m0,live){if(PDF.busy)return;PDF.busy=true;let go=live;try{go=go||await lvLeave()}finally{if(!go)PDF.busy=false}if(!go)return;toast('פותח PDF…');await pdfLibs();
  const h=new Uint8Array(await crypto.subtle?.digest('SHA-1',bytes)||[]),key=h.length?[...h].map(b=>b.toString(16).padStart(2,'0')).join(''):name+'|'+bytes.length;
  const H0=PDF.held&&PDF.held.key===key?PDF.held:null,d=H0?H0.doc:await PDF.js.getDocument({data:bytes.slice(),isEvalSupported:false}).promise,pages=H0?H0.pages:[];let y=0;if(H0){PDF.held=null;for(const p of pages){p.cal=null;p.det=null;y+=p.h+PGAP}}
  else for(let i=1;i<=d.numPages;i++){const pg=await d.getPage(i),v=pg.getViewport({scale:1}),k=PMM*(pg.userUnit||1),w=v.width*k,h=v.height*k;pages.push({pg,k,w,h,x:-w/2,y,cal:null});y+=h+PGAP}
@@ -103,8 +103,8 @@ function pdfCal(i,v){const l=PDF.all?PDF.pages:[PDF.pages[i]];for(const p of l)p
 /* ----- the existing functions, taught about PDF mode ----- */
 {const _save=save;save=function(){if(!PDF.on)return _save();const p=PDF.pages[PDF.act],c=+doc.set.cal||1;if(p&&c!==(p.cal??1))pdfCal(PDF.act,c===1?null:c);pdfAuto()}}
 {const _st=setTool;setTool=function(t){if(PDF.on&&PNO.includes(t)){toast('הכלי הזה עובד רק במצב שרטוט');return}_st(t);if(PDF.on&&PMEAS.includes(t)&&PDF.pages[PDF.cur].cal==null){setAct(PDF.cur);showPsc();toast('לפני שמודדים צריך לקבוע את קנה המידה של העמוד')}}}
-{const _lp=loadProject;loadProject=function(p,id){if(!PDF.on)return _lp(p,id);if(!p||!Array.isArray(p.objs))throw new Error('bad');pdfExit().then(()=>_lp(p,id))};window.SnapDraft.loadProject=(p,id)=>loadProject(p,id);
- const _nd=newDoc;newDoc=async function(){if(PDF.on)await pdfExit();return _nd()};$('#bNew').onclick=()=>newDoc();
+{const _lp=loadProject;loadProject=function(p,id){if(!PDF.on)return _lp(p,id);if(!p||!Array.isArray(p.objs))throw new Error('bad');pdfExit().then(()=>{if(!PDF.on)_lp(p,id)})};window.SnapDraft.loadProject=(p,id)=>loadProject(p,id);
+ const _nd=newDoc;newDoc=async function(){if(PDF.on)await pdfExit();if(!PDF.on)return _nd()};$('#bNew').onclick=()=>newDoc();
  const _pr=printDlg;printDlg=function(){if(PDF.on)return toast('שמור את ה-PDF והדפס אותו מתוכנת ה-PDF שלך');_pr()};$('#bPrint').onclick=()=>printDlg();
  const _bp=$('#bPdf').onclick;$('#bPdf').onclick=()=>PDF.on?savePdf():_bp()}
 wrap.addEventListener('wheel',e=>{if(!PDF.on||e.target.closest('#pdfSc'))return;e.preventDefault();e.stopPropagation();closeCtx();const u=e.deltaMode===1?32:e.deltaMode===2?svg.clientHeight*.9:1;if(e.ctrlKey||e.metaKey){const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-Math.max(-120,Math.min(120,e.deltaY*u))*.0025));return}view.x+=(e.shiftKey?e.deltaY:e.deltaX)*u/view.z;if(!e.shiftKey)view.y+=e.deltaY*u/view.z;applyView()},{capture:true,passive:false});

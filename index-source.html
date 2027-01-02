@@ -1318,7 +1318,7 @@ window.rbTotal=rbTotal;$('#rbt').onclick=()=>$('#bSched').click();$('#pbtn').onc
   if(window.desktop&&window.desktop.getSettings)window.desktop.getSettings().then(st=>{if(st&&st.eulaInstalled===EULA_VER){try{localStorage.setItem('sd.eula',EULA_VER)}catch(e){}}else ask()}).catch(ask);else ask()}
  window.SnapDraftEula={open,ver:EULA_VER}}
 /* ---------- support: feedback ---------- */
-{const APP_VER='0.14.4',SUPPORT_MAIL='snapdraft.support@gmail.com',dlg=$('#supDlg');
+{const APP_VER='0.14.5',SUPPORT_MAIL='snapdraft.support@gmail.com',dlg=$('#supDlg');
  document.querySelectorAll('.ver').forEach(e=>e.textContent=APP_VER);$('#fbTo').textContent=SUPPORT_MAIL;
  const TYP={bug:'באג',idea:'רעיון',question:'שאלה'};
  const msg=()=>{const t=(document.querySelector('[name=fbType]:checked')||{}).value||'bug',text=$('#fbText').value.trim(),em=$('#fbMail').value.trim();return{text,su:`SnapDraft ${APP_VER} – ${TYP[t]}`,body:`${text}\n\n${em?'מייל לתשובה: '+em+'\n':''}---\nSnapDraft ${APP_VER} (${window.desktop?'desktop':'web'})\n${navigator.userAgent}`}};
@@ -1886,7 +1886,7 @@ addEventListener('beforeunload',e=>{if(PDF.on&&(PDF.h||PDF.sv)){if(PDF.h)pdfKeep
 async function openPdf(f){try{await showPdf(new Uint8Array(await f.arrayBuffer()),f.name||'document.pdf')}catch(e){pdfFail(e)}}
 function pdfFail(e){PDF.busy=false;console.warn(e);toast(e&&e.name==='PasswordException'?'ה-PDF מוגן בסיסמה. הסר את הסיסמה ופתח שוב':e&&e.message==='pdf-libs.js'?'רכיב ה-PDF לא נטען. בדוק חיבור לאינטרנט ונסה שוב':'לא ניתן לפתוח את ה-PDF')}
 /* live = a file of a live session (js/50-live.js): its markups come from the server and nothing is kept in this browser */
-async function showPdf(bytes,name,m0,live){if(PDF.busy)return;if(!live&&!await lvLeave())return;PDF.busy=true;toast('פותח PDF…');await pdfLibs();
+async function showPdf(bytes,name,m0,live){if(PDF.busy)return;PDF.busy=true;let go=live;try{go=go||await lvLeave()}finally{if(!go)PDF.busy=false}if(!go)return;toast('פותח PDF…');await pdfLibs();
  const h=new Uint8Array(await crypto.subtle?.digest('SHA-1',bytes)||[]),key=h.length?[...h].map(b=>b.toString(16).padStart(2,'0')).join(''):name+'|'+bytes.length;
  const H0=PDF.held&&PDF.held.key===key?PDF.held:null,d=H0?H0.doc:await PDF.js.getDocument({data:bytes.slice(),isEvalSupported:false}).promise,pages=H0?H0.pages:[];let y=0;if(H0){PDF.held=null;for(const p of pages){p.cal=null;p.det=null;y+=p.h+PGAP}}
  else for(let i=1;i<=d.numPages;i++){const pg=await d.getPage(i),v=pg.getViewport({scale:1}),k=PMM*(pg.userUnit||1),w=v.width*k,h=v.height*k;pages.push({pg,k,w,h,x:-w/2,y,cal:null});y+=h+PGAP}
@@ -1962,8 +1962,8 @@ function pdfCal(i,v){const l=PDF.all?PDF.pages:[PDF.pages[i]];for(const p of l)p
 /* ----- the existing functions, taught about PDF mode ----- */
 {const _save=save;save=function(){if(!PDF.on)return _save();const p=PDF.pages[PDF.act],c=+doc.set.cal||1;if(p&&c!==(p.cal??1))pdfCal(PDF.act,c===1?null:c);pdfAuto()}}
 {const _st=setTool;setTool=function(t){if(PDF.on&&PNO.includes(t)){toast('הכלי הזה עובד רק במצב שרטוט');return}_st(t);if(PDF.on&&PMEAS.includes(t)&&PDF.pages[PDF.cur].cal==null){setAct(PDF.cur);showPsc();toast('לפני שמודדים צריך לקבוע את קנה המידה של העמוד')}}}
-{const _lp=loadProject;loadProject=function(p,id){if(!PDF.on)return _lp(p,id);if(!p||!Array.isArray(p.objs))throw new Error('bad');pdfExit().then(()=>_lp(p,id))};window.SnapDraft.loadProject=(p,id)=>loadProject(p,id);
- const _nd=newDoc;newDoc=async function(){if(PDF.on)await pdfExit();return _nd()};$('#bNew').onclick=()=>newDoc();
+{const _lp=loadProject;loadProject=function(p,id){if(!PDF.on)return _lp(p,id);if(!p||!Array.isArray(p.objs))throw new Error('bad');pdfExit().then(()=>{if(!PDF.on)_lp(p,id)})};window.SnapDraft.loadProject=(p,id)=>loadProject(p,id);
+ const _nd=newDoc;newDoc=async function(){if(PDF.on)await pdfExit();if(!PDF.on)return _nd()};$('#bNew').onclick=()=>newDoc();
  const _pr=printDlg;printDlg=function(){if(PDF.on)return toast('שמור את ה-PDF והדפס אותו מתוכנת ה-PDF שלך');_pr()};$('#bPrint').onclick=()=>printDlg();
  const _bp=$('#bPdf').onclick;$('#bPdf').onclick=()=>PDF.on?savePdf():_bp()}
 wrap.addEventListener('wheel',e=>{if(!PDF.on||e.target.closest('#pdfSc'))return;e.preventDefault();e.stopPropagation();closeCtx();const u=e.deltaMode===1?32:e.deltaMode===2?svg.clientHeight*.9:1;if(e.ctrlKey||e.metaKey){const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-Math.max(-120,Math.min(120,e.deltaY*u))*.0025));return}view.x+=(e.shiftKey?e.deltaY:e.deltaX)*u/view.z;if(!e.shiftKey)view.y+=e.deltaY*u/view.z;applyView()},{capture:true,passive:false});
@@ -2734,7 +2734,7 @@ async function lvFlush(){clearTimeout(LV.h);LV.h=0;if(!LV.ses)return;if(LV.busy)
  const run=async()=>{const ses=LV.ses,d=lvDiff();let back=0,rows=[];
   for(const[id,o]of d){if(lvCan()&&lvMine(id)){rows.push([id,o]);continue}const s=LV.srv.get(id);back++;if(!s||s.d){doc.objs=doc.objs.filter(x=>x.id!==id);sel.delete(id)}else lvPut(JSON.parse(s.c))}
   if(back){last=JSON.stringify(doc.objs);renderObjs();lvPanel();toast(lvCan()?'רק מי שהוסיף את הסימון או המנהל יכולים לשנות אותו.':'יש לך הרשאת צפייה בלבד')}
-  while(rows.length){const big=rows[0][1]&&rows[0][1].t==='img',part=rows.splice(0,big?1:50),send=[],sent=new Map();
+  while(rows.length){const pi=rows.findIndex(([,o])=>o&&o.t==='img'),part=rows.splice(0,pi<0?50:Math.max(1,Math.min(pi,50))),send=[],sent=new Map();
    for(const[id,o]of part){let x={};if(o){x=JSON.parse(JSON.stringify(o));if(o.t==='img'){const pic=await lvPic(o.a);if(!pic)continue;x._img=pic}else if(!lvClean(x,id))continue}sent.set(id,[o?lvCanon(o):null,x]);send.push({session_id:ses.id,id,data:x,deleted:!o})}
    if(!send.length)continue;
    const r=await LV.c.from('marks').upsert(send,{onConflict:'session_id,id'}).select('id,rev,seq,author,deleted');if(LV.ses!==ses)return;
@@ -2834,8 +2834,8 @@ const LVA={x:()=>lvD.close(),home:()=>{lvV={v:'home'}},again:()=>{},people:()=>{
  toask:()=>{lvV={v:'ask'}},ask:async()=>{const f=lvF.elements;await lvCall({ask:true,name:f.name.value,email:f.email.value,note:f.note.value,site:f.site.value});lvV.sent=1},
  login:async()=>{const r=await LV.c.auth.signInWithPassword({email:lvF.email.value.trim(),password:lvF.pw.value});if(r.error)throw r.error;LV.me=null;await lvWho();if(lvV.go){const g=lvV.go;lvV.go=null;await lvOpen(g);lvD.close()}},
  link:()=>{const p=lvParse(lvF.link.value);if(!p)throw new Error('code');if(p[0]==='s'){lvV.go=p[1];lvV.er='התחבר כדי להיכנס ל-Session'}else lvV={v:'join',code:p[1]}},
- join:async()=>{const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
- out:async()=>{if(LV.ses)await lvDrop();if(LV.ses)return;await LV.c.auth.signOut();LV.me=null;ppTab();lvV={v:'home'}},
+ join:async()=>{if(LV.ses&&lvPend()){if(!await lvLeave())return;await pdfExit()}const pw=lvF.pw.value,code=lvV.code,d=await lvCall({code,name:(lvF.elements.name||{}).value,password:pw});LV.used=code;await lvClient();if(LV.ses)await lvDrop();const r=await LV.c.auth.signInWithPassword({email:d.email,password:pw});if(r.error)throw r.error;LV.me=null;await lvWho();lvV={v:'home'};if(d.session){await lvOpen(d.session);lvD.close()}},
+ out:async()=>{if(LV.ses){if(!await lvLeave())return;await pdfExit()}await LV.c.auth.signOut();LV.me=null;ppTab();lvV={v:'home'}},
  open:async b=>{await lvOpen(b.dataset.id);lvD.close()},leave:async()=>{await pdfExit();if(!LV.ses)lvD.close()},
  new:async()=>{await lvNew(PDF.bytes,PDF.name,{objs:JSON.parse(JSON.stringify(doc.objs)),assets:{...doc.assets},cals:PDF.pages.map(p=>p.cal)})},
  newf:async()=>{const f=await new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.onchange=()=>res(i.files[0]);i.oncancel=()=>res(null);i.click()});if(f)await lvNew(new Uint8Array(await f.arrayBuffer()),f.name)},

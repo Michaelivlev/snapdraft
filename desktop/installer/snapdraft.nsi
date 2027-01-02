@@ -3,7 +3,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !define APP "SnapDraft"
-!define VER "0.14.4"
+!define VER "0.14.5"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 Name "${APP} ${VER}"
 OutFile "SnapDraft-Setup-${VER}.exe"
