@@ -89,7 +89,7 @@ Bump `APP_VER` (in `src/js/21-support.js`) + `desktop/package.json` + `desktop/i
 | `js/54-fit.js` | small windows: `ribFit` adds classes f1-f4 to `#ribBody` and f1-f2 to `#rail` until no tool is cut off | `ribFit FITS` |
 | `js/55-steel-more.js` | bolts (M12-M48: section, view on head, view on nut) and weld symbols (ISO 2553 system A): drawing, picking, panel, cleaning of files | `BOLT boltG rBolt boltGeom weldSym weldG rWeld weldGeom newBolt newWeld cleanSteel steelTop steelFlds setSteel` |
 | `js/56-steel-joint.js` | cutting parts off a steel profile (copes, rectangle), beam-to-beam joint dialog, stiffeners; all opened by right-click | `profCut copeAt cutStart cutDone cutFlds jnOpen jnObjs jnChk jnPut stiffAdd` |
-| `js/57-tpl-steel.js` | steel chapter of the ready-made drawings (`g:'steel'` in `TPL`; no `g` = concrete): beam-to-beam joint, built from the values of 56 | `tjTpl tjVals tjAuto spList spOf` |
+| `js/57-tpl-steel.js` | steel chapter of the ready-made drawings (`g:'steel'` in `TPL`; no `g` = concrete): beam-to-beam joint, built from the values of 56; column base (plate, anchors, grout, ribs) | `tjTpl tjVals tjAuto cbTpl cbObjs cbVals cbChk cbA spList spOf` |
 | `css/v14.css` | styles of files 52-54 and the text frame | |
 
 Object flags added in 0.11.0: `fc` fill colour (shapes, areas, text background), `nt` no label on a bar, `ns` not counted in the bar schedule. A recent drawing keeps its place in field `o` (`ordOf`).

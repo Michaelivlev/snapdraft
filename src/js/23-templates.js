@@ -30,7 +30,7 @@ function beamTpl(v){const g=(k,d)=>{const x=+v[k];return x>0?x:d},b=g('b',30)*10
  {id:id(),t:'text',p:[[b/2,h+260*k]],s:tr('בטון ב-30, כיסוי')+` ${c/10} `+tr('ס"מ (דוגמה)'),th:3,col:'#555555'},
  {id:id(),t:'text',p:[[b/2,h+330*k]],s:tr('ברזל תחתון')+`: As=${(barA(db)*nb).toFixed(2)} `+tr('סמ"ר'),th:3,col:'#555555'},
  {id:id(),t:'text',p:[[b/2,h+390*k]],s:tr('ברזל עליון')+`: As=${(barA(dt)*nt).toFixed(2)} `+tr('סמ"ר'),th:3,col:'#555555'}]}}
-async function useTpl(k,v){const T=TPL.find(x=>x.k===k);if(!T)return;await saveRecent();loadProject(T.make(v),newDocId());saveRecent();toast(T.g==='steel'?'השרטוט נפתח. קליק ימני על הקורה משנה את החיבור':'נפתח: '+T.n+'. ערוך את המידות והברזל לפי הצורך')}
+async function useTpl(k,v){const T=TPL.find(x=>x.k===k);if(!T)return;await saveRecent();loadProject(T.make(v),newDocId());saveRecent();toast(T.k==='colbase'?'השרטוט נפתח. אפשר להזיז ולשנות כל חלק':T.g==='steel'?'השרטוט נפתח. קליק ימני על הקורה משנה את החיבור':'נפתח: '+T.n+'. ערוך את המידות והברזל לפי הצורך')}
 /* two chapters, one at a time */
 let tplG='';
 function tplDlg(){const d=$('#tplDlg');$('#tplList').innerHTML=`<div class="tch" role="group" aria-label="${esc(tr('סוג השרטוט'))}">${[['','בטון'],['steel','פלדה']].map(([g,n])=>`<button type="button" data-tg="${g}" aria-pressed="${g===tplG}">${esc(tr(n))}</button>`).join('')}</div>`+TPL.filter(T=>(T.g||'')===tplG).map(T=>{let src='';try{const e=withProj(T.make(),exportSvg);if(e)src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(e.s)}catch(_){}return `<button class="tc" data-tpl="${T.k}"><img src="${esc(src)}" alt=""><b>${esc(T.n)}</b><span>${esc(T.d)}</span></button>`}).join('');if(!d.open)d.showModal()}
